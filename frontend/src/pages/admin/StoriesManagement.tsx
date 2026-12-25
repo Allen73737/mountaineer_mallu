@@ -326,8 +326,8 @@ export const StoriesManagement = () => {
                 </button>
             </header>
 
-            <div className="rounded-2xl overflow-hidden premium-card">
-                <table className="w-full text-left border-collapse">
+            <div className="rounded-2xl overflow-x-auto custom-scrollbar premium-card">
+                <table className="w-full text-left border-collapse min-w-[860px]">
                     <thead>
                         <tr className="border-b border-white/10 bg-white/5 text-sm font-medium text-white/50 tracking-wider">
                             <th className="p-5 w-10"><SelectBox label="Select all pending stories" checked={sel.allSelected} indeterminate={sel.count > 0} onChange={sel.toggleAll} /></th>
@@ -346,7 +346,7 @@ export const StoriesManagement = () => {
                                 <td className="p-5 w-10">{story.status === 'pending' && <SelectBox label={`Select ${story.title}`} checked={sel.has(story._id)} onChange={() => sel.toggle(story._id)} />}</td>
                                 <td className="p-5">
                                     <div className="flex items-center gap-4">
-                                        <div className="relative group cursor-pointer" onClick={() => setSelectedImage(story.image)}>
+                                        <div className="relative shrink-0 group cursor-pointer" onClick={() => setSelectedImage(story.image)}>
                                             <img loading="lazy" decoding="async" alt={story.title} src={story.image} className="w-12 h-12 rounded-lg object-cover" />
                                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
                                                 <Maximize2 size={12} className="text-white" />
@@ -356,8 +356,8 @@ export const StoriesManagement = () => {
                                     </div>
                                 </td>
                                 <td className="p-5 text-white/70">{story.author}</td>
-                                <td className="p-5"><span className="px-3 py-1 rounded-full bg-alpine-glacier/20 text-alpine-glacier text-xs font-bold">{story.region}</span></td>
-                                <td className="p-5 text-white/50 text-sm">{story.date}</td>
+                                <td className="p-5"><span className="inline-block px-3 py-1 rounded-full bg-alpine-glacier/20 text-alpine-glacier text-xs font-bold">{story.region}</span></td>
+                                <td className="p-5 text-white/50 text-sm whitespace-nowrap">{story.date}</td>
                                 <td className="p-5">
                                     {story.status === 'approved' ? <span className="text-green-400 text-xs font-bold uppercase tracking-wider">Approved</span> :
                                      story.status === 'rejected' ? <span className="text-red-400 text-xs font-bold uppercase tracking-wider">Rejected</span> :

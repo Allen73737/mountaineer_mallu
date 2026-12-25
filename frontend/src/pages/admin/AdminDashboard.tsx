@@ -81,8 +81,8 @@ const LiveClock = () => {
     const date = now.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short' });
     const tz = now.toLocaleTimeString('en-US', { timeZoneName: 'short' }).split(' ').pop() || '';
     return (
-        <div className="hidden md:flex items-baseline gap-3 font-mono text-[11px] tracking-[0.18em] uppercase">
-            <span className="mm-faint">{date}</span>
+        <div className="hidden xl:flex items-baseline gap-3 whitespace-nowrap font-mono text-[11px] tracking-[0.18em] uppercase">
+            <span className="mm-faint hidden 2xl:inline">{date}</span>
             <span className="text-[var(--mm-ink)] tabular-nums text-xs">{time}</span>
             <span className="text-[var(--mm-glacier)] opacity-70">{tz}</span>
         </div>
@@ -363,7 +363,7 @@ export const AdminDashboard = () => {
                             </button>
                         )}
                         <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.24em] uppercase min-w-0">
-                            <Link to={BASE} className="mm-faint hover:text-[var(--mm-ink)] transition-colors hidden sm:inline">Summit Control</Link>
+                            <Link to={BASE} className="mm-faint hover:text-[var(--mm-ink)] transition-colors whitespace-nowrap hidden sm:inline">Summit Control</Link>
                             <span className="mm-faint hidden sm:inline">/</span>
                             <span className="text-[var(--mm-ink)] truncate">{current?.name || 'Overview'}</span>
                         </nav>

@@ -109,7 +109,7 @@ export const AltitudeGauge = () => {
         <div
             ref={rootRef}
             data-visible="false"
-            className="altitude-gauge hidden lg:flex fixed right-6 xl:right-8 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3 select-none transition-[opacity,translate] duration-700 data-[visible=false]:opacity-0 data-[visible=false]:translate-x-4 data-[visible=false]:pointer-events-none"
+            className="altitude-gauge hidden lg:flex fixed right-2 2xl:right-8 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3 select-none transition-[opacity,translate] duration-700 data-[visible=false]:opacity-0 data-[visible=false]:translate-x-4 data-[visible=false]:pointer-events-none"
             aria-label={`Ascent progress toward ${peak.name}`}
         >
             <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-alpine-navy/50 dark:text-white/40 [writing-mode:vertical-rl] rotate-180 mb-1">

@@ -245,15 +245,15 @@ export const EventsManagement = () => {
                 <button onClick={openCreate} className="mm-btn mm-btn--primary"><Plus size={18} /><span>New Event</span></button>
             </header>
 
-            <div className="rounded-2xl overflow-hidden premium-card">
-                <table className="w-full text-left border-collapse">
+            <div className="rounded-2xl overflow-x-auto custom-scrollbar premium-card">
+                <table className="w-full text-left border-collapse min-w-[860px]">
                     <thead><tr className="border-b border-white/10 bg-white/5 text-sm font-medium text-white/50 tracking-wider">
                         <th className="p-5 uppercase">Event</th><th className="p-5 uppercase">Date</th><th className="p-5 uppercase">Location</th><th className="p-5 uppercase">Difficulty</th><th className="p-5 uppercase">Roster</th><th className="p-5 uppercase text-right">Actions</th>
                     </tr></thead>
                     <tbody className="divide-y divide-white/5">
                         {loading ? [1,2,3].map(i => <TableRowSkeleton key={i} />) : events.map(evt => (
                             <tr key={evt._id} className="hover:bg-white/5 transition-colors">
-                                <td className="p-5"><div className="flex items-center gap-4"><div className="relative group cursor-pointer" onClick={() => setSelectedImage(evt.image)}><img loading="lazy" decoding="async" alt={evt.title} src={evt.image} className="w-12 h-12 rounded-lg object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg"><Maximize2 size={12} className="text-white" /></div></div><div><span className="font-bold text-white">{evt.title}</span><p className="text-xs text-white/40">{evt.type}{evt.category && evt.category !== 'expedition' && <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${evt.category === 'cultural' ? 'bg-alpine-sunrise/15 text-alpine-sunrise' : 'bg-alpine-glacier/10 text-alpine-glacier'}`}>{evt.category}</span>}</p></div></div></td>
+                                <td className="p-5"><div className="flex items-center gap-4"><div className="relative shrink-0 group cursor-pointer" onClick={() => setSelectedImage(evt.image)}><img loading="lazy" decoding="async" alt={evt.title} src={evt.image} className="w-12 h-12 rounded-lg object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg"><Maximize2 size={12} className="text-white" /></div></div><div><span className="font-bold text-white">{evt.title}</span><p className="text-xs text-white/40">{evt.type}{evt.category && evt.category !== 'expedition' && <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${evt.category === 'cultural' ? 'bg-alpine-sunrise/15 text-alpine-sunrise' : 'bg-alpine-glacier/10 text-alpine-glacier'}`}>{evt.category}</span>}</p></div></div></td>
                                 <td className="p-5 text-white/70 text-sm">{evt.date} {evt.time}</td>
                                 <td className="p-5 text-white/60 text-sm flex items-center gap-1"><MapPin size={14} /> {evt.location}</td>
                                 <td className="p-5"><span className={`px-3 py-1 rounded-full text-xs font-bold ${evt.difficulty === 'Expert' ? 'bg-red-500/20 text-red-400' : evt.difficulty === 'Advanced' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`}>{evt.difficulty}</span></td>
