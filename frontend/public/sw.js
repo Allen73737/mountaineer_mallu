@@ -2,7 +2,9 @@
  *
  * - App shell (index.html) is network-first with a cached fallback, so the site opens offline.
  * - Hashed build assets (/assets/*) are cache-first: their names change on every deploy.
- * - Photos from Unsplash/Cloudinary are stale-while-revalidate with a size cap.
+ * - Photos from Unsplash/Cloudinary are stale-while-revalidate with a size cap. These fetches obey the
+ *   connect-src of the CSP sent with this file, so a new photo host must be added there too. Browsers
+ *   keep that CSP until this file's bytes change.
  * - A few read-only API calls (events, my expeditions, passport, stories) are network-first with a
  *   cached fallback, so trip details still open on the mountain with no signal.
  * - Everything else (auth, writes, AI, sockets) always goes straight to the network.

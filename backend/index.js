@@ -227,6 +227,9 @@ app.use(helmet({
                 ...CLIENT_URL, 
                 "https://accounts.google.com", 
                 "https://api.open-meteo.com",
+                // The service worker fetches photos itself, which counts as connect-src rather than img-src
+                "https://images.unsplash.com",
+                "https://res.cloudinary.com",
                 // Optional error tracking and analytics (see frontend/src/lib/monitoring.ts)
                 "https://*.ingest.sentry.io",
                 "https://*.ingest.de.sentry.io",
