@@ -132,7 +132,7 @@ export const Reviews = () => {
                             }
                             setIsModalOpen(true);
                         }}
-                        className="group inline-flex items-center gap-2 px-5 md:px-6 py-2.5 md:py-3 bg-alpine-navy dark:bg-alpine-snow text-white dark:text-[#0B0C10] rounded-full font-bold text-sm md:text-base hover:scale-105 active:scale-95 transition-all duration-300 shadow-xl shadow-alpine-navy/20 dark:shadow-white/20 btn-premium"
+                        className="group inline-flex items-center gap-2 px-5 md:px-6 py-2.5 md:py-3 bg-alpine-navy dark:bg-alpine-snow text-white dark:text-[#0B0C10] rounded-full font-bold text-sm md:text-base hover:scale-105 active:scale-95 transition duration-300 shadow-xl shadow-alpine-navy/20 dark:shadow-white/20 btn-premium"
                     >
                         <Plus size={16} className="group-hover:rotate-90 transition-transform duration-300" />
                         Write a Review
@@ -211,7 +211,7 @@ export const Reviews = () => {
                                 aria-label={`Show review ${i + 1}`}
                                 className="tap-dot relative p-1.5"
                             >
-                                <div className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full transition-all duration-500 ${i === index ? 'bg-alpine-blue dark:bg-alpine-sunrise scale-125' : 'bg-black/15 dark:bg-white/15'}`} />
+                                <div className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full transition duration-500 ${i === index ? 'bg-alpine-blue dark:bg-alpine-sunrise scale-125' : 'bg-black/15 dark:bg-white/15'}`} />
                                 {i === index && (
                                     <motion.div
                                         layoutId="review-dot-ring"

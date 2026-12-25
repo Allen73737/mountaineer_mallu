@@ -367,7 +367,7 @@ export const AIChatAssistant = () => {
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ delay: 0.3 + i * 0.1 }}
                                                     onClick={() => sendMessage(s.prompt)}
-                                                    className="text-left text-xs text-white/70 hover:text-white bg-white/[0.04] hover:bg-alpine-sunrise/10 ring-1 ring-white/[0.08] hover:ring-alpine-sunrise/40 rounded-2xl px-3.5 py-3 transition-all duration-300"
+                                                    className="text-left text-xs text-white/70 hover:text-white bg-white/[0.04] hover:bg-alpine-sunrise/10 ring-1 ring-white/[0.08] hover:ring-alpine-sunrise/40 rounded-2xl px-3.5 py-3 transition duration-300"
                                                 >
                                                     {s.label}
                                                 </motion.button>

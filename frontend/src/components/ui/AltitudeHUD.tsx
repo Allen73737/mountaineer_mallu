@@ -38,7 +38,7 @@ export const AltitudeHUD = () => {
             transition={{ delay: 1, duration: 0.8 }}
             className="fixed right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-center gap-4 pointer-events-none"
         >
-            <div className="glass-premium px-4 py-5 rounded-2xl border border-white/15 backdrop-blur-2xl flex flex-col items-center gap-3 shadow-[0_10px_40px_rgba(0,0,0,0.4)] pointer-events-auto group hover:border-alpine-glacier/50 transition-all duration-500">
+            <div className="glass-premium px-4 py-5 rounded-2xl border border-white/15 backdrop-blur-2xl flex flex-col items-center gap-3 shadow-[0_10px_40px_rgba(0,0,0,0.4)] pointer-events-auto group hover:border-alpine-glacier/50 transition duration-500">
                 <div className="p-2 rounded-xl bg-white/10 text-alpine-glacier group-hover:rotate-45 transition-transform duration-500">
                     <Compass size={18} />
                 </div>

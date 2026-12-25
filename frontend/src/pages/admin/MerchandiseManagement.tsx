@@ -386,7 +386,7 @@ export const MerchandiseManagement = () => {
                                                     onChange={e => setImageFile(e.target.files?.[0] || null)}
                                                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                                 />
-                                                <div className={`w-full bg-black/20 border ${imageFile ? 'border-alpine-glacier/50 text-alpine-glacier' : 'border-white/10 text-white/60'} group-hover:border-alpine-glacier/50 group-hover:text-alpine-glacier rounded-xl px-4 py-2.5 flex items-center justify-center gap-2 transition-all`}>
+                                                <div className={`w-full bg-black/20 border ${imageFile ? 'border-alpine-glacier/50 text-alpine-glacier' : 'border-white/10 text-white/60'} group-hover:border-alpine-glacier/50 group-hover:text-alpine-glacier rounded-xl px-4 py-2.5 flex items-center justify-center gap-2 transition`}>
                                                     <UploadCloud size={16} />
                                                     <span className="text-sm font-medium truncate">{imageFile ? imageFile.name : 'Upload from Device'}</span>
                                                 </div>

@@ -163,7 +163,7 @@ export const Contact = () => {
                         className={`absolute left-[5%] top-[30%] w-[35vw] h-[35vh] rounded-full pointer-events-none ${
                             isDark ? 'bg-amber-500/80' : 'bg-sky-400/80'
                         }`}
-                        style={{ animation: 'watermark-glow-pulse 6s ease-in-out infinite' }}
+                        style={{ filter: 'blur(110px) saturate(1.5)', animation: 'watermark-glow-pulse 6s ease-in-out infinite' }}
                     />
                     
                     {/* Breathing ambient glow orb — RIGHT */}
@@ -171,7 +171,7 @@ export const Contact = () => {
                         className={`absolute right-[5%] bottom-[25%] w-[30vw] h-[30vh] rounded-full pointer-events-none ${
                             isDark ? 'bg-orange-400/70' : 'bg-indigo-400/60'
                         }`}
-                        style={{ animation: 'watermark-glow-pulse 6s ease-in-out 3s infinite' }}
+                        style={{ filter: 'blur(110px) saturate(1.5)', animation: 'watermark-glow-pulse 6s ease-in-out 3s infinite' }}
                     />
 
                     {/* Line 1: MOUNTAINEER — massive, parallax up, animated gradient sweep */}
@@ -250,7 +250,7 @@ export const Contact = () => {
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full">
                             <Link
                                 to="/contact"
-                                className="group flex items-center justify-between px-8 py-5 premium-card rounded-2xl border border-white/15 hover:border-alpine-glacier/60 transition-all duration-500 shadow-2xl cursor-pointer transform-gpu"
+                                className="group flex items-center justify-between px-8 py-5 premium-card rounded-2xl border border-white/15 hover:border-alpine-glacier/60 transition duration-500 shadow-2xl cursor-pointer transform-gpu"
                             >
                                 <div className="text-base md:text-lg font-serif text-white group-hover:text-alpine-sunrise transition-colors font-medium">
                                     {t('contact.open_communications', 'Get in touch')}
@@ -318,32 +318,32 @@ export const Contact = () => {
                         </h4>
                         <ul className="flex flex-col gap-3 text-sm text-white/70">
                             <li>
-                                <a href="/#mission" onClick={e => goToSection('mission', e)} className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <a href="/#mission" onClick={e => goToSection('mission', e)} className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.mission', 'Alpine Mission')}
                                 </a>
                             </li>
                             <li>
-                                <Link to="/stories" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/stories" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.stories', 'Expedition Logs')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/events" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/events" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.events', 'Upcoming Operations')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/gallery" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/gallery" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.gallery', 'Visual Archive')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/community" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/community" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.community', 'Global Factions')}
                                 </Link>
                             </li>
@@ -358,32 +358,32 @@ export const Contact = () => {
                         </h4>
                         <ul className="flex flex-col gap-3 text-sm text-white/70">
                             <li>
-                                <Link to="/team" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/team" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.team', 'Core Summit Team')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/reviews" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/reviews" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.reviews', 'Member Debriefs')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/shop" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/shop" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.shop', 'Technical Gear Shop')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/contact" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/contact" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('contact.hq', 'Base Camp HQ')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/login" className="group hover:text-white hover:translate-x-2 transition-all duration-300 inline-flex items-center gap-2 transform-gpu">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition-all" />
+                                <Link to="/login" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('footer.access_portal', 'Member login')}
                                 </Link>
                             </li>
@@ -443,7 +443,7 @@ export const Contact = () => {
                                     value={newsletterEmail}
                                     onChange={(e) => setNewsletterEmail(e.target.value)}
                                     placeholder={t('footer.email_placeholder', 'Enter climber email...')}
-                                    className="w-full bg-white/5 border border-white/15 focus:border-alpine-glacier rounded-xl px-4 py-3 text-xs text-white placeholder-white/40 focus:outline-none transition-all shadow-inner"
+                                    className="w-full bg-white/5 border border-white/15 focus:border-alpine-glacier rounded-xl px-4 py-3 text-xs text-white placeholder-white/40 focus:outline-none transition shadow-inner"
                                 />
                                 <motion.button
                                     whileHover={{ scale: 1.1 }}

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Send, Eye, Trash2, CheckCircle2, XCircle, Clock, Users, Wand2, Mail, Rocket, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 import { Loader2 } from '../../components/ui/BrandLoader';
 import { campaignApi } from '../../lib/api';
+import { sanitizeHtml } from '../../lib/sanitizeHtml';
 
 type CampaignStatus = 'draft' | 'approved' | 'sending' | 'sent' | 'failed';
 
@@ -144,7 +145,7 @@ export const CampaignAutopilot = () => {
                         <button
                             onClick={handleGenerate}
                             disabled={!prompt.trim() || generating}
-                            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-alpine-glacier text-[#08101C] font-bold text-sm hover:bg-alpine-glacier/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-alpine-glacier text-[#08101C] font-bold text-sm hover:bg-alpine-glacier/90 disabled:opacity-40 disabled:cursor-not-allowed transition"
                         >
                             {generating ? (
                                 <>
@@ -211,7 +212,7 @@ export const CampaignAutopilot = () => {
                                         </div>
                                         <div
                                             className="text-sm text-white/70 leading-relaxed space-y-3 [&_strong]:text-white [&_strong]:font-semibold"
-                                            dangerouslySetInnerHTML={{ __html: previewCampaign.bodyHtml }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizeHtml(previewCampaign.bodyHtml) }}
                                         />
                                         <div className="text-center mt-8">
                                             <span className="inline-block px-8 py-3 rounded-xl bg-alpine-glacier text-[#08101C] font-bold text-sm">
@@ -255,12 +256,12 @@ export const CampaignAutopilot = () => {
                                                 <button
                                                     onClick={() => handleApprove(previewCampaign._id)}
                                                     disabled={approving === previewCampaign._id}
-                                                    className="px-5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-400 disabled:opacity-50 transition-all flex items-center gap-2"
+                                                    className="px-5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-400 disabled:opacity-50 transition flex items-center gap-2"
                                                 >
                                                     {approving === previewCampaign._id ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                                                     Send Now
                                                 </button>
-                                                <button onClick={() => setConfirmSend(null)} className="px-4 py-2 rounded-xl bg-white/5 text-white/50 text-sm hover:bg-white/10 transition-all">
+                                                <button onClick={() => setConfirmSend(null)} className="px-4 py-2 rounded-xl bg-white/5 text-white/50 text-sm hover:bg-white/10 transition">
                                                     Cancel
                                                 </button>
                                             </div>
@@ -268,14 +269,14 @@ export const CampaignAutopilot = () => {
                                             <>
                                                 <button
                                                     onClick={() => setConfirmSend(previewCampaign._id)}
-                                                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-sm hover:bg-emerald-500/30 transition-all"
+                                                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-sm hover:bg-emerald-500/30 transition"
                                                 >
                                                     <Send size={16} />
                                                     Approve & Send
                                                 </button>
                                                 <button
                                                     onClick={() => { handleDelete(previewCampaign._id); }}
-                                                    className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 text-sm hover:bg-red-500/20 transition-all"
+                                                    className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 text-sm hover:bg-red-500/20 transition"
                                                 >
                                                     <Trash2 size={16} />
                                                     Discard
@@ -339,7 +340,7 @@ export const CampaignAutopilot = () => {
                                         {campaign.status === 'draft' && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleDelete(campaign._id); }}
-                                                className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition-all"
+                                                className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition"
                                             >
                                                 <Trash2 size={14} />
                                             </button>

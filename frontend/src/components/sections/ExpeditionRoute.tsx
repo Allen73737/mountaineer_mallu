@@ -113,7 +113,7 @@ export const ExpeditionRoute = () => {
                     <div className="flex items-end justify-between gap-6">
                         <ol className="flex flex-col gap-2.5 md:gap-3">
                             {CAMPS.map((c, i) => (
-                                <li key={c.name} className={`flex items-center gap-3 transition-all duration-700 ${i <= reached ? 'opacity-100 translate-x-0' : 'opacity-35 -translate-x-1'}`}>
+                                <li key={c.name} className={`flex items-center gap-3 transition duration-700 ${i <= reached ? 'opacity-100 translate-x-0' : 'opacity-35 -translate-x-1'}`}>
                                     <span className={`w-2 h-2 rounded-full transition-colors duration-700 ${i <= reached ? 'bg-alpine-sunrise shadow-[0_0_10px_rgba(226,160,113,0.9)]' : 'bg-white/30'}`} />
                                     <span className="font-serif text-lg md:text-2xl">{c.name}</span>
                                     <span className="font-mono text-[10px] md:text-xs text-white/55 tabular-nums">{c.elevation.toLocaleString('en-US')} m</span>

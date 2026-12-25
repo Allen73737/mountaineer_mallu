@@ -138,7 +138,7 @@ export const ReviewsManagement = () => {
                                 <p className="text-white/40 text-xs">Community feedback intelligence</p>
                             </div>
                         </div>
-                        <button onClick={fetchReviewSummary} disabled={summaryLoading} className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+                        <button onClick={fetchReviewSummary} disabled={summaryLoading} className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
                             <RefreshCw size={16} className={`text-white/50 ${summaryLoading ? 'animate-spin' : ''}`} />
                         </button>
                     </div>

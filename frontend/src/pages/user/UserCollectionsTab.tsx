@@ -47,12 +47,12 @@ export const UserCollectionsTab = () => {
     const renderMediaCard = (item: any) => (
         <div key={item._id} className="relative aspect-square rounded-xl sm:rounded-2xl overflow-hidden group border border-black/5 dark:border-white/5 shadow-lg bg-black/5 dark:bg-black/50">
             {item.type === 'video' ? (
-                <video src={item.url} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
+                <video src={item.url} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-500" />
             ) : (
-                <ImageWithSkeleton src={item.url} alt={item.title} containerClassName="w-full h-full" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
+                <ImageWithSkeleton src={item.url} alt={item.title} containerClassName="w-full h-full" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-500" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 flex justify-between items-end">
+            <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition duration-300 flex justify-between items-end">
                 <div>
                     <h4 className="text-white font-bold text-xs sm:text-sm line-clamp-1">{item.title}</h4>
                     <p className="text-white/60 text-xs mt-1">

@@ -219,7 +219,7 @@ export const ReviewsPage = () => {
                                 }
                                 setIsModalOpen(true);
                             }}
-                            className="px-6 py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                            className="px-6 py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-2"
                         >
                             <Plus size={16} /> Write Testimonial
                         </button>
@@ -385,7 +385,7 @@ export const ReviewsPage = () => {
                                     <button
                                         type="submit"
                                         disabled={submitting}
-                                        className="w-full py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-lg hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                        className="w-full py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-lg hover:scale-102 active:scale-98 transition flex items-center justify-center gap-2 disabled:opacity-50"
                                     >
                                         <Send size={16} /> {submitting ? 'Sending…' : 'Submit review'}
                                     </button>

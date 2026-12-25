@@ -105,7 +105,7 @@ export const CommunityManagement = () => {
                 <div className="space-y-3">
                     {loading ? [1,2,3].map(i => <div key={i} className="h-24 bg-white/5 rounded-2xl animate-pulse" />) :
                     groups.map(g => (
-                        <button key={g._id} onClick={() => loadDetail(g._id)} className={`w-full text-left p-5 rounded-2xl border transition-all ${selectedGroup === g._id ? 'bg-white/10 border-alpine-glacier/30' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}>
+                        <button key={g._id} onClick={() => loadDetail(g._id)} className={`w-full text-left p-5 rounded-2xl border transition ${selectedGroup === g._id ? 'bg-white/10 border-alpine-glacier/30' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}>
                             <div className="flex items-center justify-between mb-2">
                                 <h3 className="font-bold text-white">{g.name}</h3>
                                 <button onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleDelete(g._id); }} className="p-1 text-white/30 hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
@@ -140,8 +140,8 @@ export const CommunityManagement = () => {
                                                     <div><p className="text-sm font-medium text-white">{u.name}</p><p className="text-xs text-white/40">{u.email}</p></div>
                                                 </div>
                                                 <div className="flex gap-2">
-                                                    <button onClick={() => handleApproveJoin(u._id, u.name)} className="px-3 py-1.5 bg-emerald-500/20 text-emerald-300 rounded-lg text-xs font-medium hover:bg-emerald-500/30 transition-all"><UserPlus size={12} /></button>
-                                                    <button onClick={() => handleRemoveMember(u._id, u.name)} className="px-3 py-1.5 bg-red-500/20 text-red-300 rounded-lg text-xs font-medium hover:bg-red-500/30 transition-all"><UserMinus size={12} /></button>
+                                                    <button onClick={() => handleApproveJoin(u._id, u.name)} className="px-3 py-1.5 bg-emerald-500/20 text-emerald-300 rounded-lg text-xs font-medium hover:bg-emerald-500/30 transition"><UserPlus size={12} /></button>
+                                                    <button onClick={() => handleRemoveMember(u._id, u.name)} className="px-3 py-1.5 bg-red-500/20 text-red-300 rounded-lg text-xs font-medium hover:bg-red-500/30 transition"><UserMinus size={12} /></button>
                                                 </div>
                                             </div>
                                         ))}
@@ -188,7 +188,7 @@ export const CommunityManagement = () => {
                                 <textarea placeholder="Description" value={createForm.description} onChange={e => setCreateForm({...createForm, description: e.target.value})} rows={3} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-alpine-glacier/50 resize-none" />
                             </div>
                             <div className="flex gap-3 mt-6">
-                                <button onClick={() => setShowCreate(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all">Cancel</button>
+                                <button onClick={() => setShowCreate(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition">Cancel</button>
                                 <button onClick={handleCreate} className="flex-1 mm-btn mm-btn--primary !h-12">Create Faction</button>
                             </div>
                         </motion.div>

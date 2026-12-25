@@ -157,7 +157,7 @@ export const AdminManagement = () => {
                                     ))}
                                     <td className="p-5 text-right">
                                         {admin.role !== 'SuperAdmin' && (
-                                            <button onClick={() => handleRevoke(admin.id)} className="px-4 py-2 bg-red-500/10 text-red-400 rounded-xl text-xs font-bold hover:bg-red-500/20 transition-all flex items-center gap-1 ml-auto">
+                                            <button onClick={() => handleRevoke(admin.id)} className="px-4 py-2 bg-red-500/10 text-red-400 rounded-xl text-xs font-bold hover:bg-red-500/20 transition flex items-center gap-1 ml-auto">
                                                 <UserX size={14} /> Revoke
                                             </button>
                                         )}
@@ -186,14 +186,14 @@ export const AdminManagement = () => {
                                     <label className="text-white/50 text-xs uppercase tracking-wider mb-2 block">Permissions</label>
                                     {PERMISSION_KEYS.map(p => (
                                         <label key={p.key} className="flex items-center gap-3 py-2 cursor-pointer group">
-                                            <input type="checkbox" checked={createPerms[p.key]} onChange={e => setCreatePerms({...createPerms, [p.key]: e.target.checked})} className="appearance-none w-5 h-5 border-2 border-white/20 rounded bg-black/20 checked:bg-alpine-glacier checked:border-alpine-glacier transition-all cursor-pointer" />
+                                            <input type="checkbox" checked={createPerms[p.key]} onChange={e => setCreatePerms({...createPerms, [p.key]: e.target.checked})} className="appearance-none w-5 h-5 border-2 border-white/20 rounded bg-black/20 checked:bg-alpine-glacier checked:border-alpine-glacier transition cursor-pointer" />
                                             <span className="text-sm text-white/70 group-hover:text-white transition-colors">{p.desc}</span>
                                         </label>
                                     ))}
                                 </div>
                             </div>
                             <div className="flex gap-3 mt-6">
-                                <button onClick={() => setShowCreate(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all">Cancel</button>
+                                <button onClick={() => setShowCreate(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition">Cancel</button>
                                 <button onClick={handleCreate} disabled={saving} className="flex-1 mm-btn mm-btn--primary !h-12">{saving ? <Loader2 className="animate-spin" size={18} /> : 'Create Admin'}</button>
                             </div>
                         </motion.div>

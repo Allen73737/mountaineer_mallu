@@ -80,7 +80,7 @@ export const SectionSettings = () => {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => setShowPreview(prev => !prev)}
-                        className={`py-2.5 px-5 flex items-center gap-2 font-bold rounded-xl transition-all ${showPreview ? 'bg-alpine-glacier/20 text-alpine-glacier border border-alpine-glacier/30' : 'bg-white/5 text-white/60 border border-white/10 hover:bg-white/10'}`}
+                        className={`py-2.5 px-5 flex items-center gap-2 font-bold rounded-xl transition ${showPreview ? 'bg-alpine-glacier/20 text-alpine-glacier border border-alpine-glacier/30' : 'bg-white/5 text-white/60 border border-white/10 hover:bg-white/10'}`}
                     >
                         {showPreview ? <EyeOff size={18} /> : <Eye size={18} />}
                         <span>{showPreview ? 'Hide' : 'Preview'}</span>
@@ -138,7 +138,7 @@ export const SectionSettings = () => {
                                         <button
                                             key={s}
                                             onClick={() => handleSectionChange(key, s)}
-                                            className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-wider transition-all ${isActive ? `${st.bg} border ${st.bg}` : 'text-white/30 hover:text-white/60 hover:bg-white/5'}`}
+                                            className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-wider transition ${isActive ? `${st.bg} border ${st.bg}` : 'text-white/30 hover:text-white/60 hover:bg-white/5'}`}
                                         >
                                             {st.label}
                                         </button>
@@ -152,19 +152,19 @@ export const SectionSettings = () => {
                                 <div className="flex bg-white/5 rounded-lg border border-white/10 p-1">
                                     <button 
                                         onClick={() => handleThemeChange(key, 'alpine_blue')}
-                                        className={`flex-1 py-1.5 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all ${bgTheme === 'alpine_blue' ? 'bg-alpine-glacier text-alpine-navy shadow-md' : 'text-white/30 hover:text-white/60'}`}
+                                        className={`flex-1 py-1.5 text-[10px] font-bold rounded-md uppercase tracking-wider transition ${bgTheme === 'alpine_blue' ? 'bg-alpine-glacier text-alpine-navy shadow-md' : 'text-white/30 hover:text-white/60'}`}
                                     >
                                         Alpine Blue
                                     </button>
                                     <button 
                                         onClick={() => handleThemeChange(key, 'pitch_black')}
-                                        className={`flex-1 py-1.5 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all ${bgTheme === 'pitch_black' ? 'bg-[#0B0C10] border border-white/20 text-white shadow-md' : 'text-white/30 hover:text-white/60'}`}
+                                        className={`flex-1 py-1.5 text-[10px] font-bold rounded-md uppercase tracking-wider transition ${bgTheme === 'pitch_black' ? 'bg-[#0B0C10] border border-white/20 text-white shadow-md' : 'text-white/30 hover:text-white/60'}`}
                                     >
                                         Pitch Black
                                     </button>
                                     <button 
                                         onClick={() => handleThemeChange(key, 'white')}
-                                        className={`flex-1 py-1.5 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all ${bgTheme === 'white' ? 'bg-white text-black shadow-md' : 'text-white/30 hover:text-white/60'}`}
+                                        className={`flex-1 py-1.5 text-[10px] font-bold rounded-md uppercase tracking-wider transition ${bgTheme === 'white' ? 'bg-white text-black shadow-md' : 'text-white/30 hover:text-white/60'}`}
                                     >
                                         White
                                     </button>
@@ -194,7 +194,7 @@ export const SectionSettings = () => {
                             </div>
                             <button
                                 onClick={() => setMaintenance(m => ({ ...m, enabled: !m.enabled }))}
-                                className={`relative w-14 h-7 rounded-full transition-all ${maintenance.enabled ? 'bg-amber-500' : 'bg-white/10'}`}
+                                className={`relative w-14 h-7 rounded-full transition ${maintenance.enabled ? 'bg-amber-500' : 'bg-white/10'}`}
                             >
                                 <div className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow-lg transition-all ${maintenance.enabled ? 'left-8' : 'left-1'}`} />
                             </button>

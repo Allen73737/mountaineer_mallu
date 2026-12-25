@@ -50,7 +50,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                 actionLink ? (
                     <Link
                         to={actionLink}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy font-medium text-sm transition-all hover:scale-105 active:scale-95 shadow-lg shadow-black/5 dark:shadow-white/10"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy font-medium text-sm transition hover:scale-105 active:scale-95 shadow-lg shadow-black/5 dark:shadow-white/10"
                     >
                         <span>{actionText}</span>
                         <ArrowRight size={16} />
@@ -58,7 +58,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                 ) : (
                     <button
                         onClick={onAction}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy font-medium text-sm transition-all hover:scale-105 active:scale-95 shadow-lg shadow-black/5 dark:shadow-white/10"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy font-medium text-sm transition hover:scale-105 active:scale-95 shadow-lg shadow-black/5 dark:shadow-white/10"
                     >
                         <span>{actionText}</span>
                         <ArrowRight size={16} />

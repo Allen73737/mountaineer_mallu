@@ -137,7 +137,7 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="Enter your email"
                                             required
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-alpine-glacier/50 transition-all"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-alpine-glacier/50 transition"
                                         />
                                     </div>
 
@@ -179,7 +179,7 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
                                             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                                             placeholder="6-digit code"
                                             required
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-center tracking-[0.5em] font-bold text-lg transition-all"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-center tracking-[0.5em] font-bold text-lg transition"
                                         />
                                     </div>
 
@@ -221,7 +221,7 @@ export const ForgotPasswordModal = ({ isOpen, onClose }: Props) => {
                                             placeholder="Enter new secure password"
                                             required
                                             autoComplete="new-password"
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition"
                                         />
                                         <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors" tabIndex={-1}>
                                             {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}

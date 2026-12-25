@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Plus, Edit2, Trash2, Save, X, Image as ImageIcon, Maximize2, Minimize2, Eye, EyeOff, MapPin, Calendar, User, ArrowLeft, UploadCloud, Wand2 } from 'lucide-react';
 import { Loader2 } from '../../components/ui/BrandLoader';
 import { storiesApi, aiApi } from '../../lib/api';
+import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import { useToast } from '../../components/ui/Toast';
 import { LanguageInput } from '../../components/ui/LanguageInput';
 import { TableRowSkeleton } from '../../components/ui/Skeleton';
@@ -159,6 +160,9 @@ export const StoriesManagement = () => {
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [editorMode, setEditorMode] = useState<'split' | 'wysiwyg'>('wysiwyg');
     const contentEditableRef = React.useRef<HTMLDivElement>(null);
+    // Set only when the pane opens: writing the HTML back on every keystroke threw the caret to the start
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const initialHtml = useMemo(() => ({ __html: sanitizeHtml(form.content) }), [editorMode, showForm, editing]);
     
     // AI Image Suggestion State
     const [unsplashUrl, setUnsplashUrl] = useState<string | null>(null);
@@ -204,7 +208,7 @@ export const StoriesManagement = () => {
 
     const fetchStories = async () => {
         try {
-            const data = await storiesApi.list(1, 50);
+            const data = await storiesApi.listAll(1, 50);
             setStories(data.stories);
         } catch (err) { console.error(err); }
         finally { setLoading(false); }
@@ -221,7 +225,7 @@ export const StoriesManagement = () => {
 
     const openEdit = (story: any) => {
         setEditing(story);
-        setForm({ title: story.title, excerpt: story.excerpt, content: story.content || '', author: story.author, date: story.date, region: story.region, image: story.image });
+        setForm({ title: story.title, excerpt: story.excerpt, content: sanitizeHtml(story.content), author: story.author, date: story.date, region: story.region, image: story.image });
         setImageFile(null);
         setUnsplashUrl(null);
         setShowPreview(false);
@@ -425,8 +429,8 @@ export const StoriesManagement = () => {
                                             <div className="flex items-center justify-between px-4 py-2 border-b border-white/5 bg-black/20">
                                                 <label className="text-white/50 text-xs uppercase tracking-wider font-bold">Story Content</label>
                                                 <div className="flex bg-white/5 rounded-lg p-1">
-                                                    <button onClick={() => setEditorMode('wysiwyg')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${editorMode === 'wysiwyg' ? 'bg-alpine-glacier text-[#0A0D14]' : 'text-white/50 hover:text-white'}`}><Type size={12}/> Rich Text</button>
-                                                    <button onClick={() => setEditorMode('split')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 ${editorMode === 'split' ? 'bg-alpine-glacier text-[#0A0D14]' : 'text-white/50 hover:text-white'}`}><SplitSquareVertical size={12}/> Markdown</button>
+                                                    <button onClick={() => setEditorMode('wysiwyg')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 ${editorMode === 'wysiwyg' ? 'bg-alpine-glacier text-[#0A0D14]' : 'text-white/50 hover:text-white'}`}><Type size={12}/> Rich Text</button>
+                                                    <button onClick={() => setEditorMode('split')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 ${editorMode === 'split' ? 'bg-alpine-glacier text-[#0A0D14]' : 'text-white/50 hover:text-white'}`}><SplitSquareVertical size={12}/> Markdown</button>
                                                 </div>
                                             </div>
 
@@ -448,7 +452,7 @@ export const StoriesManagement = () => {
                                                     className="p-4 min-h-[200px] max-h-[400px] overflow-y-auto prose prose-invert max-w-none focus:outline-none custom-scrollbar"
                                                     contentEditable
                                                     onInput={(e) => setForm({...form, content: e.currentTarget.innerHTML})}
-                                                    dangerouslySetInnerHTML={{ __html: form.content }}
+                                                    dangerouslySetInnerHTML={initialHtml}
                                                 />
                                             ) : (
                                                 <LanguageInput
@@ -503,7 +507,7 @@ export const StoriesManagement = () => {
                                                         }}
                                                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                                     />
-                                                    <div className={`w-full bg-white/5 border ${imageFile ? 'border-alpine-glacier/50 text-alpine-glacier' : 'border-white/10 text-white/60'} group-hover:border-alpine-glacier/50 group-hover:text-alpine-glacier rounded-xl px-4 py-3 flex items-center justify-center gap-2 transition-all`}>
+                                                    <div className={`w-full bg-white/5 border ${imageFile ? 'border-alpine-glacier/50 text-alpine-glacier' : 'border-white/10 text-white/60'} group-hover:border-alpine-glacier/50 group-hover:text-alpine-glacier rounded-xl px-4 py-3 flex items-center justify-center gap-2 transition`}>
                                                         <UploadCloud size={16} />
                                                         <span className="text-sm font-medium truncate">{imageFile ? imageFile.name : 'Upload from Device'}</span>
                                                     </div>
@@ -523,7 +527,7 @@ export const StoriesManagement = () => {
                                         </div>
                                     </div>
                                     <div className="flex gap-3 mt-6">
-                                        <button onClick={() => setShowForm(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all">Cancel</button>
+                                        <button onClick={() => setShowForm(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition">Cancel</button>
                                         <button onClick={handleSave} disabled={saving} className="flex-1 mm-btn mm-btn--primary !h-12">
                                             {saving ? <Loader2 className="animate-spin" size={18} /> : <><Save size={16} /> Save</>}
                                         </button>

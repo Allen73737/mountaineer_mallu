@@ -92,11 +92,14 @@ const SummitCursor = () => {
         const onDown = () => { root.dataset.down = 'true'; };
         const onUp = () => { root.dataset.down = 'false'; };
         // Content moves under a still pointer while scrolling: re-check what's beneath it
-        const onScroll = () => {
+        // (once it settles: elementFromPoint forces a layout, far too costly on every scroll frame)
+        let settle = 0;
+        const recheck = () => {
             if (root.dataset.visible !== 'true') return;
             const el = document.elementFromPoint(target.x, target.y);
             if (el !== lastEl) { lastEl = el; setState(classify(el)); }
         };
+        const onScroll = () => { window.clearTimeout(settle); settle = window.setTimeout(recheck, 120); };
 
         window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerover', onOver, { passive: true });
@@ -106,6 +109,7 @@ const SummitCursor = () => {
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             if (frame) cancelAnimationFrame(frame);
+            window.clearTimeout(settle);
             html.classList.remove('has-mm-cursor');
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerover', onOver);

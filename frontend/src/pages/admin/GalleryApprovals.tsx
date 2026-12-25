@@ -111,10 +111,10 @@ export const GalleryApprovals = () => {
                                 <h3 className="font-bold text-white mb-1">{item.title}</h3>
                                 <p className="text-white/40 text-xs mb-4">Uploaded by {item.uploadedBy?.name || 'Unknown'}</p>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleApprove(item._id)} disabled={actionId === item._id} className="flex-1 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition-all flex items-center justify-center gap-1 font-medium text-sm">
+                                    <button onClick={() => handleApprove(item._id)} disabled={actionId === item._id} className="flex-1 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition flex items-center justify-center gap-1 font-medium text-sm">
                                         {actionId === item._id ? <Loader2 className="animate-spin" size={14} /> : <><Check size={14} /> Approve</>}
                                     </button>
-                                    <button onClick={() => handleReject(item._id)} disabled={actionId === item._id} className="flex-1 py-2 rounded-xl bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition-all flex items-center justify-center gap-1 font-medium text-sm">
+                                    <button onClick={() => handleReject(item._id)} disabled={actionId === item._id} className="flex-1 py-2 rounded-xl bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition flex items-center justify-center gap-1 font-medium text-sm">
                                         <X size={14} /> Reject
                                     </button>
                                 </div>

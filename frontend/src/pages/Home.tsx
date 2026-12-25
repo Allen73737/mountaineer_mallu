@@ -1,23 +1,43 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useId, useRef } from 'react';
 import { motion, MotionValue, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { HeroSection } from '../components/sections/HeroSection';
 import { MissionVision } from '../components/sections/MissionVision';
-import { Stories } from '../components/sections/Stories';
-import { Events } from '../components/sections/Events';
-import { Gallery } from '../components/sections/Gallery';
-import { Pillars } from '../components/sections/Pillars';
-import { Reviews } from '../components/sections/Reviews';
-import { Contact } from '../components/sections/Contact';
-import { Merch } from '../components/sections/Merch';
-import { CommunityPreview } from '../components/sections/CommunityPreview';
-import { AltitudeNetwork } from '../components/sections/AltitudeNetwork';
-import { ExpeditionRoute } from '../components/sections/ExpeditionRoute';
 import { ComingSoon } from '../components/ui/ComingSoon';
 import { DirectionalScrollReveal } from '../components/ui/DirectionalScrollReveal';
 import { useSiteSettings } from '../store/useSiteSettings';
 import { SafeBoundary } from '../components/ui/SafeBoundary';
 
 import { usePageMeta } from '../lib/usePageMeta';
+
+// Everything below the opening scenes loads in its own file, so the hero isn't waiting on code for sections
+// far down the page. They are all requested as soon as Home mounts, well before anyone can scroll to them.
+const sectionLoaders = {
+    Stories: () => import('../components/sections/Stories').then(m => ({ default: m.Stories })),
+    Events: () => import('../components/sections/Events').then(m => ({ default: m.Events })),
+    Gallery: () => import('../components/sections/Gallery').then(m => ({ default: m.Gallery })),
+    Pillars: () => import('../components/sections/Pillars').then(m => ({ default: m.Pillars })),
+    Reviews: () => import('../components/sections/Reviews').then(m => ({ default: m.Reviews })),
+    Contact: () => import('../components/sections/Contact').then(m => ({ default: m.Contact })),
+    Merch: () => import('../components/sections/Merch').then(m => ({ default: m.Merch })),
+    CommunityPreview: () => import('../components/sections/CommunityPreview').then(m => ({ default: m.CommunityPreview })),
+    AltitudeNetwork: () => import('../components/sections/AltitudeNetwork').then(m => ({ default: m.AltitudeNetwork })),
+    ExpeditionRoute: () => import('../components/sections/ExpeditionRoute').then(m => ({ default: m.ExpeditionRoute })),
+};
+const Stories = lazy(sectionLoaders.Stories);
+const Events = lazy(sectionLoaders.Events);
+const Gallery = lazy(sectionLoaders.Gallery);
+const Pillars = lazy(sectionLoaders.Pillars);
+const Reviews = lazy(sectionLoaders.Reviews);
+const Contact = lazy(sectionLoaders.Contact);
+const Merch = lazy(sectionLoaders.Merch);
+const CommunityPreview = lazy(sectionLoaders.CommunityPreview);
+const AltitudeNetwork = lazy(sectionLoaders.AltitudeNetwork);
+const ExpeditionRoute = lazy(sectionLoaders.ExpeditionRoute);
+
+/** Holds a section's place (and its #anchor, for the ones that set their own id) until its code arrives. */
+const Deferred = ({ id, children }: { id?: string; children: React.ReactNode }) => (
+    <Suspense fallback={<div id={id} className="min-h-svh" aria-hidden="true" />}>{children}</Suspense>
+);
 const RIDGE_PATH = 'M0 70 L110 62 L190 44 L250 54 L330 26 L410 50 L470 38 L550 58 L630 32 L700 8 L770 36 L850 24 L910 50 L990 36 L1070 56 L1140 48 L1200 66';
 const SUMMIT = { x: 700, y: 8 }; // highest point of RIDGE_PATH in its 1200 × 80 box
 
@@ -108,7 +128,7 @@ const Section = ({ sectionKey, label, children, bare = false }: { sectionKey: st
     if (status === 'hidden') return null;
     if (status === 'coming_soon') return <ComingSoon sectionName={label} sectionId={sectionKey} />;
     // Its own error boundary: a section that crashes drops out instead of blanking the whole home page
-    const content = <SafeBoundary name={`Section:${sectionKey}`}><div className="relative"><SceneMarker sectionKey={sectionKey} />{children}</div></SafeBoundary>;
+    const content = <SafeBoundary name={`Section:${sectionKey}`}><div className="relative"><SceneMarker sectionKey={sectionKey} /><Deferred id={bare ? sectionKey : undefined}>{children}</Deferred></div></SafeBoundary>;
     if (bare) return content;
     return <DirectionalScrollReveal id={sectionKey}>{content}</DirectionalScrollReveal>;
 };
@@ -355,6 +375,7 @@ const SummitPushIn = () => {
 
 export const Home = () => {
     usePageMeta({ path: '/' });
+    useEffect(() => { Object.values(sectionLoaders).forEach(load => { load().catch(() => {}); }); }, []);
     return (
         <main className="relative w-full overflow-clip">
             <div id="hero">
@@ -381,9 +402,9 @@ export const Home = () => {
             </Section>
 
             {/* The route drawn up a 3D massif, camp by camp (pins; lazy-loads three.js) */}
-            <SafeBoundary name="ExpeditionRoute"><ExpeditionRoute /></SafeBoundary>
+            <SafeBoundary name="ExpeditionRoute"><Deferred id="route"><ExpeditionRoute /></Deferred></SafeBoundary>
 
-            <SafeBoundary name="AltitudeNetwork"><AltitudeNetwork /></SafeBoundary>
+            <SafeBoundary name="AltitudeNetwork"><Deferred><AltitudeNetwork /></Deferred></SafeBoundary>
 
             <Section sectionKey="gallery" label="Gallery" bare>
                 <Gallery />

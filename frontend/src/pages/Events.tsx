@@ -224,7 +224,7 @@ export const EventsPage = () => {
                                                     <button
                                                         onClick={() => handleUnregister(evt._id)}
                                                         disabled={registeringId === evt._id}
-                                                        className="px-8 py-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium rounded-full text-center hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-400 transition-all flex justify-center items-center gap-2"
+                                                        className="px-8 py-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium rounded-full text-center hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-400 transition flex justify-center items-center gap-2"
                                                     >
                                                         {registeringId === evt._id ? <Loader2 className="animate-spin" size={18} /> : <><CheckCircle size={18} /> Registered</>}
                                                     </button>
@@ -233,7 +233,7 @@ export const EventsPage = () => {
                                                             href={evt.whatsappGroupUrl}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="px-8 py-4 bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] font-medium rounded-full text-center hover:bg-[#25D366]/30 transition-all flex justify-center items-center gap-2 group/wa"
+                                                            className="px-8 py-4 bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] font-medium rounded-full text-center hover:bg-[#25D366]/30 transition flex justify-center items-center gap-2 group/wa"
                                                         >
                                                             <MessageCircle size={18} className="group-hover/wa:scale-110 transition-transform" /> Join Expedition Chat
                                                         </a>
@@ -253,7 +253,7 @@ export const EventsPage = () => {
                                                     href={evt.ticketUrl}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="px-8 py-4 bg-alpine-sunrise/20 border border-alpine-sunrise/40 text-alpine-sunrise font-medium rounded-full text-center hover:bg-alpine-sunrise/30 transition-all flex justify-center items-center gap-2 group/tkt"
+                                                    className="px-8 py-4 bg-alpine-sunrise/20 border border-alpine-sunrise/40 text-alpine-sunrise font-medium rounded-full text-center hover:bg-alpine-sunrise/30 transition flex justify-center items-center gap-2 group/tkt"
                                                 >
                                                     Get Tickets <ArrowRight size={18} className="group-hover/tkt:translate-x-1 transition-transform" />
                                                 </a>

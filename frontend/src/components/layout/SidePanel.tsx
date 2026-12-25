@@ -248,7 +248,7 @@ export const SidePanel = () => {
                                                     {link.name}
                                                 </motion.span>
                                             </span>
-                                            <ArrowUpRight className="w-5 h-5 md:w-7 md:h-7 self-center opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all duration-500 text-alpine-sunrise" />
+                                            <ArrowUpRight className="w-5 h-5 md:w-7 md:h-7 self-center opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition duration-500 text-alpine-sunrise" />
                                         </span>
                                     );
                                     const cls = `group/link block w-fit transition-opacity duration-500 ${dim ? 'opacity-30' : 'opacity-100'} ${i === currentIndex ? 'text-alpine-sunrise' : ''}`;

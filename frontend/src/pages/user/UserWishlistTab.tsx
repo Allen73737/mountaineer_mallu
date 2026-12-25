@@ -77,7 +77,7 @@ export const UserWishlistTab = () => {
                     <h3 className="text-xl font-serif font-bold mb-2">Your wishlist is empty</h3>
                     <p className="text-alpine-navy/60 dark:text-white/60 mb-6">Discover our premium collection of technical gear and apparel.</p>
                     <Link to="/#shop">
-                        <button className="px-6 py-3 bg-alpine-navy dark:bg-alpine-glacier/20 text-white dark:text-alpine-glacier font-bold rounded-xl hover:bg-alpine-navy/90 dark:hover:bg-alpine-glacier/30 transition-all border border-transparent dark:border-alpine-glacier/30">
+                        <button className="px-6 py-3 bg-alpine-navy dark:bg-alpine-glacier/20 text-white dark:text-alpine-glacier font-bold rounded-xl hover:bg-alpine-navy/90 dark:hover:bg-alpine-glacier/30 transition border border-transparent dark:border-alpine-glacier/30">
                             Explore Shop
                         </button>
                     </Link>
@@ -96,9 +96,9 @@ export const UserWishlistTab = () => {
                                 className="group relative"
                                 style={{ perspective: '1000px' }}
                             >
-                                <div className="h-full bg-white dark:bg-[#0B0C10] rounded-3xl p-4 border border-black/5 dark:border-white/10 shadow-lg transition-all duration-500 hover:shadow-2xl flex flex-col transform-style-3d group-hover:rotate-x-2 group-hover:rotate-y-[-2deg]">
+                                <div className="h-full bg-white dark:bg-[#0B0C10] rounded-3xl p-4 border border-black/5 dark:border-white/10 shadow-lg transition duration-500 hover:shadow-2xl flex flex-col transform-style-3d group-hover:rotate-x-2 group-hover:rotate-y-[-2deg]">
                                     
-                                    <div className="relative aspect-square w-full rounded-2xl overflow-hidden mb-4 bg-black/5 dark:bg-white/5 group-hover:shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)] transition-all duration-500">
+                                    <div className="relative aspect-square w-full rounded-2xl overflow-hidden mb-4 bg-black/5 dark:bg-white/5 group-hover:shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)] transition duration-500">
                                         <img loading="lazy" decoding="async"
                                             src={item.image}
                                             alt={item.name}
@@ -107,7 +107,7 @@ export const UserWishlistTab = () => {
                                         <div className="absolute top-3 right-3">
                                             <button 
                                                 onClick={() => handleRemove(item._id)}
-                                                className="w-10 h-10 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 shadow-sm"
+                                                className="w-10 h-10 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition duration-300 shadow-sm"
                                             >
                                                 <Trash2 size={18} />
                                             </button>

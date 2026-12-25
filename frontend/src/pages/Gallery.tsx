@@ -202,7 +202,7 @@ export const GalleryPage = () => {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         onClick={() => setShowUpload(true)}
-                        className="px-6 py-3 bg-alpine-glacier/10 border border-alpine-glacier/30 text-alpine-glacier rounded-xl hover:bg-alpine-glacier/20 transition-all flex items-center gap-2 font-medium shrink-0"
+                        className="px-6 py-3 bg-alpine-glacier/10 border border-alpine-glacier/30 text-alpine-glacier rounded-xl hover:bg-alpine-glacier/20 transition flex items-center gap-2 font-medium shrink-0"
                     >
                         <UploadCloud size={18} /> Upload Media
                     </motion.button>
@@ -261,7 +261,7 @@ export const GalleryPage = () => {
                                             loop
                                             muted
                                             playsInline
-                                            className="w-full h-full object-cover filter brightness-50 group-hover:brightness-100 transition-all duration-700"
+                                            className="w-full h-full object-cover filter brightness-50 group-hover:brightness-100 transition duration-700"
                                         />
                                         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                             <div className="bg-black/40 backdrop-blur-md p-4 rounded-full">
@@ -274,7 +274,7 @@ export const GalleryPage = () => {
                                         src={media.url}
                                         alt={media.title}
                                         containerClassName="w-full h-full"
-                                        className="w-full h-full object-cover filter brightness-50 group-hover:brightness-100 group-hover:scale-110 transition-all duration-1000"
+                                        className="w-full h-full object-cover filter brightness-50 group-hover:brightness-100 group-hover:scale-110 transition duration-1000"
                                     />
                                 )}
                                 </motion.div>
@@ -341,7 +341,7 @@ export const GalleryPage = () => {
                                         onClick={(e) => handleLike(e, selectedMedia._id)}
                                         className="flex flex-col items-center gap-1 group"
                                     >
-                                        <div className={`w-12 h-12 rounded-full backdrop-blur-md flex items-center justify-center transition-all ${selectedMedia.likes?.includes(user?.id) ? 'bg-red-500/20 text-red-500' : 'bg-white/10 text-white group-hover:bg-white/20'}`}>
+                                        <div className={`w-12 h-12 rounded-full backdrop-blur-md flex items-center justify-center transition ${selectedMedia.likes?.includes(user?.id) ? 'bg-red-500/20 text-red-500' : 'bg-white/10 text-white group-hover:bg-white/20'}`}>
                                             <Heart size={20} fill={selectedMedia.likes?.includes(user?.id) ? 'currentColor' : 'none'} />
                                         </div>
                                         <span className="text-xs font-bold text-white drop-shadow-md">{selectedMedia.likes?.length || 0}</span>
@@ -351,7 +351,7 @@ export const GalleryPage = () => {
                                         onClick={(e) => { e.stopPropagation(); isLoggedIn ? setShowCollectionModal(true) : showToast('Please log in', 'error'); }}
                                         className="flex flex-col items-center gap-1 group"
                                     >
-                                        <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition-all">
+                                        <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white/20 transition">
                                             <BookmarkPlus size={20} />
                                         </div>
                                         <span className="text-xs font-bold text-white drop-shadow-md">Save</span>
@@ -361,7 +361,7 @@ export const GalleryPage = () => {
                                         onClick={(e) => handleDownload(e, selectedMedia)}
                                         className="flex flex-col items-center gap-1 group"
                                     >
-                                        <div className="w-12 h-12 rounded-full bg-alpine-glacier/20 backdrop-blur-md flex items-center justify-center text-alpine-glacier group-hover:bg-alpine-glacier/30 transition-all">
+                                        <div className="w-12 h-12 rounded-full bg-alpine-glacier/20 backdrop-blur-md flex items-center justify-center text-alpine-glacier group-hover:bg-alpine-glacier/30 transition">
                                             <Download size={20} />
                                         </div>
                                         <span className="text-xs font-bold text-white drop-shadow-md">Download</span>
@@ -396,7 +396,7 @@ export const GalleryPage = () => {
                                     <button 
                                         key={c._id} 
                                         onClick={() => handleSaveToCollection(c._id)}
-                                        className="w-full text-left px-5 py-3 rounded-xl bg-black/50 border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-white font-medium flex justify-between items-center"
+                                        className="w-full text-left px-5 py-3 rounded-xl bg-black/50 border border-white/5 hover:bg-white/10 hover:border-white/20 transition text-white font-medium flex justify-between items-center"
                                     >
                                         {c.name}
                                         <span className="text-white/40 text-xs">{c.items.length} items</span>
@@ -452,7 +452,7 @@ export const GalleryPage = () => {
 
                             <div
                                 onClick={() => fileRef.current?.click()}
-                                className="border-2 border-dashed border-white/20 rounded-2xl p-8 text-center cursor-pointer hover:border-alpine-glacier/50 hover:bg-white/5 transition-all mb-6"
+                                className="border-2 border-dashed border-white/20 rounded-2xl p-8 text-center cursor-pointer hover:border-alpine-glacier/50 hover:bg-white/5 transition mb-6"
                             >
                                 {uploadPreview ? (
                                     <img loading="lazy" decoding="async" alt="" src={uploadPreview} className="max-h-48 mx-auto rounded-xl object-contain" />
@@ -469,11 +469,11 @@ export const GalleryPage = () => {
                             </div>
 
                             <div className="flex gap-3">
-                                <button onClick={() => setShowUpload(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all">Cancel</button>
+                                <button onClick={() => setShowUpload(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition">Cancel</button>
                                 <button
                                     onClick={handleUpload}
                                     disabled={uploading || !uploadFile}
-                                    className="flex-1 py-3 rounded-xl bg-alpine-glacier text-alpine-navy font-bold hover:bg-white transition-all flex items-center justify-center gap-2"
+                                    className="flex-1 py-3 rounded-xl bg-alpine-glacier text-alpine-navy font-bold hover:bg-white transition flex items-center justify-center gap-2"
                                 >
                                     {uploading ? <Loader2 className="animate-spin" size={18} /> : 'Upload'}
                                 </button>

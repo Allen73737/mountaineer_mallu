@@ -425,7 +425,7 @@ export const ShopPage = () => {
                         {/* Rucksack Button */}
                         <button 
                             onClick={() => setIsCartOpen(true)}
-                            className="relative flex items-center gap-3 px-7 py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full font-bold shadow-[0_10px_25px_rgba(74,106,140,0.3)] dark:shadow-[0_10px_25px_rgba(226,160,113,0.3)] hover:scale-105 active:scale-95 transition-all duration-300"
+                            className="relative flex items-center gap-3 px-7 py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full font-bold shadow-[0_10px_25px_rgba(74,106,140,0.3)] dark:shadow-[0_10px_25px_rgba(226,160,113,0.3)] hover:scale-105 active:scale-95 transition duration-300"
                         >
                             <ShoppingBag size={20} />
                             <span>Rucksack</span>
@@ -512,7 +512,7 @@ export const ShopPage = () => {
                         </p>
                         <button
                             onClick={() => { setSelectedCategory('All'); setSearchQuery(''); }}
-                            className="px-6 py-2.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition-all"
+                            className="px-6 py-2.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition"
                         >
                             Reset Provisions Filter
                         </button>
@@ -534,7 +534,7 @@ export const ShopPage = () => {
                                 >
                                     <div>
                                         {/* Image Container Card */}
-                                        <div className="aspect-[3/4] w-full rounded-[2.5rem] overflow-hidden mb-6 relative bg-white/40 dark:bg-white/[0.02] border border-black/5 dark:border-white/10 shadow-lg group-hover:shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] transition-all duration-700">
+                                        <div className="aspect-[3/4] w-full rounded-[2.5rem] overflow-hidden mb-6 relative bg-white/40 dark:bg-white/[0.02] border border-black/5 dark:border-white/10 shadow-lg group-hover:shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] transition duration-700">
                                             <ImageWithSkeleton
                                                 src={product.img}
                                                 alt={product.title}
@@ -565,7 +565,7 @@ export const ShopPage = () => {
                                             {/* Quick View Button */}
                                             <button
                                                 onClick={() => setQuickViewProduct(product)}
-                                                className="absolute bottom-20 right-5 w-10 h-10 rounded-full bg-white/80 dark:bg-black/70 backdrop-blur-md flex items-center justify-center text-alpine-navy dark:text-alpine-snow opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md hover:scale-110"
+                                                className="absolute bottom-20 right-5 w-10 h-10 rounded-full bg-white/80 dark:bg-black/70 backdrop-blur-md flex items-center justify-center text-alpine-navy dark:text-alpine-snow opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition duration-300 shadow-md hover:scale-110"
                                                 title="Technical Specs"
                                             >
                                                 <Eye size={18} />
@@ -575,7 +575,7 @@ export const ShopPage = () => {
                                             <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-3 group-hover:translate-y-0">
                                                 <button
                                                     onClick={() => addToCart(product)}
-                                                    className="w-full py-4 bg-white/20 hover:bg-white text-white hover:text-alpine-navy backdrop-blur-md rounded-2xl font-bold tracking-widest uppercase text-xs border border-white/30 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-2xl active:scale-98"
+                                                    className="w-full py-4 bg-white/20 hover:bg-white text-white hover:text-alpine-navy backdrop-blur-md rounded-2xl font-bold tracking-widest uppercase text-xs border border-white/30 transition duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-2xl active:scale-98"
                                                 >
                                                     <ShoppingBag size={16} /> Add to Rucksack
                                                 </button>
@@ -686,7 +686,7 @@ export const ShopPage = () => {
                                 </div>
                                 <div className="w-full h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
                                     <div 
-                                        className="h-full bg-alpine-blue dark:bg-alpine-sunrise transition-all duration-500 rounded-full"
+                                        className="h-full bg-alpine-blue dark:bg-alpine-sunrise transition duration-500 rounded-full"
                                         style={{ width: `${Math.min(100, (cartSubtotal / 150) * 100)}%` }}
                                     />
                                 </div>
@@ -703,7 +703,7 @@ export const ShopPage = () => {
                                         </p>
                                         <button
                                             onClick={() => setIsCartOpen(false)}
-                                            className="px-6 py-2.5 bg-alpine-navy dark:bg-white text-white dark:text-black rounded-full text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition-all"
+                                            className="px-6 py-2.5 bg-alpine-navy dark:bg-white text-white dark:text-black rounded-full text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition"
                                         >
                                             Explore Provisions
                                         </button>
@@ -733,14 +733,14 @@ export const ShopPage = () => {
                                             <div className="flex items-center gap-2 bg-black/5 dark:bg-white/5 p-1 rounded-full">
                                                 <button
                                                     onClick={() => updateQuantity(item.id, -1)}
-                                                    className="w-6 h-6 rounded-full bg-white dark:bg-black/60 flex items-center justify-center hover:scale-110 active:scale-90 transition-all text-xs"
+                                                    className="w-6 h-6 rounded-full bg-white dark:bg-black/60 flex items-center justify-center hover:scale-110 active:scale-90 transition text-xs"
                                                 >
                                                     <Minus size={12} />
                                                 </button>
                                                 <span className="text-xs font-bold px-1">{item.quantity}</span>
                                                 <button
                                                     onClick={() => updateQuantity(item.id, 1)}
-                                                    className="w-6 h-6 rounded-full bg-white dark:bg-black/60 flex items-center justify-center hover:scale-110 active:scale-90 transition-all text-xs"
+                                                    className="w-6 h-6 rounded-full bg-white dark:bg-black/60 flex items-center justify-center hover:scale-110 active:scale-90 transition text-xs"
                                                 >
                                                     <Plus size={12} />
                                                 </button>
@@ -794,7 +794,7 @@ export const ShopPage = () => {
                                                 setIsCartOpen(false);
                                                 setIsCheckoutOpen(true);
                                             }}
-                                            className="flex-1 py-4 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold tracking-widest uppercase text-xs shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                                            className="flex-1 py-4 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold tracking-widest uppercase text-xs shadow-xl hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2"
                                         >
                                             Proceed to Dispatch <ArrowRight size={16} />
                                         </button>
@@ -902,7 +902,7 @@ export const ShopPage = () => {
                                                 addToCart(quickViewProduct);
                                                 setQuickViewProduct(null);
                                             }}
-                                            className="flex-1 py-4 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-xl hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2"
+                                            className="flex-1 py-4 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-xl hover:scale-102 active:scale-98 transition flex items-center justify-center gap-2"
                                         >
                                             <ShoppingBag size={18} /> Add to Rucksack
                                         </button>
@@ -1075,7 +1075,7 @@ export const ShopPage = () => {
                                         <button
                                             type="submit"
                                             disabled={placingOrder}
-                                            className="disabled:opacity-60 disabled:cursor-wait w-full py-4 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-xl hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2"
+                                            className="disabled:opacity-60 disabled:cursor-wait w-full py-4 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-xl hover:scale-102 active:scale-98 transition flex items-center justify-center gap-2"
                                         >
                                             <ShieldCheck size={18} /> {placingOrder ? 'Sending order request…' : `Send order request (€${grandTotal})`}
                                         </button>
@@ -1120,7 +1120,7 @@ export const ShopPage = () => {
                                                 setIsCheckoutOpen(false);
                                                 setCheckoutStep('details');
                                             }}
-                                            className="px-8 py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full text-xs font-bold uppercase tracking-widest shadow-xl hover:scale-105 transition-all"
+                                            className="px-8 py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-full text-xs font-bold uppercase tracking-widest shadow-xl hover:scale-105 transition"
                                         >
                                             Return to Mountain Provisions
                                         </button>

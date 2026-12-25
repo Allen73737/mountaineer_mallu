@@ -99,6 +99,8 @@ export const startQualityProbe = () => {
     let slowWindows = 0;
 
     const tick = (now: number) => {
+        const current = useQuality.getState();
+        if (current.pinned || current.tier === 'low') return; // nothing left to step down: let the main thread sleep
         frame = requestAnimationFrame(tick);
         if (document.visibilityState !== 'visible') { windowStart = 0; return; }
         // A long gap means the tab was throttled or the main thread was blocked by a one-off task: restart the window
@@ -111,8 +113,7 @@ export const startQualityProbe = () => {
 
         const fps = (frames * 1000) / elapsed;
         windowStart = 0;
-        const { tier, pinned, setTier } = useQuality.getState();
-        if (pinned || tier === 'low') return;
+        const { tier, setTier } = current;
         slowWindows = fps < 40 ? slowWindows + 1 : 0;
         if (slowWindows >= 2) {
             slowWindows = 0;

@@ -272,21 +272,21 @@ export const TourGuide = () => {
                             <div className="flex flex-col sm:flex-row gap-4">
                                 <button
                                     onClick={skipTour}
-                                    className="flex-1 py-3 px-4 rounded-xl font-semibold text-white/50 hover:text-white hover:bg-white/5 transition-all border border-transparent"
+                                    className="flex-1 py-3 px-4 rounded-xl font-semibold text-white/50 hover:text-white hover:bg-white/5 transition border border-transparent"
                                 >
                                     Skip for now
                                 </button>
                                 {isDemoUser && (
                                     <button
                                         onClick={() => startTour(true)}
-                                        className="flex-1 py-3 px-4 rounded-xl font-semibold bg-alpine-glacier/10 text-alpine-glacier hover:bg-alpine-glacier/20 border border-alpine-glacier/30 transition-all flex items-center justify-center gap-2"
+                                        className="flex-1 py-3 px-4 rounded-xl font-semibold bg-alpine-glacier/10 text-alpine-glacier hover:bg-alpine-glacier/20 border border-alpine-glacier/30 transition flex items-center justify-center gap-2"
                                     >
                                         <Video size={18} /> Cinematic Demo
                                     </button>
                                 )}
                                 <button
                                     onClick={() => startTour(false)}
-                                    className="flex-1 py-3 px-4 rounded-xl font-bold bg-white text-black hover:bg-white/90 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+                                    className="flex-1 py-3 px-4 rounded-xl font-bold bg-white text-black hover:bg-white/90 transition shadow-[0_0_20px_rgba(255,255,255,0.2)]"
                                 >
                                     Interactive Tour
                                 </button>

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard, BookOpen, Calendar, Image as ImageIcon,
@@ -127,6 +127,8 @@ const navGroups: { label: string; items: NavItem[] }[] = [
 ];
 
 const BASE = '/summit-control-panel';
+const RAIL_OPEN = 264;
+const RAIL_COLLAPSED = 76;
 
 const SectionSkeleton = () => (
     <div className="skeleton-delay space-y-6" aria-busy="true">
@@ -184,6 +186,19 @@ export const AdminDashboard = () => {
         try { localStorage.setItem('mm-admin-rail', next ? 'collapsed' : 'open'); } catch { /* storage blocked */ }
         return next;
     });
+
+    // The rail snaps to its new width (one layout) and the content glides from where it was. Animating the
+    // width instead re-laid out every table and chart in the panel on each frame.
+    const mainRef = useRef<HTMLElement>(null);
+    const wasCollapsed = useRef(collapsed);
+    const reduceMotion = useReducedMotion();
+    useLayoutEffect(() => {
+        if (wasCollapsed.current === collapsed) return;
+        wasCollapsed.current = collapsed;
+        if (reduceMotion) return;
+        const from = (collapsed ? 1 : -1) * (RAIL_OPEN - RAIL_COLLAPSED);
+        mainRef.current?.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    }, [collapsed, reduceMotion]);
 
     if (!user) return null;
 
@@ -305,8 +320,8 @@ export const AdminDashboard = () => {
             {/* Desktop rail */}
             {!isMobile && (
                 <aside
-                    className="relative z-20 h-full shrink-0 border-r border-[var(--mm-line)] bg-[#05080D]/60 backdrop-blur-xl transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                    style={{ width: collapsed ? 76 : 264 }}
+                    className="relative z-20 h-full shrink-0 border-r border-[var(--mm-line)] bg-[#05080D]/60"
+                    style={{ width: collapsed ? RAIL_COLLAPSED : RAIL_OPEN }}
                 >
                     {sidebar}
                 </aside>
@@ -335,8 +350,8 @@ export const AdminDashboard = () => {
             </AnimatePresence>
 
             {/* Main */}
-            <main className="flex-1 min-w-0 relative z-10 flex flex-col">
-                <header className="h-16 md:h-20 shrink-0 flex items-center justify-between gap-4 px-4 md:px-8 border-b border-[var(--mm-line)] bg-[#05080D]/40 backdrop-blur-xl">
+            <main ref={mainRef} className="flex-1 min-w-0 relative z-10 flex flex-col">
+                <header className="h-16 md:h-20 shrink-0 flex items-center justify-between gap-4 px-4 md:px-8 border-b border-[var(--mm-line)] bg-[#05080D]/40">
                     <div className="flex items-center gap-3 min-w-0">
                         {isMobile ? (
                             <button onClick={() => setDrawerOpen(true)} className="p-2 -ml-2 mm-muted hover:text-[var(--mm-ink)]" aria-label="Open menu">

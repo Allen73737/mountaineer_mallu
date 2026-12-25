@@ -88,10 +88,10 @@ export const ContactPage = () => {
                         </div>
 
                         <div className="flex gap-4 pt-4">
-                            <a href="https://instagram.com/mountaineermallu" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition-all hover:scale-110 shadow-lg"><Instagram size={24} /></a>
-                            <a href="https://facebook.com/mountaineermallu" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition-all hover:scale-110 shadow-lg"><Facebook size={24} /></a>
-                            <a href="https://twitter.com/mountaineermallu" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition-all hover:scale-110 shadow-lg"><Twitter size={24} /></a>
-                            <a href="mailto:contact@mountaineermallu.com" aria-label="Email us" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition-all hover:scale-110 shadow-lg"><Mail size={24} /></a>
+                            <a href="https://instagram.com/mountaineermallu" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition hover:scale-110 shadow-lg"><Instagram size={24} /></a>
+                            <a href="https://facebook.com/mountaineermallu" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition hover:scale-110 shadow-lg"><Facebook size={24} /></a>
+                            <a href="https://twitter.com/mountaineermallu" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition hover:scale-110 shadow-lg"><Twitter size={24} /></a>
+                            <a href="mailto:contact@mountaineermallu.com" aria-label="Email us" className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center hover:bg-alpine-sunrise hover:text-alpine-navy transition hover:scale-110 shadow-lg"><Mail size={24} /></a>
                         </div>
                     </motion.div>
 
@@ -108,18 +108,18 @@ export const ContactPage = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="flex flex-col gap-2">
                                     <label className="text-sm font-bold tracking-widest uppercase text-white/50 pl-4">Full Name</label>
-                                    <input type="text" placeholder="John Doe" value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border border-white/10 rounded-full px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition-all text-white" />
+                                    <input type="text" placeholder="John Doe" value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="bg-white/5 border border-white/10 rounded-full px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition text-white" />
                                 </div>
 
                                 <div className="flex flex-col gap-2">
                                     <label className="text-sm font-bold tracking-widest uppercase text-white/50 pl-4">Email Coordinates</label>
-                                    <input type="email" placeholder="john@domain.com" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="bg-white/5 border border-white/10 rounded-full px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition-all text-white" />
+                                    <input type="email" placeholder="john@domain.com" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="bg-white/5 border border-white/10 rounded-full px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition text-white" />
                                 </div>
                             </div>
 
                             <div className="flex flex-col gap-2">
                                 <label className="text-sm font-bold tracking-widest uppercase text-white/50 pl-4">Subject</label>
-                                <select value={form.subject} onChange={e => setForm({...form, subject: e.target.value})} className="bg-white/5 border border-white/10 rounded-full px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition-all text-white/50 appearance-none cursor-pointer">
+                                <select value={form.subject} onChange={e => setForm({...form, subject: e.target.value})} className="bg-white/5 border border-white/10 rounded-full px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition text-white/50 appearance-none cursor-pointer">
                                     <option className="bg-alpine-navy">General Inquiry</option>
                                     <option className="bg-alpine-navy">Expedition Booking</option>
                                     <option className="bg-alpine-navy">Private Guiding</option>
@@ -129,13 +129,13 @@ export const ContactPage = () => {
 
                             <div className="flex flex-col gap-2">
                                 <label className="text-sm font-bold tracking-widest uppercase text-white/50 pl-4">Message Payload</label>
-                                <textarea rows={5} placeholder="State your intentions..." value={form.message} onChange={e => setForm({...form, message: e.target.value})} className="bg-white/5 border border-white/10 rounded-3xl px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition-all text-white resize-none" />
+                                <textarea rows={5} placeholder="State your intentions..." value={form.message} onChange={e => setForm({...form, message: e.target.value})} className="bg-white/5 border border-white/10 rounded-3xl px-6 py-4 outline-none focus:border-alpine-sunrise focus:bg-white/10 transition text-white resize-none" />
                             </div>
 
                             {error && <p className="text-red-400 text-sm">{error}</p>}
                             {sent && <p className="text-emerald-400 text-sm flex items-center gap-2"><CheckCircle size={16} /> Message sent successfully!</p>}
 
-                            <button type="button" onClick={handleSubmit} disabled={sending} className="group mt-4 self-start flex items-center gap-3 bg-alpine-glacier text-alpine-navy font-bold tracking-widest uppercase px-10 py-5 rounded-full hover:bg-alpine-sunrise hover:scale-105 transition-all shadow-[0_0_30px_rgba(163,201,226,0.3)] hover:shadow-[0_0_40px_rgba(226,160,113,0.6)]">
+                            <button type="button" onClick={handleSubmit} disabled={sending} className="group mt-4 self-start flex items-center gap-3 bg-alpine-glacier text-alpine-navy font-bold tracking-widest uppercase px-10 py-5 rounded-full hover:bg-alpine-sunrise hover:scale-105 transition shadow-[0_0_30px_rgba(163,201,226,0.3)] hover:shadow-[0_0_40px_rgba(226,160,113,0.6)]">
                                 {sending ? <Loader2 className="animate-spin" size={20} /> : <>Launch <Send size={20} className="group-hover:translate-x-2 transition-transform" /></>}
                             </button>
                         </form>

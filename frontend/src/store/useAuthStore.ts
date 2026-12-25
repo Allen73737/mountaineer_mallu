@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { authApi, usersApi } from '../lib/api';
+import { authApi, clearResponseCache, usersApi } from '../lib/api';
 import { useStore } from './useStore';
 
 export type Role = 'User' | 'Admin' | 'SuperAdmin';
@@ -127,6 +127,11 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
             await authApi.logout();
         } catch {
             // Logout even if API fails
+        }
+        clearResponseCache();
+        // The service worker keeps trips and the passport for offline use; don't leave them on a shared device
+        if ('caches' in window) {
+            caches.keys().then(keys => Promise.all(keys.filter(k => k.endsWith('-data')).map(k => caches.delete(k)))).catch(() => {});
         }
         set({ user: null, isLoggedIn: false, error: null });
     },

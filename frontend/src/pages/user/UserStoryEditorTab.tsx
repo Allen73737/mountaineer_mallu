@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { storiesApi, aiApi } from '../../lib/api';
+import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import { Upload, X, CheckCircle, SplitSquareVertical, Type, Send, Image as ImageIcon, Loader, Globe, Sparkles, Wand2, BookOpen, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { UnsplashSearchPicker } from '../../components/ui/UnsplashSearchPicker';
@@ -32,6 +33,9 @@ export const UserStoryEditorTab = () => {
     const [imageModalOpen, setImageModalOpen] = useState(false);
 
     const contentEditableRef = useRef<HTMLDivElement>(null);
+    // Set only when the pane opens: writing the HTML back on every keystroke threw the caret to the start
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const initialHtml = useMemo(() => ({ __html: sanitizeHtml(content) }), [editorMode]);
     const inlineImageRef = useRef<HTMLInputElement>(null);
 
     const handleInlineImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -128,9 +132,10 @@ export const UserStoryEditorTab = () => {
 
     const injectDraft = () => {
         if (aiDraft?.draftHtml) {
-            setContent(aiDraft.draftHtml);
+            const draft = sanitizeHtml(aiDraft.draftHtml);
+            setContent(draft);
             if (contentEditableRef.current) {
-                contentEditableRef.current.innerHTML = aiDraft.draftHtml;
+                contentEditableRef.current.innerHTML = draft;
             }
         }
     };
@@ -146,9 +151,8 @@ export const UserStoryEditorTab = () => {
             setError('');
             
             // Create excerpt from content
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = content;
-            const textContent = tempDiv.textContent || tempDiv.innerText || '';
+            // DOMParser documents are inert: reading the text never runs or loads anything in it
+            const textContent = new DOMParser().parseFromString(content, 'text/html').body.textContent || '';
             const excerpt = textContent.substring(0, 150) + (textContent.length > 150 ? '...' : '');
 
             const formData = new FormData();
@@ -381,7 +385,7 @@ export const UserStoryEditorTab = () => {
                         <button
                             onClick={handleAiGenerate}
                             disabled={aiLoading || !title || !region}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-alpine-glacier/10 hover:bg-alpine-glacier/20 border border-alpine-glacier/30 text-alpine-glacier font-semibold text-xs transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-alpine-glacier/10 hover:bg-alpine-glacier/20 border border-alpine-glacier/30 text-alpine-glacier font-semibold text-xs transition disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {aiLoading ? <Loader size={14} className="animate-spin" /> : <Wand2 size={14} />}
                             {aiLoading ? 'Writing...' : 'Generate Draft'}
@@ -432,7 +436,7 @@ export const UserStoryEditorTab = () => {
                                     {/* Inject Button */}
                                     <button
                                         onClick={injectDraft}
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-alpine-glacier text-[#0A0D14] font-bold text-xs transition-all hover:shadow-lg"
+                                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-alpine-glacier text-[#0A0D14] font-bold text-xs transition hover:shadow-lg"
                                     >
                                         <FileText size={14} />
                                         Use This Draft
@@ -495,7 +499,7 @@ export const UserStoryEditorTab = () => {
                                 onDrop={handleDrop}
                                 onDragOver={handleDragOver}
                                 data-placeholder="Start writing your legendary expedition here... (Drag and drop images directly into the text!)"
-                                dangerouslySetInnerHTML={{ __html: content }}
+                                dangerouslySetInnerHTML={initialHtml}
                             />
                         ) : (
                             <>
@@ -509,7 +513,7 @@ export const UserStoryEditorTab = () => {
                                 {/* Split Screen: Preview */}
                                 <div 
                                     className="flex-1 bg-white/60 dark:bg-[#11141A] p-4 sm:p-8 overflow-y-auto prose prose-stone dark:prose-invert max-w-none custom-scrollbar"
-                                    dangerouslySetInnerHTML={{ __html: content || '<p class="text-alpine-navy/20 dark:text-white/20 italic">Preview your markdown/HTML here...</p>' }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) || '<p class="text-alpine-navy/20 dark:text-white/20 italic">Preview your markdown/HTML here...</p>' }}
                                 />
                             </>
                         )}

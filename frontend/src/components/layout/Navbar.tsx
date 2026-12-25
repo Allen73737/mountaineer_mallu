@@ -496,7 +496,7 @@ export const Navbar: React.FC = () => {
                                             useStore.getState().setTranslationScope('everything');
                                             setPendingLang(null);
                                         }}
-                                        className="w-full py-3.5 rounded-xl font-bold text-sm bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy shadow-md hover:shadow-lg hover:scale-[1.02] transition-all"
+                                        className="w-full py-3.5 rounded-xl font-bold text-sm bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy shadow-md hover:shadow-lg hover:scale-[1.02] transition"
                                     >
                                         Translate Everything
                                     </button>
@@ -506,7 +506,7 @@ export const Navbar: React.FC = () => {
                                             useStore.getState().setTranslationScope('interface');
                                             setPendingLang(null);
                                         }}
-                                        className="w-full py-3.5 rounded-xl font-bold text-sm border border-black/10 dark:border-white/20 text-[#0B0C10] dark:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                                        className="w-full py-3.5 rounded-xl font-bold text-sm border border-black/10 dark:border-white/20 text-[#0B0C10] dark:text-white hover:bg-black/5 dark:hover:bg-white/5 transition"
                                     >
                                         Interface Only
                                     </button>

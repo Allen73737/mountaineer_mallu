@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -6,22 +6,45 @@ import { LogOut, User, PenTool, Layers, Archive, Upload, Calendar, Compass, Hear
 import { useTranslation } from 'react-i18next';
 import { SearchTrigger } from '../../components/site/CommandPalette';
 import { NotificationBell } from '../../components/site/NotificationBell';
-import { UserPassportTab } from './UserPassportTab';
 import { UserBasecampTab } from './UserBasecampTab';
 import { DynamicLogo } from '../../components/ui/DynamicLogo';
 import { useSiteSettings } from '../../store/useSiteSettings';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { timeGreeting } from '../../components/console/ConsoleKit';
 
-import { UserProfileTab } from './UserProfileTab';
-import { UserStoryEditorTab } from './UserStoryEditorTab';
-import { UserSubmissionsTab } from './UserSubmissionsTab';
-import { UserCollectionsTab } from './UserCollectionsTab';
-import { UserMediaUploadTab } from './UserMediaUploadTab';
-import { UserExpeditionsTab } from './UserExpeditionsTab';
-import { UserCommunitiesTab } from './UserCommunitiesTab';
-import { UserWishlistTab } from './UserWishlistTab';
-import { UserGearVaultTab } from './UserGearVaultTab';
+
+// Each tab is its own file: opening the portal loads only the tab you land on. The rest are fetched once
+// the browser is idle, so switching tabs is still instant.
+const tabLoaders = {
+    UserPassportTab: () => import('./UserPassportTab').then(m => ({ default: m.UserPassportTab })),
+    UserProfileTab: () => import('./UserProfileTab').then(m => ({ default: m.UserProfileTab })),
+    UserStoryEditorTab: () => import('./UserStoryEditorTab').then(m => ({ default: m.UserStoryEditorTab })),
+    UserSubmissionsTab: () => import('./UserSubmissionsTab').then(m => ({ default: m.UserSubmissionsTab })),
+    UserCollectionsTab: () => import('./UserCollectionsTab').then(m => ({ default: m.UserCollectionsTab })),
+    UserMediaUploadTab: () => import('./UserMediaUploadTab').then(m => ({ default: m.UserMediaUploadTab })),
+    UserExpeditionsTab: () => import('./UserExpeditionsTab').then(m => ({ default: m.UserExpeditionsTab })),
+    UserCommunitiesTab: () => import('./UserCommunitiesTab').then(m => ({ default: m.UserCommunitiesTab })),
+    UserWishlistTab: () => import('./UserWishlistTab').then(m => ({ default: m.UserWishlistTab })),
+    UserGearVaultTab: () => import('./UserGearVaultTab').then(m => ({ default: m.UserGearVaultTab })),
+};
+const UserPassportTab = lazy(tabLoaders.UserPassportTab);
+const UserProfileTab = lazy(tabLoaders.UserProfileTab);
+const UserStoryEditorTab = lazy(tabLoaders.UserStoryEditorTab);
+const UserSubmissionsTab = lazy(tabLoaders.UserSubmissionsTab);
+const UserCollectionsTab = lazy(tabLoaders.UserCollectionsTab);
+const UserMediaUploadTab = lazy(tabLoaders.UserMediaUploadTab);
+const UserExpeditionsTab = lazy(tabLoaders.UserExpeditionsTab);
+const UserCommunitiesTab = lazy(tabLoaders.UserCommunitiesTab);
+const UserWishlistTab = lazy(tabLoaders.UserWishlistTab);
+const UserGearVaultTab = lazy(tabLoaders.UserGearVaultTab);
+
+const TabSkeleton = () => (
+    <div className="skeleton-delay space-y-6" aria-busy="true">
+        <div className="space-y-3"><div className="skeleton-shimmer h-3 w-40 !rounded-full" /><div className="skeleton-shimmer h-14 w-80 max-w-full" /></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1, 2].map(i => <div key={i} className="skeleton-shimmer h-40 !rounded-[1.25rem]" />)}</div>
+        <div className="skeleton-shimmer h-80 !rounded-[1.25rem]" />
+    </div>
+);
 
 /**
  * Each nav item can optionally declare a `sectionKey`.
@@ -100,6 +123,12 @@ export const UserDashboard = () => {
     const finishIntro = React.useCallback(() => {
         try { sessionStorage.setItem('mm-portal-welcomed', '1'); } catch { /* storage blocked */ }
         setShowIntro(false);
+    }, []);
+
+    useEffect(() => {
+        if (import.meta.env.DEV) return;
+        const idle = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 600));
+        idle(() => Object.values(tabLoaders).forEach(load => { load().catch(() => {}); }));
     }, []);
 
     // Filter nav items based on admin section visibility
@@ -210,6 +239,7 @@ export const UserDashboard = () => {
                         <NotificationBell className="pointer-events-auto mm-btn mm-btn--ghost !h-10 !w-10 !px-0 backdrop-blur-xl" />
                     </div>
                     <div key={location.pathname} className="mm-rise relative max-w-[1400px] mx-auto px-4 py-6 sm:px-6 md:px-10 lg:px-12 lg:py-12 min-h-full">
+                        <Suspense fallback={<TabSkeleton />}>
                         <Routes location={location}>
                             <Route index element={<UserBasecampTab />} />
                             <Route path="profile" element={<UserProfileTab />} />
@@ -223,6 +253,7 @@ export const UserDashboard = () => {
                             <Route path="submissions" element={<UserSubmissionsTab />} />
                             <Route path="collections" element={<UserCollectionsTab />} />
                         </Routes>
+                        </Suspense>
                     </div>
                 </main>
 

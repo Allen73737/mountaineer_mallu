@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '../../store/useAuthStore';
 import { usersApi, communityApi } from '../../lib/api';
@@ -62,10 +63,10 @@ export const UserProfileTab = () => {
     const handlePasswordSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-            return alert('New passwords do not match');
+            return toast.error('New passwords do not match');
         }
         if (passwordForm.newPassword.length < 8) {
-            return alert('Password must be at least 8 characters');
+            return toast.error('Password must be at least 8 characters');
         }
         setSavingPassword(true);
         try {
@@ -73,10 +74,10 @@ export const UserProfileTab = () => {
                 currentPassword: passwordForm.currentPassword,
                 newPassword: passwordForm.newPassword
             });
-            alert('Password changed successfully');
+            toast.success('Password changed. Other devices have been signed out.');
             setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
         } catch (err: any) {
-            alert(err.message || 'Failed to change password');
+            toast.error(err.message || 'Failed to change password');
         } finally {
             setSavingPassword(false);
         }
@@ -146,7 +147,7 @@ export const UserProfileTab = () => {
                             <Shield size={140} className="text-alpine-glacier" />
                         </div>
                         <div className="absolute top-6 right-6 z-20">
-                            <button onClick={() => setIsEditing(!isEditing)} className="p-3 bg-black/5 dark:bg-white/5 hover:bg-alpine-glacier hover:text-[#0A0D14] rounded-2xl text-alpine-navy/50 dark:text-white/50 transition-all shadow-md hover:shadow-xl hover:-translate-y-1" title="Edit Profile">
+                            <button onClick={() => setIsEditing(!isEditing)} className="p-3 bg-black/5 dark:bg-white/5 hover:bg-alpine-glacier hover:text-[#0A0D14] rounded-2xl text-alpine-navy/50 dark:text-white/50 transition shadow-md hover:shadow-xl hover:-translate-y-1" title="Edit Profile">
                                 {isEditing ? <X size={18} /> : <Edit2 size={18} />}
                             </button>
                         </div>
@@ -236,21 +237,21 @@ export const UserProfileTab = () => {
                     {/* Quick Action Links */}
                     <div className="grid grid-cols-1 gap-3 sm:gap-4">
                         <Link to="/portal/expeditions" className="group">
-                            <div className="bg-white/60 dark:bg-[#11141A] backdrop-blur-md rounded-2xl p-5 border border-black/5 dark:border-white/5 shadow-lg flex items-center justify-between hover:border-alpine-glacier/30 transition-all">
+                            <div className="bg-white/60 dark:bg-[#11141A] backdrop-blur-md rounded-2xl p-5 border border-black/5 dark:border-white/5 shadow-lg flex items-center justify-between hover:border-alpine-glacier/30 transition">
                                 <div className="flex items-center gap-3">
                                     <Mountain size={20} className="text-alpine-glacier" />
                                     <span className="font-semibold text-sm text-alpine-navy dark:text-white">My Expeditions</span>
                                 </div>
-                                <ArrowRight size={16} className="text-alpine-navy/30 dark:text-white/30 group-hover:translate-x-1 group-hover:text-alpine-glacier transition-all" />
+                                <ArrowRight size={16} className="text-alpine-navy/30 dark:text-white/30 group-hover:translate-x-1 group-hover:text-alpine-glacier transition" />
                             </div>
                         </Link>
                         <Link to="/portal/communities" className="group">
-                            <div className="bg-white/60 dark:bg-[#11141A] backdrop-blur-md rounded-2xl p-5 border border-black/5 dark:border-white/5 shadow-lg flex items-center justify-between hover:border-alpine-glacier/30 transition-all">
+                            <div className="bg-white/60 dark:bg-[#11141A] backdrop-blur-md rounded-2xl p-5 border border-black/5 dark:border-white/5 shadow-lg flex items-center justify-between hover:border-alpine-glacier/30 transition">
                                 <div className="flex items-center gap-3">
                                     <Users size={20} className="text-alpine-glacier" />
                                     <span className="font-semibold text-sm text-alpine-navy dark:text-white">My Factions</span>
                                 </div>
-                                <ArrowRight size={16} className="text-alpine-navy/30 dark:text-white/30 group-hover:translate-x-1 group-hover:text-alpine-glacier transition-all" />
+                                <ArrowRight size={16} className="text-alpine-navy/30 dark:text-white/30 group-hover:translate-x-1 group-hover:text-alpine-glacier transition" />
                             </div>
                         </Link>
                     </div>
@@ -274,7 +275,7 @@ export const UserProfileTab = () => {
                                 <label className="text-[10px] uppercase tracking-widest text-alpine-navy/50 dark:text-white/50 mb-1 block font-bold">Confirm New Password</label>
                                 <input type="password" value={passwordForm.confirmPassword} onChange={e => setPasswordForm({...passwordForm, confirmPassword: e.target.value})} className="w-full bg-black/5 dark:bg-black/50 border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-alpine-navy dark:text-white text-sm focus:outline-none focus:border-red-400/50 transition-colors" required minLength={8} />
                             </div>
-                            <button type="submit" disabled={savingPassword} className="w-full mt-2 py-2.5 bg-red-500/10 text-red-500 font-bold text-sm rounded-lg flex justify-center items-center gap-2 hover:bg-red-500 hover:text-white border border-red-500/20 hover:border-red-500 transition-all disabled:opacity-50">
+                            <button type="submit" disabled={savingPassword} className="w-full mt-2 py-2.5 bg-red-500/10 text-red-500 font-bold text-sm rounded-lg flex justify-center items-center gap-2 hover:bg-red-500 hover:text-white border border-red-500/20 hover:border-red-500 transition disabled:opacity-50">
                                 {savingPassword ? <Loader size={16} className="animate-spin" /> : <Shield size={16} />} Update Password
                             </button>
                         </form>
@@ -288,7 +289,7 @@ export const UserProfileTab = () => {
                     {/* Next Mission Monolith */}
                     {expeditions.filter(e => new Date(e.eventId?.date) >= new Date()).length > 0 && (
                         <div className="w-full bg-[#05080f] rounded-[2.5rem] overflow-hidden relative border border-white/10 shadow-[0_40px_100px_rgba(0,0,0,0.5)] mb-8 group h-[350px]">
-                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center opacity-40 group-hover:opacity-60 group-hover:scale-105 transition-all duration-1000 ease-out" />
+                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center opacity-40 group-hover:opacity-60 group-hover:scale-105 transition duration-1000 ease-out" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-[#0A0D14]/40 to-transparent" />
                             
                             {/* Sweeping Radar Effect */}
@@ -317,7 +318,7 @@ export const UserProfileTab = () => {
 
                             <div className="absolute bottom-8 left-8 right-8 flex justify-between items-end z-10">
                                 <div>
-                                    <h3 className="text-4xl sm:text-5xl md:text-6xl font-serif font-black text-white tracking-wide mb-3 drop-shadow-2xl group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-alpine-glacier transition-all duration-500">
+                                    <h3 className="text-4xl sm:text-5xl md:text-6xl font-serif font-black text-white tracking-wide mb-3 drop-shadow-2xl group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-alpine-glacier transition duration-500">
                                         {expeditions.find(e => new Date(e.eventId?.date) >= new Date())?.eventId?.title || "Mont Blanc Summit"}
                                     </h3>
                                     <div className="flex gap-4 sm:gap-6 text-xs sm:text-sm font-bold tracking-[0.2em] text-white/80 uppercase">
@@ -340,25 +341,25 @@ export const UserProfileTab = () => {
                         <div className="grid grid-cols-2 lg:grid-cols-3 gap-5">
                             {/* Expeditions Completed */}
                             <div className="bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent rounded-2xl p-6 border border-emerald-500/20 relative overflow-hidden group hover:border-emerald-500/50 transition-colors shadow-lg hover:shadow-[0_0_30px_rgba(16,185,129,0.2)]">
-                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition-all duration-500 text-emerald-500"><CheckCircle2 size={60} /></div>
+                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition duration-500 text-emerald-500"><CheckCircle2 size={60} /></div>
                                 <p className="text-emerald-600/70 dark:text-emerald-400/70 text-[10px] sm:text-xs font-black tracking-[0.2em] uppercase mb-3">Missions Complete</p>
                                 <p className="text-4xl sm:text-5xl font-serif text-emerald-500 font-black drop-shadow-sm">{expeditions.filter(e => new Date(e.eventId?.date) < new Date()).length}</p>
                             </div>
                             {/* Upcoming Expeditions */}
                             <div className="bg-gradient-to-br from-alpine-sunrise/10 via-transparent to-transparent rounded-2xl p-6 border border-alpine-sunrise/20 relative overflow-hidden group hover:border-alpine-sunrise/50 transition-colors shadow-lg hover:shadow-[0_0_30px_rgba(226,160,113,0.2)]">
-                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition-all duration-500 text-alpine-sunrise"><Calendar size={60} /></div>
+                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition duration-500 text-alpine-sunrise"><Calendar size={60} /></div>
                                 <p className="text-alpine-sunrise/70 text-[10px] sm:text-xs font-black tracking-[0.2em] uppercase mb-3">Pending Ops</p>
                                 <p className="text-4xl sm:text-5xl font-serif text-alpine-sunrise font-black drop-shadow-sm">{expeditions.filter(e => new Date(e.eventId?.date) >= new Date()).length}</p>
                             </div>
                             {/* Communities Joined */}
                             <div className="bg-gradient-to-br from-alpine-glacier/10 via-transparent to-transparent rounded-2xl p-6 border border-alpine-glacier/20 relative overflow-hidden group hover:border-alpine-glacier/50 transition-colors shadow-lg hover:shadow-[0_0_30px_rgba(163,201,226,0.2)]">
-                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition-all duration-500 text-alpine-glacier"><Users size={60} /></div>
+                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition duration-500 text-alpine-glacier"><Users size={60} /></div>
                                 <p className="text-alpine-glacier/70 text-[10px] sm:text-xs font-black tracking-[0.2em] uppercase mb-3">Allied Factions</p>
                                 <p className="text-4xl sm:text-5xl font-serif text-alpine-glacier font-black drop-shadow-sm">{myGroups.length}</p>
                             </div>
                             {/* Wishlisted Items */}
                             <div className="bg-gradient-to-br from-red-500/10 via-transparent to-transparent rounded-2xl p-6 border border-red-500/20 relative overflow-hidden group hover:border-red-500/50 transition-colors shadow-lg hover:shadow-[0_0_30px_rgba(239,68,68,0.2)]">
-                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition-all duration-500 text-red-500"><Heart size={60} /></div>
+                                <div className="absolute top-4 right-4 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition duration-500 text-red-500"><Heart size={60} /></div>
                                 <p className="text-red-500/70 text-[10px] sm:text-xs font-black tracking-[0.2em] uppercase mb-3">Wishlisted</p>
                                 <p className="text-4xl sm:text-5xl font-serif text-red-500 font-black drop-shadow-sm">{wishlistCount}</p>
                             </div>

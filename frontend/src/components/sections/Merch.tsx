@@ -179,7 +179,7 @@ export const Merch = () => {
 
                     <Link to="/shop" className="group flex items-center gap-3">
                         <span className="text-sm md:text-base font-medium text-alpine-navy dark:text-alpine-snow group-hover:text-alpine-blue dark:group-hover:text-alpine-sunrise transition-colors">Browse All</span>
-                        <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-alpine-blue dark:bg-alpine-sunrise text-white flex items-center justify-center hover:scale-110 transition-all shadow-[0_0_30px_rgba(74,106,140,0.3)] dark:shadow-[0_0_30px_rgba(226,160,113,0.3)] group-hover:shadow-[0_0_40px_rgba(74,106,140,0.5)] dark:group-hover:shadow-[0_0_40px_rgba(226,160,113,0.5)]">
+                        <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-alpine-blue dark:bg-alpine-sunrise text-white flex items-center justify-center hover:scale-110 transition shadow-[0_0_30px_rgba(74,106,140,0.3)] dark:shadow-[0_0_30px_rgba(226,160,113,0.3)] group-hover:shadow-[0_0_40px_rgba(74,106,140,0.5)] dark:group-hover:shadow-[0_0_40px_rgba(226,160,113,0.5)]">
                             <ShoppingBag size={20} />
                         </div>
                     </Link>

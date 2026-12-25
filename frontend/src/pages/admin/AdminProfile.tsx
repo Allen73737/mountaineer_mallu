@@ -304,7 +304,7 @@ export const AdminProfile = () => {
                                 <button 
                                     type="submit" 
                                     disabled={savingPassword} 
-                                    className="px-6 py-3 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-500/20 hover:border-red-500 font-bold text-sm rounded-xl flex items-center gap-2 transition-all disabled:opacity-50"
+                                    className="px-6 py-3 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-500/20 hover:border-red-500 font-bold text-sm rounded-xl flex items-center gap-2 transition disabled:opacity-50"
                                 >
                                     {savingPassword ? <Loader size={16} className="animate-spin" /> : <Shield size={16} />} 
                                     Update Password

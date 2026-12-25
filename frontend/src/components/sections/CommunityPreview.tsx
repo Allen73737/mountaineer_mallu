@@ -145,7 +145,7 @@ export const CommunityPreview = () => {
                         <Magnetic className="hidden md:block" glow="rgba(163,201,226,0.5)">
                         <Link
                             to="/community"
-                            className="flex items-center gap-4 group text-white hover:text-black bg-white/5 hover:bg-white transition-all duration-500 border border-white/20 hover:border-white px-8 py-4 rounded-full"
+                            className="flex items-center gap-4 group text-white hover:text-black bg-white/5 hover:bg-white transition duration-500 border border-white/20 hover:border-white px-8 py-4 rounded-full"
                         >
                             <span className="font-bold tracking-wide uppercase text-xs tracking-[0.2em]">Enter Hub</span>
                             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -231,7 +231,7 @@ export const CommunityPreview = () => {
                                         src={activeGroup.image} 
                                         alt={activeGroup.name}
                                         containerClassName="w-full h-full absolute inset-0"
-                                        className="w-full h-full object-cover object-center brightness-75 group-hover:brightness-100 transition-all duration-700"
+                                        className="w-full h-full object-cover object-center brightness-75 group-hover:brightness-100 transition duration-700"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
                                 </motion.div>

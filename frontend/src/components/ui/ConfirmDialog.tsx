@@ -50,7 +50,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                         className="relative w-full max-w-md glass-premium rounded-3xl border border-white/10 p-8 shadow-[0_30px_60px_rgba(0,0,0,0.8)] overflow-hidden group"
                     >
                         {/* Ambient glow effect based on icon */}
-                        <div className={`absolute -inset-20 bg-gradient-to-br to-transparent blur-3xl opacity-20 pointer-events-none transition-all duration-500 group-hover:opacity-40
+                        <div className={`absolute -inset-20 bg-gradient-to-br to-transparent blur-3xl opacity-20 pointer-events-none transition duration-500 group-hover:opacity-40
                             ${finalIcon === 'warning' ? 'from-red-500' : finalIcon === 'logout' ? 'from-orange-500' : 'from-alpine-glacier'}
                         `} />
 
@@ -71,13 +71,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                             <div className="flex w-full gap-4">
                                 <button
                                     onClick={onCancel}
-                                    className="flex-1 py-3 px-4 rounded-xl font-semibold text-white/50 hover:text-white hover:bg-white/5 transition-all border border-transparent flex items-center justify-center gap-2"
+                                    className="flex-1 py-3 px-4 rounded-xl font-semibold text-white/50 hover:text-white hover:bg-white/5 transition border border-transparent flex items-center justify-center gap-2"
                                 >
                                     <X size={18} /> {cancelText}
                                 </button>
                                 <button
                                     onClick={onConfirm}
-                                    className={`flex-1 py-3 px-4 rounded-xl font-bold transition-all shadow-lg flex items-center justify-center gap-2
+                                    className={`flex-1 py-3 px-4 rounded-xl font-bold transition shadow-lg flex items-center justify-center gap-2
                                         ${finalIcon === 'warning' ? 'bg-red-500 text-white hover:bg-red-600 shadow-red-500/20' : 
                                           finalIcon === 'logout' ? 'bg-orange-500 text-white hover:bg-orange-600 shadow-orange-500/20' : 
                                           'bg-white text-black hover:bg-white/90 shadow-white/20'}

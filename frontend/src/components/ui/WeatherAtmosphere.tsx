@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../../store/useStore';
-import { useQuality } from '../../lib/quality';
+import { ambientFrameInterval, useQuality } from '../../lib/quality';
 import { weatherKind } from '../../lib/weather';
 
 interface Drop { x: number; y: number; z: number; phase: number }
@@ -62,8 +62,10 @@ export const WeatherAtmosphere = () => {
         let frame = 0;
         let last = performance.now();
         let nextFlash = performance.now() + 4000 + Math.random() * 8000;
+        const interval = ambientFrameInterval(0);
         const loop = (now: number) => {
             frame = requestAnimationFrame(loop);
+            if (now - last < interval - 2) return; // 2 ms slack so a 60 Hz screen lands on every second frame
             const dt = Math.min(50, now - last) / 16.67;
             last = now;
             ctx.clearRect(0, 0, w, h);

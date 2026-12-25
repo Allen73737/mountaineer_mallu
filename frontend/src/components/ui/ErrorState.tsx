@@ -71,7 +71,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
                     <button
                         onClick={handleRetry}
                         disabled={retrying}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#08284C] dark:bg-[#A3C9E2] text-white dark:text-[#08284C] font-medium text-sm transition-all hover:scale-105 active:scale-95 shadow-md disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#08284C] dark:bg-[#A3C9E2] text-white dark:text-[#08284C] font-medium text-sm transition hover:scale-105 active:scale-95 shadow-md disabled:opacity-50"
                     >
                         <RefreshCw size={16} className={retrying ? 'animate-spin' : ''} />
                         <span>{retrying ? 'Re-establishing Link...' : 'Retry Connection'}</span>
@@ -80,7 +80,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
 
                 <Link
                     to={backLink}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-alpine-navy dark:text-alpine-snow font-medium text-sm transition-all hover:scale-105 active:scale-95"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-alpine-navy dark:text-alpine-snow font-medium text-sm transition hover:scale-105 active:scale-95"
                 >
                     <Home size={16} />
                     <span>{backText}</span>

@@ -113,7 +113,7 @@ export const MotionGraphicsDemo: React.FC<MotionGraphicsDemoProps> = ({ onComple
             
             <button 
                 onClick={onComplete}
-                className="absolute top-8 right-8 z-50 px-6 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 hover:text-white transition-all flex items-center gap-2 backdrop-blur-md text-sm font-semibold uppercase tracking-wider"
+                className="absolute top-8 right-8 z-50 px-6 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 hover:text-white transition flex items-center gap-2 backdrop-blur-md text-sm font-semibold uppercase tracking-wider"
             >
                 Skip Demo <SkipForward size={16} />
             </button>
@@ -361,7 +361,7 @@ export const MotionGraphicsDemo: React.FC<MotionGraphicsDemoProps> = ({ onComple
                             <div className="flex w-full gap-4">
                                 <button 
                                     onClick={onComplete}
-                                    className="flex-1 py-4 rounded-xl border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all font-bold tracking-widest uppercase text-sm"
+                                    className="flex-1 py-4 rounded-xl border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition font-bold tracking-widest uppercase text-sm"
                                 >
                                     Dismiss
                                 </button>

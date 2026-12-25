@@ -110,7 +110,7 @@ export const UserGearVaultTab = () => {
                 <button
                     onClick={generateAIRecommendations}
                     disabled={isGenerating}
-                    className="group relative flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-purple-500/10 to-blue-500/10 hover:from-purple-500/20 hover:to-blue-500/20 border border-purple-500/20 text-purple-500 font-bold text-sm transition-all overflow-hidden disabled:opacity-50"
+                    className="group relative flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-purple-500/10 to-blue-500/10 hover:from-purple-500/20 hover:to-blue-500/20 border border-purple-500/20 text-purple-500 font-bold text-sm transition overflow-hidden disabled:opacity-50"
                 >
                     <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                     {isGenerating ? (
@@ -250,7 +250,7 @@ export const UserGearVaultTab = () => {
                                 </div>
                                 <button
                                     onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
-                                    className="p-2 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                                    className="p-2 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition shrink-0"
                                 >
                                     <Trash2 size={16} />
                                 </button>

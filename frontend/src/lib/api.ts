@@ -33,6 +33,9 @@ const CACHEABLE = /^\/(events|stories|gallery|pillars|reviews|merchandise|commun
 const CACHE_TTL_MS = 60_000;
 const responseCache = new Map<string, { at: number; promise: Promise<unknown> }>();
 export const clearResponseCache = () => responseCache.clear();
+// After a write, public lists skip the browser's own HTTP cache for a while too (the server lets it reuse them)
+const HTTP_CACHE_WINDOW_MS = 120_000;
+let lastWriteAt = -Infinity;
 
 // Identical GETs already in flight share one network request (several components mounting at once
 // all asking for /auth/me, /settings or /notifications), and each caller still gets its own copy
@@ -50,7 +53,12 @@ const shared = <T>(endpoint: string, options: ApiOptions): Promise<T> => {
 
 async function request<T>(endpoint: string, options: ApiOptions = {}): Promise<T> {
     const method = (options.method || 'GET').toUpperCase();
-    if (method !== 'GET') { responseCache.clear(); inFlight.clear(); return requestNetwork<T>(endpoint, options); }
+    if (method !== 'GET') {
+        const forget = () => { responseCache.clear(); inFlight.clear(); lastWriteAt = performance.now(); };
+        forget();
+        // Again once it is done: a list read while the write was running may already be out of date
+        return requestNetwork<T>(endpoint, options).finally(forget);
+    }
     if (options.retries || options.signal) return requestNetwork<T>(endpoint, options);
     if (!CACHEABLE.test(endpoint)) return shared<T>(endpoint, options);
 
@@ -99,6 +107,7 @@ async function requestNetwork<T>(endpoint: string, options: ApiOptions = {}): Pr
             ...(!(fetchOptions.body instanceof FormData) && { 'Content-Type': 'application/json' }),
             ...fetchOptions.headers,
         },
+        ...(CACHEABLE.test(endpoint) && performance.now() - lastWriteAt < HTTP_CACHE_WINDOW_MS && { cache: 'no-cache' as const }),
         ...fetchOptions,
     };
 
@@ -298,6 +307,10 @@ export const storiesApi = {
         request<{ stories: any[]; pagination: any }>('/stories', {
             params: { page, limit },
         }),
+
+    /** Moderators: every status, including pending submissions */
+    listAll: (page = 1, limit = 50) =>
+        request<{ stories: any[]; pagination: any }>('/stories/all', { params: { page, limit } }),
 
     get: (id: string) =>
         request<{ story: any }>(`/stories/${id}`),

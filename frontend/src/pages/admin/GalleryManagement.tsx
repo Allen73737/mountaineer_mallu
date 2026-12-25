@@ -195,7 +195,7 @@ export const GalleryManagement = () => {
             {ToastComponent}
 
             <div className="flex justify-end gap-3">
-                <button onClick={handleBulkTag} disabled={bulkTagging} className="py-2.5 px-5 flex items-center gap-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 font-bold rounded-xl transition-all disabled:opacity-40">
+                <button onClick={handleBulkTag} disabled={bulkTagging} className="py-2.5 px-5 flex items-center gap-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 font-bold rounded-xl transition disabled:opacity-40">
                     {bulkTagging ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
                     <span>{bulkTagging ? 'Tagging...' : 'AI Auto-Tag All'}</span>
                 </button>
@@ -291,7 +291,7 @@ export const GalleryManagement = () => {
 
                             <div
                                 onClick={() => fileRef.current?.click()}
-                                className="border-2 border-dashed border-white/20 rounded-2xl p-8 text-center cursor-pointer hover:border-alpine-glacier/50 hover:bg-white/5 transition-all mb-6"
+                                className="border-2 border-dashed border-white/20 rounded-2xl p-8 text-center cursor-pointer hover:border-alpine-glacier/50 hover:bg-white/5 transition mb-6"
                             >
                                 {uploadPreview || unsplashUrl ? (
                                     <img loading="lazy" decoding="async" alt="" src={uploadPreview || unsplashUrl || ''} className="max-h-48 mx-auto rounded-xl object-contain" />
@@ -319,7 +319,7 @@ export const GalleryManagement = () => {
                             </div>
 
                             <div className="flex gap-3">
-                                <button onClick={() => setShowUpload(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all">Cancel</button>
+                                <button onClick={() => setShowUpload(false)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition">Cancel</button>
                                 <button
                                     onClick={handleUpload}
                                     disabled={uploading || (!uploadFile && !unsplashUrl)}
@@ -358,7 +358,7 @@ export const GalleryManagement = () => {
                                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-alpine-glacier/50 mb-6"
                             />
                             <div className="flex gap-3">
-                                <button onClick={() => setEditItem(null)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-all">Cancel</button>
+                                <button onClick={() => setEditItem(null)} className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition">Cancel</button>
                                 <button onClick={handleEditSave} disabled={savingEdit || !editTitle} className="flex-1 mm-btn mm-btn--primary !h-12">
                                     {savingEdit ? <Loader2 className="animate-spin" size={18} /> : 'Save Changes'}
                                 </button>

@@ -41,7 +41,7 @@ export const CookieBanner = () => {
                                     </div>
                                     <button
                                         onClick={acknowledge}
-                                        className="px-6 py-2.5 rounded-xl bg-alpine-glacier text-alpine-navy hover:bg-alpine-glacier/90 text-sm font-bold transition-all whitespace-nowrap shadow-[0_0_15px_rgba(67,176,241,0.3)] hover:shadow-[0_0_20px_rgba(67,176,241,0.5)]"
+                                        className="px-6 py-2.5 rounded-xl bg-alpine-glacier text-alpine-navy hover:bg-alpine-glacier/90 text-sm font-bold transition whitespace-nowrap shadow-[0_0_15px_rgba(67,176,241,0.3)] hover:shadow-[0_0_20px_rgba(67,176,241,0.5)]"
                                     >
                                         Got it
                                     </button>

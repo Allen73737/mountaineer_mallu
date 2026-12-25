@@ -261,7 +261,7 @@ export const Stories = () => {
                                                     {/* Real stories open their page; sample entries (no API data yet) go to the listing */}
                                                     {(() => { const StoryLink = story.live ? MorphLink : Link; return (
                                                     <StoryLink to={story.live ? `/stories/${story.id}` : '/stories'}>
-                                                        <button className="group/btn relative px-4 py-2 md:px-6 md:py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white overflow-hidden hover:bg-white hover:text-black transition-all duration-300 flex items-center gap-2">
+                                                        <button className="group/btn relative px-4 py-2 md:px-6 md:py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white overflow-hidden hover:bg-white hover:text-black transition duration-300 flex items-center gap-2">
                                                             <span className="font-bold tracking-wider text-[10px] md:text-xs uppercase relative z-10">Read</span>
                                                             <ArrowRight size={14} className="relative z-10 group-hover/btn:translate-x-1 transition-transform" />
                                                         </button>

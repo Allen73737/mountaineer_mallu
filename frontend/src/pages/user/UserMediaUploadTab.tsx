@@ -125,7 +125,7 @@ export const UserMediaUploadTab = () => {
                             placeholder="e.g. Summit Sunrise at Mont Blanc"
                             value={uploadTitle}
                             onChange={e => setUploadTitle(e.target.value)}
-                            className="w-full bg-black/5 dark:bg-black/50 border border-black/10 dark:border-white/10 rounded-xl px-3 sm:px-4 py-3 sm:py-4 text-alpine-navy dark:text-white placeholder:text-alpine-navy/20 dark:placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-alpine-glacier/50 transition-all font-medium"
+                            className="w-full bg-black/5 dark:bg-black/50 border border-black/10 dark:border-white/10 rounded-xl px-3 sm:px-4 py-3 sm:py-4 text-alpine-navy dark:text-white placeholder:text-alpine-navy/20 dark:placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-alpine-glacier/50 transition font-medium"
                         />
                     </div>
 
@@ -144,7 +144,7 @@ export const UserMediaUploadTab = () => {
                         </label>
                         <div
                             onClick={() => fileRef.current?.click()}
-                            className="border-2 border-dashed border-black/10 dark:border-white/10 rounded-xl sm:rounded-2xl p-6 sm:p-12 text-center cursor-pointer hover:border-alpine-glacier/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all bg-black/[0.02] dark:bg-black/30 group relative"
+                            className="border-2 border-dashed border-black/10 dark:border-white/10 rounded-xl sm:rounded-2xl p-6 sm:p-12 text-center cursor-pointer hover:border-alpine-glacier/50 hover:bg-black/5 dark:hover:bg-white/5 transition bg-black/[0.02] dark:bg-black/30 group relative"
                         >
                             {uploadPreview || unsplashUrl ? (
                                 <img loading="lazy" decoding="async" src={uploadPreview || unsplashUrl || ''} className="max-h-48 sm:max-h-64 mx-auto rounded-xl object-contain shadow-2xl" alt="Preview" />

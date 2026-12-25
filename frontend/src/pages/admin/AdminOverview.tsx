@@ -163,7 +163,7 @@ export const AdminOverview = () => {
                                         </span>
                                         <span className="flex-1 text-sm mm-muted group-hover:text-[var(--mm-ink)] transition-colors">{row.label}</span>
                                         <span className={`mm-num text-2xl font-light ${row.count === 0 ? 'opacity-30' : ''}`}>{row.count}</span>
-                                        <ArrowUpRight size={15} className="mm-faint opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                                        <ArrowUpRight size={15} className="mm-faint opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition duration-300" />
                                     </Link>
                                 ))}
                             </div>

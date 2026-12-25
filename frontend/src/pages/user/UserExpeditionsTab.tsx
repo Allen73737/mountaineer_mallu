@@ -70,7 +70,7 @@ const CustomCalendar = ({ expeditions }: { expeditions: any[] }) => {
                         return (
                             <div 
                                 key={day} 
-                                className={`h-10 sm:h-12 w-full flex items-center justify-center rounded-xl text-sm font-bold transition-all duration-300 relative cursor-pointer
+                                className={`h-10 sm:h-12 w-full flex items-center justify-center rounded-xl text-sm font-bold transition duration-300 relative cursor-pointer
                                     ${isExp ? 'bg-gradient-to-br from-alpine-glacier to-blue-600 text-[#0A0D14] shadow-[0_10px_20px_rgba(163,201,226,0.4)] scale-[1.05] z-10 border border-white/20' : ''}
                                     ${isToday && !isExp ? 'border-2 border-alpine-glacier text-alpine-glacier bg-alpine-glacier/10' : ''}
                                     ${!isExp && !isToday ? 'hover:bg-black/5 dark:hover:bg-white/5 hover:scale-110 text-alpine-navy/80 dark:text-white/80' : ''}
@@ -225,7 +225,7 @@ export const UserExpeditionsTab = () => {
                     <p className="mm-muted text-sm md:text-base mt-3 max-w-2xl leading-relaxed">Manage your schedule and view your mountaineering logbook.</p>
                 </div>
                 <Link to="/events" className="group shrink-0">
-                    <div className="flex items-center gap-2 px-5 py-3 rounded-xl bg-alpine-glacier/10 hover:bg-alpine-glacier/20 border border-alpine-glacier/20 text-alpine-glacier font-semibold text-sm transition-all">
+                    <div className="flex items-center gap-2 px-5 py-3 rounded-xl bg-alpine-glacier/10 hover:bg-alpine-glacier/20 border border-alpine-glacier/20 text-alpine-glacier font-semibold text-sm transition">
                         Explore Expeditions
                         <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -268,7 +268,7 @@ export const UserExpeditionsTab = () => {
                         </h4>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
                             {badges.map(badge => (
-                                <div key={badge.id} className={`p-4 rounded-xl border flex flex-col items-center text-center transition-all ${badge.unlocked ? `${badge.bg} ${badge.border}` : 'bg-black/5 dark:bg-white/5 border-black/5 dark:border-white/5 grayscale opacity-50'}`}>
+                                <div key={badge.id} className={`p-4 rounded-xl border flex flex-col items-center text-center transition ${badge.unlocked ? `${badge.bg} ${badge.border}` : 'bg-black/5 dark:bg-white/5 border-black/5 dark:border-white/5 grayscale opacity-50'}`}>
                                     <badge.icon size={32} className={`${badge.color} mb-3`} />
                                     <p className="font-bold text-sm">{badge.name}</p>
                                     <p className="text-[10px] font-bold uppercase tracking-widest mt-1 text-alpine-navy/50 dark:text-white/50">
@@ -435,7 +435,7 @@ export const UserExpeditionsTab = () => {
                             <button
                                 onClick={handleAddExpedition}
                                 disabled={!selectedEventId || addingEvent}
-                                className="px-4 py-2 bg-alpine-glacier text-alpine-navy rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50 disabled:hover:scale-100"
+                                className="px-4 py-2 bg-alpine-glacier text-alpine-navy rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:scale-105 transition disabled:opacity-50 disabled:hover:scale-100"
                             >
                                 {addingEvent ? 'Adding...' : 'Add Trip'}
                             </button>
@@ -476,7 +476,7 @@ export const UserExpeditionsTab = () => {
                                             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-alpine-navy/40 dark:text-white/40">Status</span>
                                             <button 
                                                 onClick={() => toggleReminder(exp.eventId._id, exp.enabled)}
-                                                className={`p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 ${exp.enabled ? 'bg-alpine-glacier text-alpine-navy shadow-[0_0_25px_rgba(163,201,226,0.6)] border border-white/20' : 'bg-black/5 dark:bg-white/5 text-alpine-navy/50 dark:text-white/50 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10'}`}
+                                                className={`p-4 rounded-2xl transition duration-300 transform hover:scale-105 ${exp.enabled ? 'bg-alpine-glacier text-alpine-navy shadow-[0_0_25px_rgba(163,201,226,0.6)] border border-white/20' : 'bg-black/5 dark:bg-white/5 text-alpine-navy/50 dark:text-white/50 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10'}`}
                                                 title={exp.enabled ? "Reminder Active" : "Reminder Inactive"}
                                             >
                                                 {exp.enabled ? <Bell size={24} className="animate-[pulse_3s_ease-in-out_infinite]" /> : <BellOff size={24} />}

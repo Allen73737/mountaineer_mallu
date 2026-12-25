@@ -164,7 +164,7 @@ export const UsersManagement = () => {
             {pagination && pagination.pages > 1 && (
                 <div className="flex justify-center gap-2">
                     {Array.from({ length: pagination.pages }, (_, i) => i + 1).map(p => (
-                        <button key={p} onClick={() => setPage(p)} className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${p === page ? 'bg-alpine-glacier text-alpine-navy' : 'bg-white/5 text-white/50 hover:bg-white/10'}`}>{p}</button>
+                        <button key={p} onClick={() => setPage(p)} className={`w-8 h-8 rounded-lg text-sm font-medium transition ${p === page ? 'bg-alpine-glacier text-alpine-navy' : 'bg-white/5 text-white/50 hover:bg-white/10'}`}>{p}</button>
                     ))}
                 </div>
             )}

@@ -212,7 +212,7 @@ export const TeamPage = () => {
                                         src={member.image}
                                         alt={member.name}
                                         containerClassName="w-full h-full"
-                                        className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 group-hover:scale-108 transition-all duration-1000 ease-out"
+                                        className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 group-hover:scale-108 transition duration-1000 ease-out"
                                     />
 
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
@@ -225,7 +225,7 @@ export const TeamPage = () => {
                                     )}
 
                                     {/* Action Contact Overlay */}
-                                    <div className="absolute top-5 right-5 flex flex-col gap-2.5 opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 transition-all duration-300">
+                                    <div className="absolute top-5 right-5 flex flex-col gap-2.5 opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 transition duration-300">
                                         <button 
                                             onClick={(e) => handleCopyEmail(member.name, e)}
                                             className="w-10 h-10 rounded-full bg-white/80 dark:bg-black/80 backdrop-blur-md flex items-center justify-center hover:bg-alpine-blue hover:text-white dark:hover:bg-alpine-sunrise dark:hover:text-black transition-colors shadow-md"
@@ -349,7 +349,7 @@ export const TeamPage = () => {
 
                                 <button
                                     onClick={(e) => handleCopyEmail(selectedMember.name, e)}
-                                    className="w-full py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-lg hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2"
+                                    className="w-full py-3.5 bg-alpine-blue dark:bg-alpine-sunrise text-white rounded-2xl font-bold uppercase tracking-widest text-xs shadow-lg hover:scale-102 active:scale-98 transition flex items-center justify-center gap-2"
                                 >
                                     <Mail size={16} /> Get in touch
                                 </button>

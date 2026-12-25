@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         <div className="flex flex-col gap-3">
                             <button
                                 onClick={() => window.location.reload()}
-                                className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-[#A3C9E2] hover:bg-[#50A5E6] text-white rounded-xl font-medium transition-all active:scale-[0.98] shadow-lg shadow-[#A3C9E2]/20"
+                                className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-[#A3C9E2] hover:bg-[#50A5E6] text-white rounded-xl font-medium transition active:scale-[0.98] shadow-lg shadow-[#A3C9E2]/20"
                             >
                                 <RefreshCw size={18} />
                                 Restart Expedition
@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
                             
                             <button
                                 onClick={() => window.location.href = '/'}
-                                className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-white/5 dark:hover:bg-white/10 text-alpine-navy dark:text-white rounded-xl font-medium transition-all active:scale-[0.98]"
+                                className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-white/5 dark:hover:bg-white/10 text-alpine-navy dark:text-white rounded-xl font-medium transition active:scale-[0.98]"
                             >
                                 <Home size={18} />
                                 Return to Basecamp

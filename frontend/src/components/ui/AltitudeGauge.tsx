@@ -133,7 +133,7 @@ export const AltitudeGauge = () => {
                         aria-label={`Go to ${m.label}`}
                     >
                         <span className="w-2 h-[2px] rounded-full bg-alpine-navy/30 dark:bg-white/30 transition-all duration-500 group-data-[passed=true]:w-3 group-data-[passed=true]:bg-alpine-sunrise group-hover:w-4" />
-                        <span className="absolute right-full mr-2 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-[0.15em] whitespace-nowrap bg-white/80 dark:bg-black/60 text-alpine-navy dark:text-white backdrop-blur-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 pointer-events-none">
+                        <span className="absolute right-full mr-2 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-[0.15em] whitespace-nowrap bg-white/80 dark:bg-black/60 text-alpine-navy dark:text-white backdrop-blur-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition duration-300 pointer-events-none">
                             {m.label}
                         </span>
                     </button>

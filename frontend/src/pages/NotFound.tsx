@@ -59,14 +59,14 @@ export const NotFoundPage: React.FC = () => {
                 >
                     <Link
                         to="/"
-                        className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy font-medium text-sm transition-all hover:scale-105 active:scale-95 shadow-xl shadow-black/10 dark:shadow-white/10"
+                        className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-alpine-navy dark:bg-white text-white dark:text-alpine-navy font-medium text-sm transition hover:scale-105 active:scale-95 shadow-xl shadow-black/10 dark:shadow-white/10"
                     >
                         <Home size={18} />
                         <span>Return to Basecamp</span>
                     </Link>
                     <button
                         onClick={() => window.history.back()}
-                        className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-black/10 dark:border-white/15 bg-white/40 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-alpine-navy dark:text-alpine-snow font-medium text-sm transition-all hover:scale-105 active:scale-95"
+                        className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-black/10 dark:border-white/15 bg-white/40 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-alpine-navy dark:text-alpine-snow font-medium text-sm transition hover:scale-105 active:scale-95"
                     >
                         <ArrowLeft size={16} />
                         <span>Step Back</span>
@@ -86,7 +86,7 @@ export const NotFoundPage: React.FC = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <Link
                             to="/stories"
-                            className="group p-4 rounded-2xl border border-black/5 dark:border-white/10 bg-white/30 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition-all text-left flex items-center gap-3"
+                            className="group p-4 rounded-2xl border border-black/5 dark:border-white/10 bg-white/30 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition text-left flex items-center gap-3"
                         >
                             <div className="w-10 h-10 rounded-xl bg-alpine-glacier/20 flex items-center justify-center text-alpine-glacier group-hover:scale-110 transition-transform">
                                 <BookOpen size={18} />
@@ -99,7 +99,7 @@ export const NotFoundPage: React.FC = () => {
 
                         <Link
                             to="/events"
-                            className="group p-4 rounded-2xl border border-black/5 dark:border-white/10 bg-white/30 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition-all text-left flex items-center gap-3"
+                            className="group p-4 rounded-2xl border border-black/5 dark:border-white/10 bg-white/30 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition text-left flex items-center gap-3"
                         >
                             <div className="w-10 h-10 rounded-xl bg-alpine-sunrise/20 flex items-center justify-center text-alpine-sunrise group-hover:scale-110 transition-transform">
                                 <Calendar size={18} />
@@ -112,7 +112,7 @@ export const NotFoundPage: React.FC = () => {
 
                         <Link
                             to="/gallery"
-                            className="group p-4 rounded-2xl border border-black/5 dark:border-white/10 bg-white/30 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition-all text-left flex items-center gap-3"
+                            className="group p-4 rounded-2xl border border-black/5 dark:border-white/10 bg-white/30 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition text-left flex items-center gap-3"
                         >
                             <div className="w-10 h-10 rounded-xl bg-[#A3C9E2]/20 flex items-center justify-center text-[#A3C9E2] group-hover:scale-110 transition-transform">
                                 <ImageIcon size={18} />

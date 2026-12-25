@@ -227,7 +227,7 @@ export const EventDetail = () => {
                                         <button 
                                             onClick={handleRegister}
                                             disabled={registering}
-                                            className="w-full py-5 rounded-2xl bg-alpine-sunrise text-white font-black text-xl hover:bg-white hover:text-black transition-all flex items-center justify-center gap-3 shadow-[0_0_30px_rgba(226,160,113,0.3)]"
+                                            className="w-full py-5 rounded-2xl bg-alpine-sunrise text-white font-black text-xl hover:bg-white hover:text-black transition flex items-center justify-center gap-3 shadow-[0_0_30px_rgba(226,160,113,0.3)]"
                                         >
                                             {registering ? <Loader2 className="animate-spin" size={24} /> : "APPLY NOW"}
                                         </button>
