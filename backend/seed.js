@@ -296,7 +296,7 @@ const seed = async () => {
 
         // Seed stories
         const stories = await Story.insertMany(
-            SEED_DATA.stories.map(s => ({ ...s, createdBy: superadmin._id }))
+            SEED_DATA.stories.map(s => ({ ...s, status: 'approved', createdBy: superadmin._id }))
         );
         console.log(`📖 ${stories.length} stories seeded`);
 
