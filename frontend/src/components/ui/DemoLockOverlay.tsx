@@ -18,7 +18,8 @@ const isWriteAction = (el: HTMLElement): boolean => {
     if (el.closest('input:not([type=search]), textarea, select, [contenteditable="true"], label[for]')) return true;
     const control = el.closest('button, [role="button"], input[type=submit]') as HTMLElement | null;
     if (!control) return false;
-    if ((control as HTMLButtonElement).type === 'submit') return true;
+    // A <button> without a type also reports 'submit', so it only counts inside a form
+    if ((control as HTMLButtonElement).type === 'submit' && (control as HTMLButtonElement).form) return true;
     const label = `${control.getAttribute('aria-label') || ''} ${control.getAttribute('title') || ''} ${control.textContent || ''}`;
     return WRITE_VERBS.test(label);
 };

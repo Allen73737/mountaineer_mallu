@@ -143,6 +143,8 @@ export const AIChatAssistant = () => {
 
     // Hide on admin routes
     const isAdminRoute = location.pathname.startsWith('/summit-control-panel');
+    // Below lg the portal has a bottom dock (and the demo ribbon above it); sit clear of both
+    const isPortalRoute = location.pathname.startsWith('/portal');
     const isAuthRoute = ['/login', '/signup', '/profile-complete'].includes(location.pathname);
 
     // Auto-scroll to bottom
@@ -262,7 +264,7 @@ export const AIChatAssistant = () => {
                         exit={{ scale: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
                         onClick={() => requestAnimationFrame(() => setIsOpen(true))}
-                        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] group cursor-pointer active:scale-95 transition-transform duration-200"
+                        className={`fixed right-4 sm:right-6 z-[9999] group cursor-pointer active:scale-95 transition-transform duration-200 ${isPortalRoute ? 'bottom-40 lg:bottom-6' : 'bottom-4 sm:bottom-6'}`}
                         aria-label="Open Summit Guide AI Assistant"
                     >
                         {/* Soft halo + a slow copper arc that orbits the mark */}
