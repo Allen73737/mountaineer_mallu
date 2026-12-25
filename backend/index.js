@@ -21,7 +21,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoSanitize from 'express-mongo-sanitize';
 import hpp from 'hpp';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import morgan from 'morgan';
 import { createClient } from 'redis';
 import RedisStore from 'rate-limit-redis';
@@ -190,6 +190,16 @@ const createRateLimiter = (name, options) => {
 // Build assets may come from a CDN (frontend VITE_CDN_URL); set CDN_URL to the same origin here
 const CDN_ORIGIN = (() => { try { return process.env.CDN_URL ? [new URL(process.env.CDN_URL).origin] : []; } catch { return []; } })();
 
+// The page's inline script (theme before first paint) is allowed by its hash, so 'unsafe-inline' stays off.
+// Browsers hash the text after turning CRLF into LF.
+const INLINE_SCRIPT_HASHES = (() => {
+    try {
+        const html = fs.readFileSync(path.join(__dirname, '../frontend/dist/index.html'), 'utf8').replace(/\r\n?/g, '\n');
+        return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+            .map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+    } catch { return []; } // frontend not built or hosted elsewhere
+})();
+
 // Helmet with strict CSP (permitting trusted CDNs, Unsplash imagery, and Open-Meteo)
 app.use(helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -199,7 +209,7 @@ app.use(helmet({
         directives: {
             defaultSrc: ["'self'"],
             // plausible.io: optional cookie-free analytics (only loaded when VITE_ANALYTICS_DOMAIN is set)
-            scriptSrc: ["'self'", ...CDN_ORIGIN, "https://accounts.google.com", "https://apis.google.com", "https://plausible.io"],
+            scriptSrc: ["'self'", ...INLINE_SCRIPT_HASHES, ...CDN_ORIGIN, "https://accounts.google.com", "https://apis.google.com", "https://plausible.io"],
             styleSrc: ["'self'", ...CDN_ORIGIN, "'unsafe-inline'", "https://accounts.google.com", "https://fonts.googleapis.com"],
             imgSrc: [
                 "'self'", 
@@ -211,7 +221,7 @@ app.use(helmet({
                 "https://*.unsplash.com", 
                 "https://*.googleusercontent.com"
             ],
-            fontSrc: ["'self'", ...CDN_ORIGIN, "https://fonts.gstatic.com"],
+            fontSrc: ["'self'", "data:", ...CDN_ORIGIN, "https://fonts.gstatic.com"],
             connectSrc: [
                 "'self'", 
                 ...CLIENT_URL, 
