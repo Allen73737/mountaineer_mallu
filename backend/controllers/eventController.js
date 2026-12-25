@@ -67,7 +67,7 @@ export const createEvent = async (req, res, next) => {
             title, date, time, location, difficulty,
             totalSlots: parseInt(totalSlots),
             type, description, image: imageUrl,
-            whatsappGroupUrl, ticketUrl,
+            whatsappGroupUrl, ticketUrl, category,
             createdBy: req.user._id
         });
 
@@ -80,7 +80,9 @@ export const createEvent = async (req, res, next) => {
 // PUT /api/events/:id
 export const updateEvent = async (req, res, next) => {
     try {
-        const updates = { ...req.body };
+        // Only editable fields: multipart bodies skip the global sanitizer, so never pass one straight to the database
+        const EDITABLE = ['title', 'date', 'time', 'location', 'difficulty', 'totalSlots', 'type', 'description', 'category', 'whatsappGroupUrl', 'ticketUrl', 'image'];
+        const updates = Object.fromEntries(EDITABLE.filter(k => req.body[k] !== undefined).map(k => [k, req.body[k]]));
         if (updates.totalSlots) updates.totalSlots = parseInt(updates.totalSlots);
 
         if (req.file) {
@@ -96,10 +98,6 @@ export const updateEvent = async (req, res, next) => {
             });
             updates.image = result.secure_url;
         }
-
-        // Don't allow overwriting participants through this route
-        delete updates.participants;
-        Object.keys(updates).forEach(key => updates[key] === undefined && delete updates[key]);
 
         const event = await Event.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
         if (!event) return res.status(404).json({ error: 'Event not found.' });
@@ -124,19 +122,25 @@ export const deleteEvent = async (req, res, next) => {
 // POST /api/events/:id/register
 export const registerForEvent = async (req, res, next) => {
     try {
-        const event = await Event.findById(req.params.id);
-        if (!event) return res.status(404).json({ error: 'Event not found.' });
-
-        if (event.participants.includes(req.user._id)) {
-            return res.status(400).json({ error: 'Already registered for this event.' });
+        // Checked and booked in one database step, so two people can't take the last place at the same moment
+        const event = await Event.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                participants: { $ne: req.user._id },
+                $expr: { $lt: [{ $size: { $ifNull: ['$participants', []] } }, '$totalSlots'] }
+            },
+            { $push: { participants: req.user._id } },
+            { new: true }
+        );
+        if (!event) {
+            const existing = await Event.findById(req.params.id).select('participants');
+            if (!existing) return res.status(404).json({ error: 'Event not found.' });
+            return res.status(400).json({
+                error: existing.participants.includes(req.user._id)
+                    ? 'Already registered for this event.'
+                    : 'Event is full. No slots available.'
+            });
         }
-
-        if (event.participants.length >= event.totalSlots) {
-            return res.status(400).json({ error: 'Event is full. No slots available.' });
-        }
-
-        event.participants.push(req.user._id);
-        await event.save();
 
         // Add to user's expedition reminders
         await User.findByIdAndUpdate(req.user._id, {

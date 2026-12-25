@@ -1,5 +1,7 @@
 import User from '../models/User.js';
 import { uploadToCloudinary } from '../services/cloudinary.js';
+import { validatePasswordStrength } from './authController.js';
+import { generateToken, setTokenCookie } from '../middleware/auth.js';
 
 // PUT /api/users/profile — Complete/update profile
 export const updateProfile = async (req, res, next) => {
@@ -39,8 +41,8 @@ export const changePassword = async (req, res, next) => {
             return res.status(400).json({ error: 'Current and new passwords are required.' });
         }
 
-        if (newPassword.length < 8) {
-            return res.status(400).json({ error: 'New password must be at least 8 characters.' });
+        if (!validatePasswordStrength(newPassword)) {
+            return res.status(400).json({ error: 'New password must be 8-128 characters with an uppercase letter, a lowercase letter, a number, and a special character.' });
         }
 
         // Need to explicitly select password
@@ -59,7 +61,10 @@ export const changePassword = async (req, res, next) => {
         }
 
         user.password = newPassword;
+        // Sign out every other device; this one gets a fresh cookie and stays signed in
+        user.tokenVersion = (user.tokenVersion || 0) + 1;
         await user.save(); // pre-save hook will hash the new password
+        setTokenCookie(res, generateToken(user._id, user.tokenVersion));
 
         res.json({ message: 'Password changed successfully.' });
     } catch (error) {
@@ -102,7 +107,7 @@ export const listUsers = async (req, res, next) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = Math.min(parseInt(req.query.limit) || 20, 50);
-        const search = req.query.search || '';
+        const search = String(req.query.search || '').slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const skip = (page - 1) * limit;
 
         const filter = search

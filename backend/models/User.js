@@ -34,6 +34,7 @@ const userSchema = new mongoose.Schema({
         select: false // Never return hashed OTP
     },
     resetPasswordExpires: Date,
+    resetPasswordAttempts: { type: Number, default: 0, select: false },
     role: {
         type: String,
         enum: ['user', 'admin', 'superadmin'],

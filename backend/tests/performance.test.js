@@ -10,9 +10,10 @@ import dotenv from 'dotenv';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 dotenv.config({ path: path.join(root, '.env') });
 process.env.NODE_ENV = 'test';
-delete process.env.RESEND_API_KEY;
-delete process.env.REDIS_URL;
-delete process.env.SENTRY_DSN;
+// Blank rather than deleted: index.js loads .env again and would bring a deleted key back
+process.env.RESEND_API_KEY = '';
+process.env.REDIS_URL = '';
+process.env.SENTRY_DSN = '';
 
 const ORIGIN = (process.env.CLIENT_URL || 'http://localhost:5174').split(',')[0];
 const { enqueue, drainJobs, jobStats } = await import('../services/jobQueue.js');

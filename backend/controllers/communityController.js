@@ -70,6 +70,19 @@ export const getGroup = async (req, res, next) => {
 
         if (!group) return res.status(404).json({ error: 'Group not found.' });
 
+        // Posts are for members; email addresses are only for the people who run the group
+        const uid = req.user._id.toString();
+        const isStaff = ['admin', 'superadmin'].includes(req.user.role);
+        const canModerate = isStaff || group.moderators.some(m => m._id.toString() === uid);
+        const canRead = canModerate || group.members.some(m => m._id.toString() === uid);
+        const groupJson = group.toJSON();
+        if (!canModerate) {
+            for (const list of ['members', 'moderators', 'pendingRequests']) {
+                groupJson[list] = groupJson[list].map(({ email, ...person }) => person);
+            }
+        }
+        if (!canRead) return res.json({ group: groupJson, posts: [], pagination: { page: 1, limit: 0, total: 0, pages: 0 } });
+
         const page = parseInt(req.query.page) || 1;
         const limit = Math.min(parseInt(req.query.limit) || 10, 50);
         const skip = (page - 1) * limit;
@@ -85,7 +98,7 @@ export const getGroup = async (req, res, next) => {
         ]);
 
         res.json({
-            group,
+            group: groupJson,
             posts,
             pagination: { page, limit, total: totalPosts, pages: Math.ceil(totalPosts / limit) }
         });

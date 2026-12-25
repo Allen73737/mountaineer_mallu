@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
+import Group from '../models/Group.js';
 import logger from '../utils/logger.js';
 
 let ioRef = null;
@@ -26,8 +27,11 @@ export const attachRealtime = (io) => {
             const token = readCookie(socket.handshake.headers.cookie, 'jwt');
             if (token) {
                 const decoded = jwt.verify(token, process.env.JWT_SECRET);
-                const user = await User.findById(decoded.userId).select('_id tokenVersion');
-                if (user && user.tokenVersion === decoded.tokenVersion) socket.data.userId = user._id.toString();
+                const user = await User.findById(decoded.userId).select('_id tokenVersion role');
+                if (user && user.tokenVersion === decoded.tokenVersion) {
+                    socket.data.userId = user._id.toString();
+                    socket.data.isStaff = ['admin', 'superadmin'].includes(user.role);
+                }
             }
         } catch {
             // Invalid or expired cookie: stay anonymous
@@ -38,8 +42,17 @@ export const attachRealtime = (io) => {
     io.on('connection', (socket) => {
         if (socket.data.userId) socket.join(`user:${socket.data.userId}`);
 
-        socket.on('group:follow', (groupId) => {
-            if (socket.data.userId && /^[a-f0-9]{24}$/i.test(String(groupId))) socket.join(`group:${groupId}`);
+        socket.on('group:follow', async (groupId) => {
+            const { userId, isStaff } = socket.data;
+            if (!userId || !/^[a-f0-9]{24}$/i.test(String(groupId))) return;
+            try {
+                // Live posts are for members, same as reading the group over the API
+                if (isStaff || await Group.exists({ _id: String(groupId), $or: [{ members: userId }, { moderators: userId }] })) {
+                    socket.join(`group:${groupId}`);
+                }
+            } catch (err) {
+                logger.warn(`group:follow failed: ${err.message}`);
+            }
         });
         socket.on('group:unfollow', (groupId) => socket.leave(`group:${groupId}`));
     });

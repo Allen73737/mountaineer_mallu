@@ -8,6 +8,7 @@ const router = Router();
 
 // Public routes (should ideally only list approved ones, but let's handle that in controller)
 router.get('/', cacheMiddleware(300), listStories);
+router.get('/all', authenticate, requirePermission('manageStories'), listStories);
 router.get('/:id', cacheMiddleware(300), getStory);
 
 // User routes

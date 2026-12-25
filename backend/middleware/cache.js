@@ -2,7 +2,8 @@ import NodeCache from 'node-cache';
 import { createClient } from 'redis';
 
 // ─── L1 In-Memory Cache (Ultra-fast, ~0.1ms access) ───────────────────────────
-const l1Cache = new NodeCache({ stdTTL: 300, checkperiod: 60 });
+const l1Cache = new NodeCache({ stdTTL: 60, checkperiod: 60, maxKeys: 2000 }); // bounded: random query strings can't grow it forever
+const L1_MAX_TTL = 60; // other cluster workers can't be purged directly, so their copies expire quickly
 
 // ─── L2 Distributed Redis Cache (Cluster-shared across all workers) ───────────
 let redisClient = null;
@@ -61,7 +62,7 @@ export const cacheMiddleware = (ttlSeconds = 300) => {
                 if (redisData) {
                     const parsed = JSON.parse(redisData);
                     // Populate L1 for subsequent instant hits
-                    l1Cache.set(cacheKey, parsed, Math.min(ttlSeconds, 60));
+                    l1Cache.set(cacheKey, parsed, Math.min(ttlSeconds, L1_MAX_TTL));
                     res.setHeader('X-Cache', 'HIT-L2');
                     return res.json(parsed);
                 }
@@ -78,12 +79,11 @@ export const cacheMiddleware = (ttlSeconds = 300) => {
                     // Cache the JSON the client receives, not live Mongoose documents: deep-cloning a
                     // populated document crashed node-cache and turned the response into a 500
                     const serialized = JSON.stringify(body);
-                    l1Cache.set(cacheKey, JSON.parse(serialized), ttlSeconds);
-
-                    // Populate L2 Redis asynchronously
+                    // Populate L2 Redis asynchronously (first: a full L1 throws)
                     if (isRedisReady && redisClient?.isOpen) {
                         redisClient.set(cacheKey, serialized, { EX: ttlSeconds }).catch(() => {});
                     }
+                    l1Cache.set(cacheKey, JSON.parse(serialized), Math.min(ttlSeconds, L1_MAX_TTL));
                 } catch { /* uncacheable body: still send it */ }
             }
             res.setHeader('X-Cache', 'MISS');
@@ -92,6 +92,24 @@ export const cacheMiddleware = (ttlSeconds = 300) => {
 
         next();
     };
+};
+
+const CACHED_RESOURCES = ['stories', 'events', 'gallery', 'pillars', 'reviews', 'merchandise'];
+
+/** A successful write to a cached resource drops its cached lists before the response goes out, so the next read is fresh. */
+export const invalidateOnWrite = (req, res, next) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    const resource = req.originalUrl.startsWith('/api/ai/gallery-tag')
+        ? 'gallery'
+        : CACHED_RESOURCES.find(r => req.originalUrl.startsWith(`/api/${r}`));
+    if (!resource) return next();
+    const json = res.json.bind(res);
+    res.json = (body) => {
+        if (res.statusCode >= 400) return json(body);
+        clearCache(`/api/${resource}`).finally(() => json(body));
+        return res;
+    };
+    next();
 };
 
 /**

@@ -35,20 +35,15 @@ const announceStatus = (story, status, actor) => {
     });
 };
 
-// GET /api/stories (Public: only approved. Admin: all if requested)
+// GET /api/stories (public: approved only) and GET /api/stories/all (moderators: every status)
 export const listStories = async (req, res, next) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = Math.min(parseInt(req.query.limit) || 12, 50);
         const skip = (page - 1) * limit;
 
-        const query = {};
-        // If not an admin requesting all, only show approved
-        if (!req.user?.permissions?.manageStories || req.query.status === 'approved') {
-            query.status = 'approved';
-        } else if (req.query.status) {
-            query.status = req.query.status;
-        }
+        // /all sits behind the manageStories permission; the public list only ever shows approved stories
+        const query = req.path === '/all' ? {} : { status: 'approved' };
 
         const [stories, total] = await Promise.all([
             Story.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('createdBy', 'name avatar'),
@@ -77,7 +72,7 @@ export const getMyStories = async (req, res, next) => {
 // GET /api/stories/:id
 export const getStory = async (req, res, next) => {
     try {
-        const story = await Story.findById(req.params.id).populate('createdBy', 'name avatar');
+        const story = await Story.findOne({ _id: req.params.id, status: 'approved' }).populate('createdBy', 'name avatar');
         if (!story) return res.status(404).json({ error: 'Story not found.' });
         res.json({ story });
     } catch (error) {

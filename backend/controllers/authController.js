@@ -5,6 +5,7 @@ import { generateToken, setTokenCookie, clearTokenCookie } from '../middleware/a
 import { OAuth2Client } from 'google-auth-library';
 import otpGenerator from 'otp-generator';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 import { sendEmail, getOtpEmailTemplate } from '../services/email.js';
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -13,11 +14,21 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // Broadened to accept many more special characters for higher entropy
 const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9\s]).{8,128}$/;
 
-const validatePasswordStrength = (password) => {
+export const validatePasswordStrength = (password) => {
     if (!password || typeof password !== 'string') return false;
     if (password.length > 128) return false; // Prevent bcrypt DoS (very long passwords)
     return STRONG_PASSWORD_REGEX.test(password);
 };
+
+// ── Reset-code guesses ─────────────────────────────────────────────────
+// Every guess is counted against the account before it is compared (atomically, so parallel requests
+// can't slip through): a 6-digit code can't be brute-forced from many IP addresses.
+const MAX_RESET_ATTEMPTS = 5;
+const claimResetAttempt = (email) => User.findOneAndUpdate(
+    { email, resetPasswordExpires: { $gt: Date.now() }, resetPasswordAttempts: { $not: { $gte: MAX_RESET_ATTEMPTS } } },
+    { $inc: { resetPasswordAttempts: 1 } },
+    { new: true }
+).select('+resetPasswordOtp');
 
 // ── Email normalization ────────────────────────────────────────────────
 const normalizeEmail = (email) => {
@@ -187,7 +198,7 @@ export const demoLogin = async (req, res, next) => {
 
         if (!user) {
             // Generate a random strong password for the demo user
-            const randomPassword = 'Demo' + Math.random().toString(36).slice(-8) + '123!@#';
+            const randomPassword = `Demo1!${randomBytes(24).toString('base64url')}`;
             
             user = await User.create({
                 name: 'Explorer Demo',
@@ -269,7 +280,9 @@ export const googleSignIn = async (req, res, next) => {
             audience: process.env.GOOGLE_CLIENT_ID,
         }), 8000, 'Google token check');
         const payload = ticket.getPayload();
-        const { sub: googleId, email, name, picture } = payload;
+        const { sub: googleId, email, email_verified: emailVerified, name, picture } = payload;
+        // Accounts are matched by email, so an address Google hasn't verified could open someone else's account
+        if (!emailVerified) return res.status(401).json({ error: 'Please verify your Google email address first.' });
 
         const normalizedEmail = normalizeEmail(email);
         let user = await User.findOne({ email: normalizedEmail });
@@ -342,6 +355,7 @@ export const forgotPassword = async (req, res, next) => {
 
         user.resetPasswordOtp = hashedOtp;
         user.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+        user.resetPasswordAttempts = 0;
         await user.save();
 
         try {
@@ -375,10 +389,7 @@ export const verifyOtp = async (req, res, next) => {
             return res.status(400).json({ error: 'Email and OTP are required.' });
         }
 
-        const user = await User.findOne({ 
-            email: normalizedEmail, 
-            resetPasswordExpires: { $gt: Date.now() }
-        }).select('+resetPasswordOtp');
+        const user = await claimResetAttempt(normalizedEmail);
 
         if (!user || !user.resetPasswordOtp) {
             return res.status(400).json({ error: 'Invalid or expired OTP.' });
@@ -396,6 +407,7 @@ export const verifyOtp = async (req, res, next) => {
         
         user.resetPasswordOtp = hashedResetToken; // Replace OTP with reset token
         user.resetPasswordExpires = Date.now() + 5 * 60 * 1000; // 5 min for password reset
+        user.resetPasswordAttempts = 0;
         await user.save();
 
         res.json({ message: 'OTP verified successfully.', resetToken });
@@ -414,10 +426,7 @@ export const resetPassword = async (req, res, next) => {
             return res.status(400).json({ error: 'Password must be 8-128 characters with an uppercase letter, a lowercase letter, a number, and a special character.' });
         }
 
-        const user = await User.findOne({ 
-            email: normalizedEmail, 
-            resetPasswordExpires: { $gt: Date.now() }
-        }).select('+resetPasswordOtp');
+        const user = await claimResetAttempt(normalizedEmail);
 
         if (!user || !user.resetPasswordOtp) {
             return res.status(400).json({ error: 'Invalid or expired session. Please request a new OTP.' });

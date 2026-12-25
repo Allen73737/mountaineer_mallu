@@ -7,6 +7,8 @@ const DEMO_ALLOWED = ['/api/auth/logout', '/api/notifications', '/api/ai/theme-s
 
 // Verify JWT from HTTP-only cookie and attach user to request
 export const authenticate = async (req, res, next) => {
+    // Personal data: overrides the public caching set for /api/events, /api/gallery… so no CDN or browser stores it
+    res.setHeader('Cache-Control', 'private, no-store');
     try {
         const token = req.cookies.jwt;
 

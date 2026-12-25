@@ -96,7 +96,7 @@ export const uploadMedia = async (req, res, next) => {
             result = await uploadUrlToCloudinary(req.body.unsplashUrl, uploadOptions);
         }
 
-        const isAdmin = req.user.role === 'Admin' || req.user.role === 'SuperAdmin';
+        const isAdmin = ['admin', 'superadmin'].includes(req.user.role);
         
         const item = await GalleryItem.create({
             type: mediaType,

@@ -31,6 +31,7 @@ import vitalsRoutes from './routes/vitals.js';
 import logger from './utils/logger.js';
 import { verifyCsrf } from './middleware/csrf.js';
 import { sanitizeInputs } from './middleware/sanitize.js';
+import { invalidateOnWrite } from './middleware/cache.js';
 import { validateEnv } from './config/envValidator.js';
 
 // Validate critical production configurations
@@ -171,11 +172,19 @@ if (process.env.REDIS_URL) {
     }
 }
 
-const createRateLimiter = (options) => {
-    const store = (isRedisConnected && redisClient?.isReady) 
-        ? new RedisStore({ sendCommand: (...args) => redisClient.sendCommand(args) }) 
-        : undefined;
-    return rateLimit({ ...options, store });
+// Limits are counted in Redis (shared by every instance) once it is connected, in memory until then or if it drops out.
+// Redis connects after the routes are set up, so the choice is made per request rather than here.
+const createRateLimiter = (name, options) => {
+    const memory = rateLimit(options);
+    if (!redisClient) return memory;
+    let shared = null;
+    redisClient.on('ready', () => {
+        shared ??= rateLimit({
+            ...options,
+            store: new RedisStore({ prefix: `rl:${name}:`, sendCommand: (...args) => redisClient.sendCommand(args) }),
+        });
+    });
+    return (req, res, next) => (shared && redisClient.isReady ? shared : memory)(req, res, next);
 };
 
 // Build assets may come from a CDN (frontend VITE_CDN_URL); set CDN_URL to the same origin here
@@ -184,6 +193,8 @@ const CDN_ORIGIN = (() => { try { return process.env.CDN_URL ? [new URL(process.
 // Helmet with strict CSP (permitting trusted CDNs, Unsplash imagery, and Open-Meteo)
 app.use(helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    // Helmet's default (same-origin) cuts the Google sign-in popup off from the page that opened it
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
@@ -230,7 +241,7 @@ app.use(helmet({
 const isDev = process.env.NODE_ENV !== 'production';
 const scale = (n) => (isDev ? n * 10 : n);
 
-const limiter = createRateLimiter({
+const limiter = createRateLimiter('api', {
     windowMs: 15 * 60 * 1000,
     max: scale(1000),
     standardHeaders: true,
@@ -241,7 +252,7 @@ const limiter = createRateLimiter({
 app.use('/api/', limiter);
 
 // Brute-force guard for credential endpoints only; successful sign-ins don't use up the budget
-const authLimiter = createRateLimiter({
+const authLimiter = createRateLimiter('auth', {
     windowMs: 15 * 60 * 1000,
     max: scale(10),
     skipSuccessfulRequests: true,
@@ -252,7 +263,7 @@ const authLimiter = createRateLimiter({
 app.use(['/api/auth/login', '/api/auth/signup', '/api/auth/google', '/api/auth/demo-login'], authLimiter);
 
 // Extra strict rate limit for OTP/password reset (5 per 15 min)
-const otpLimiter = createRateLimiter({
+const otpLimiter = createRateLimiter('otp', {
     windowMs: 15 * 60 * 1000,
     max: scale(5),
     standardHeaders: true,
@@ -264,7 +275,7 @@ app.use('/api/auth/verify-otp', otpLimiter);
 app.use('/api/auth/reset-password', otpLimiter);
 
 // AI usage limit (60 per 15 min)
-const aiLimiter = createRateLimiter({
+const aiLimiter = createRateLimiter('ai', {
     windowMs: 15 * 60 * 1000,
     max: scale(60),
     standardHeaders: true,
@@ -272,6 +283,16 @@ const aiLimiter = createRateLimiter({
     message: { error: 'AI usage limit reached. Please wait a moment.' },
 });
 app.use('/api/ai/', aiLimiter);
+
+// Public contact form (5 per 15 min)
+const contactLimiter = createRateLimiter('contact', {
+    windowMs: 15 * 60 * 1000,
+    max: scale(5),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many messages sent. Please wait a few minutes and try again.' },
+});
+app.use('/api/contact', contactLimiter);
 
 // ─── Body Parsing & CORS ──────────────────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
@@ -313,7 +334,7 @@ app.use((req, res, next) => {
             path.startsWith('/api/reviews') ||
             path.startsWith('/api/merchandise')
         ) {
-            res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+            res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=60');
         }
     }
     next();
@@ -368,6 +389,8 @@ app.get('/api/health', handleHealthCheck);
 // ─── API Routes ────────────────────────────────────────────────────────
 // Record every successful admin write for the audit log
 app.use('/api', auditAdminActions);
+// Edits show up on the public site straight away instead of after the cache expires
+app.use('/api', invalidateOnWrite);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/stories', storyRoutes);
