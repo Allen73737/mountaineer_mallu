@@ -187,6 +187,7 @@ const createRateLimiter = (name, options) => {
     redisClient.on('ready', () => {
         shared ??= rateLimit({
             ...options,
+            passOnStoreError: true, // a Redis hiccup lets the request through instead of failing it
             store: new RedisStore({ prefix: `rl:${name}:`, sendCommand: (...args) => redisClient.sendCommand(args) }),
         });
     });
@@ -445,6 +446,20 @@ if (fs.existsSync(frontendDistPath)) {
         res.type('html').send(html);
     });
 
+    // Scripts and styles were compressed at build time (frontend/scripts/postbuild.mjs): smaller than compressing
+    // per request, and no work for the server
+    const assetsDir = path.join(frontendDistPath, 'assets');
+    const packed = new Set(fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir).filter(n => n.endsWith('.br')) : []);
+    app.get('/assets/:file', (req, res, next) => {
+        const { file } = req.params;
+        if (!packed.has(`${file}.br`)) return next();
+        res.vary('Accept-Encoding');
+        if (req.acceptsEncodings('br') !== 'br') return next();
+        res.type(path.extname(file));
+        res.setHeader('Content-Encoding', 'br');
+        res.sendFile(`${file}.br`, { root: assetsDir, maxAge: '1y', immutable: true });
+    });
+
     app.use(express.static(frontendDistPath, {
         maxAge: '1h',
         // /stories → stories.html: section pages pre-rendered at build time with their own title and share tags
@@ -454,6 +469,9 @@ if (fs.existsSync(frontendDistPath)) {
                 res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
             } else if (filePath.endsWith('sw.js') || filePath.endsWith('.html')) {
                 res.setHeader('Cache-Control', 'no-cache');
+            } else if (/\.(png|jpe?g|webp|avif|svg|ico|woff2)$/.test(filePath)) {
+                // Logos and the like keep their name when they change: a day, then refreshed in the background
+                res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
             }
         }
     }));

@@ -41,7 +41,8 @@ if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
             instrumentations: [
                 // Health probes every few seconds would drown the real traffic
                 new HttpInstrumentation({ ignoreIncomingRequestHook: req => /^\/(livez|healthz|api\/health)/.test(req.url || '') }),
-                new ExpressInstrumentation(),
+                // The twenty middleware steps of every request would bury the queries and calls that take the time
+                new ExpressInstrumentation({ ignoreLayersType: ['middleware'] }),
                 new MongoDBInstrumentation({ enhancedDatabaseReporting: false }),
             ],
         });

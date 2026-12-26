@@ -62,6 +62,28 @@ The app is now live at `http://localhost:5000` with automated health checks, res
 
 ---
 
+### Load balancing
+
+`docker compose up` starts **two** copies of the app behind an NGINX load balancer (`deploy/nginx.conf`).
+Scale with `docker compose up -d --scale app=4`. On Render: set `REDIS_URL` first, then raise the instance
+count under *Scaling*; Render balances between them.
+
+With more than one instance Redis is required: it shares the cache, rate limits and live notifications.
+Background jobs and daily reminders are coordinated through MongoDB and run once however many instances there are.
+
+### Speed checklist
+
+| What | Where |
+|---|---|
+| Server and database in the same region | Render `frankfurt` + Atlas `eu-central-1` (every request makes several database round trips) |
+| Shared cache | `REDIS_URL`, same region |
+| CDN for scripts, styles and fonts | build with `VITE_CDN_URL`, set `CDN_URL` to the same origin on the server; photos already come from Cloudinary's and Unsplash's CDNs |
+| Find slow requests | `OTEL_EXPORTER_OTLP_ENDPOINT` (Honeycomb, Grafana, Jaeger...) |
+| Real visitors' speed | admin panel → Overview → Site speed |
+| Slow-phone test | `npm run build && npm run preview`, then `npm run perf:mobile` (in `frontend/`) |
+
+---
+
 ## 2. Cloud PaaS Deployment (Render / Railway / Fly.io)
 
 ### Option A: Unified Full-Stack (Recommended)

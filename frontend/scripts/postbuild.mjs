@@ -5,7 +5,11 @@
 //    Crawlers and chat-app link previews that don't run JavaScript then see the right page.
 // 2. If an API URL is configured, replaces the static sitemap with the live one from the backend
 //    (every approved story and expedition). Failure here never fails the build.
-import { readFile, writeFile } from 'node:fs/promises';
+// 3. Compresses scripts and styles once, at Brotli's strongest setting (too slow to do per request); the
+//    server sends the .br file when there is one.
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { brotliCompress, constants } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -45,6 +49,18 @@ for (const [slug, [title, description]] of Object.entries(PAGES)) {
     await writeFile(path.join(dist, `${slug}.html`), html);
 }
 console.log(`✓ Pre-rendered ${Object.keys(PAGES).length} section pages with their own meta tags`);
+
+const assets = path.join(dist, 'assets');
+const brotli = promisify(brotliCompress);
+let before = 0, after = 0;
+for (const name of (await readdir(assets)).filter(n => /\.(js|css|svg)$/.test(n))) {
+    const source = await readFile(path.join(assets, name));
+    if (source.length < 1024) continue;
+    const packed = await brotli(source, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: source.length } });
+    await writeFile(path.join(assets, `${name}.br`), packed);
+    before += source.length; after += packed.length;
+}
+console.log(`✓ Compressed scripts and styles: ${Math.round(before / 1024)} KB → ${Math.round(after / 1024)} KB`);
 
 const api = (process.env.SITEMAP_API_URL || process.env.VITE_API_URL || '').replace(/\/$/, '');
 if (api) {
