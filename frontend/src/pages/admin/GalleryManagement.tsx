@@ -3,6 +3,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Image as ImageIcon, Check, X, Play, Trash2, UploadCloud, Maximize2, Minimize2, Eye, EyeOff, Edit2, Sparkles, Tag, Wand2, CheckCircle } from 'lucide-react';
 import { Loader2 } from '../../components/ui/BrandLoader';
+import { ListEnd } from '../../components/ui/ListEnd';
+import { NearView } from '../../components/ui/NearView';
+import { usePagedList } from '../../lib/usePagedList';
 import { galleryApi, aiApi } from '../../lib/api';
 import { useToast } from '../../components/ui/Toast';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -10,8 +13,8 @@ import { useAdminAction } from '../../store/useAdminAction';
 import { UnsplashSearchPicker } from '../../components/ui/UnsplashSearchPicker';
 
 export const GalleryManagement = () => {
-    const [allItems, setAllItems] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const list = usePagedList<any>(page => galleryApi.listAll(page, 50).then(d => ({ items: d.items, pages: d.pagination.pages })), 50);
+    const { items: allItems, setItems: setAllItems, loading, reload: fetchItems } = list;
     const [showUpload, setShowUpload] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -34,7 +37,7 @@ export const GalleryManagement = () => {
     const [imagesLoading, setImagesLoading] = useState(false);
     const [imageModalOpen, setImageModalOpen] = useState(false);
 
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     const handleSuggestImages = async () => {
         if (!uploadTitle) {
@@ -52,16 +55,6 @@ export const GalleryManagement = () => {
         } finally {
             setImagesLoading(false);
         }
-    };
-
-    useEffect(() => { fetchItems(); }, []);
-
-    const fetchItems = async () => {
-        try {
-            const all = await galleryApi.listAll(1, 100);
-            setAllItems(all.items);
-        } catch (err) { console.error(err); }
-        finally { setLoading(false); }
     };
 
     const handleDelete = (id: string) => {
@@ -208,8 +201,8 @@ export const GalleryManagement = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{[1,2,3,4,5,6,7,8].map(i => <Skeleton key={i} className="h-48 rounded-2xl" />)}</div>
             ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {allItems.map(item => (
-                        <div key={item._id} className="relative rounded-2xl overflow-hidden group premium-card">
+                    {allItems.map((item, i) => (
+                        <NearView key={item._id} eager={i < 12} className="relative aspect-square rounded-2xl overflow-hidden group premium-card">{() => <>
                             <div className="aspect-square relative">
                                 {item.type === 'video' ? <video src={item.url} className="w-full h-full object-cover" muted /> : <img loading="lazy" decoding="async" alt={item.title || ""} src={resized(item.url, 768)} className="w-full h-full object-cover" />}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/80 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3 backdrop-blur-[2px] lg:backdrop-blur-sm">
@@ -242,10 +235,11 @@ export const GalleryManagement = () => {
                                     </div>
                                 )}
                             </div>
-                        </div>
+                        </>}</NearView>
                     ))}
                 </div>
             )}
+            <ListEnd hasMore={list.hasMore} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} />
 
             {/* Upload Modal */}
             <AnimatePresence>

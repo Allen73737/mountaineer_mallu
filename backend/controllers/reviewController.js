@@ -1,11 +1,29 @@
 import Review from '../models/Review.js';
 import { notify } from '../services/notify.js';
+import { paginate } from '../utils/paginate.js';
 
 // @desc    Get all approved reviews (Public)
 // @route   GET /api/reviews
 // @access  Public
 export const getApprovedReviews = async (req, res, next) => {
     try {
+        // ?page= answers one page plus the figures over all reviews; without it, the newest 100 (home page)
+        if (req.query.page) {
+            const { page, limit, skip } = paginate(req.query, 24, 50);
+            const approved = { status: 'approved' };
+            const rating = parseInt(req.query.rating, 10);
+            const filter = rating >= 1 && rating <= 5 ? { ...approved, rating } : approved;
+            const [reviews, matching, [all]] = await Promise.all([
+                Review.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)
+                    .select('content rating author createdAt').populate('author', 'name avatar role').lean(),
+                Review.countDocuments(filter),
+                Review.aggregate([{ $match: approved }, { $group: { _id: null, average: { $avg: '$rating' }, total: { $sum: 1 } } }]),
+            ]);
+            return res.json({
+                reviews, average: all?.average ?? null, total: all?.total ?? 0,
+                pagination: { page, limit, total: matching, pages: Math.ceil(matching / limit) },
+            });
+        }
         const reviews = await Review.find({ status: 'approved' })
             .populate('author', 'name avatar role')
             .sort({ createdAt: -1 })
@@ -45,12 +63,12 @@ export const submitReview = async (req, res, next) => {
 // @access  Private (Admin/SuperAdmin)
 export const getAllReviewsAdmin = async (req, res, next) => {
     try {
-        const reviews = await Review.find()
-            .populate('author', 'name email avatar role')
-            .sort({ createdAt: -1 })
-            .limit(500)
-            .lean();
-        res.json(reviews);
+        const { page, limit, skip } = paginate(req.query, 50, 100);
+        const [reviews, total] = await Promise.all([
+            Review.find().populate('author', 'name email avatar role').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+            Review.countDocuments(),
+        ]);
+        res.json({ reviews, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
     } catch (error) {
         next(error);
     }

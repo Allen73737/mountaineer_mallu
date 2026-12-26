@@ -7,6 +7,9 @@ import { eventsApi, aiApi, eventAdminApi } from '../../lib/api';
 import { Megaphone, FileDown } from 'lucide-react';
 import { MessageParticipants } from '../../components/admin/MessageParticipants';
 import { useToast } from '../../components/ui/Toast';
+import { ListEnd } from '../../components/ui/ListEnd';
+import { NearView } from '../../components/ui/NearView';
+import { usePagedList } from '../../lib/usePagedList';
 import { TableRowSkeleton } from '../../components/ui/Skeleton';
 import { useAdminAction } from '../../store/useAdminAction';
 import { Image as ImageIcon } from 'lucide-react';
@@ -114,8 +117,8 @@ const EventPreviewCard = ({ form, imageFile, unsplashUrl }: { form: any; imageFi
 
 /* ─── Events Management Page ─── */
 export const EventsManagement = () => {
-    const [events, setEvents] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const list = usePagedList<any>(page => eventsApi.list(page, 50).then(d => ({ items: d.events, pages: d.pagination.pages })), 50);
+    const { items: events, setItems: setEvents, loading, reload: fetchEvents } = list;
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState<any>(null);
     const [saving, setSaving] = useState(false);
@@ -133,7 +136,7 @@ export const EventsManagement = () => {
     const [imageModalOpen, setImageModalOpen] = useState(false);
 
     const { showToast, ToastComponent } = useToast();
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     const handleSuggestImages = async () => {
         if (!form.title) {
@@ -151,14 +154,6 @@ export const EventsManagement = () => {
         } finally {
             setImagesLoading(false);
         }
-    };
-
-    useEffect(() => { fetchEvents(); }, []);
-
-    const fetchEvents = async () => {
-        try { const data = await eventsApi.list(1, 50); setEvents(data.events); }
-        catch (err) { console.error(err); }
-        finally { setLoading(false); }
     };
 
     const openCreate = () => {
@@ -214,7 +209,7 @@ export const EventsManagement = () => {
             'Delete Event',
             `Are you sure you want to permanently delete "${evt.title}" and all its registrations?`,
             {
-                execute: async () => { await eventsApi.delete(id); fetchEvents(); },
+                execute: async () => { await eventsApi.delete(id); },
                 optimistic: () => setEvents(prev => prev.filter(e => e._id !== id)),
                 revert: () => setEvents(prev => [...prev, evt]),
                 successMessage: 'Event deleted.'
@@ -247,13 +242,15 @@ export const EventsManagement = () => {
             </header>
 
             <div className="rounded-2xl overflow-x-auto custom-scrollbar premium-card">
-                <table className="w-full text-left border-collapse min-w-[860px]">
+                <table className="w-full table-fixed text-left border-collapse min-w-[1040px]">
+                    {/* Fixed widths: rows outside the screen aren't drawn, which would otherwise make the columns shift */}
+                    <colgroup><col className="w-[30%]" /><col /><col /><col className="w-36" /><col className="w-28" /><col className="w-52" /></colgroup>
                     <thead><tr className="border-b border-white/10 bg-white/5 text-sm font-medium text-white/50 tracking-wider">
                         <th className="p-5 uppercase">Event</th><th className="p-5 uppercase">Date</th><th className="p-5 uppercase">Location</th><th className="p-5 uppercase">Difficulty</th><th className="p-5 uppercase">Roster</th><th className="p-5 uppercase text-right">Actions</th>
                     </tr></thead>
                     <tbody className="divide-y divide-white/5">
-                        {loading ? [1,2,3].map(i => <TableRowSkeleton key={i} />) : events.map(evt => (
-                            <tr key={evt._id} className="hover:bg-white/5 transition-colors">
+                        {loading ? [1,2,3].map(i => <TableRowSkeleton key={i} />) : events.map((evt, i) => (
+                            <NearView as="tr" columns={6} estimate={89} eager={i < 12} key={evt._id} className="hover:bg-white/5 transition-colors">{() => <>
                                 <td className="p-5"><div className="flex items-center gap-4"><div className="relative shrink-0 group cursor-pointer" onClick={() => setSelectedImage(evt.image)}><img loading="lazy" decoding="async" alt={evt.title} src={resized(evt.image, 128)} className="w-12 h-12 rounded-lg object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg"><Maximize2 size={12} className="text-white" /></div></div><div><span className="font-bold text-white">{evt.title}</span><p className="text-xs text-white/40">{evt.type}{evt.category && evt.category !== 'expedition' && <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${evt.category === 'cultural' ? 'bg-alpine-sunrise/15 text-alpine-sunrise' : 'bg-alpine-glacier/10 text-alpine-glacier'}`}>{evt.category}</span>}</p></div></div></td>
                                 <td className="p-5 text-white/70 text-sm">{evt.date} {evt.time}</td>
                                 <td className="p-5 text-white/60 text-sm flex items-center gap-1"><MapPin size={14} /> {evt.location}</td>
@@ -265,10 +262,11 @@ export const EventsManagement = () => {
                                     <button onClick={() => openEdit(evt)} aria-label="Edit" className="p-2 text-alpine-glacier hover:bg-alpine-glacier/10 rounded-lg transition-colors"><Edit2 size={16} /></button>
                                     <button onClick={() => handleDelete(evt._id)} className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"><Trash2 size={16} /></button>
                                 </div></td>
-                            </tr>
+                            </>}</NearView>
                         ))}
                     </tbody>
                 </table>
+                <ListEnd hasMore={list.hasMore} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} className="text-white" />
                 {!loading && events.length === 0 && <div className="p-12 text-center text-white/30 font-mono text-sm">[ NO_EXPEDITIONS ]</div>}
             </div>
 

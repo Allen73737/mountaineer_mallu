@@ -260,7 +260,10 @@ export const AuthHub: React.FC<AuthHubProps> = ({ initialMode }) => {
     const usernameTimerRef = useRef<NodeJS.Timeout | null>(null);
     const successTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-    const { loginAsync, signupAsync, loginWithGoogleAsync, demoLoginAsync } = useAuthStore();
+    const loginAsync = useAuthStore(s => s.loginAsync);
+    const signupAsync = useAuthStore(s => s.signupAsync);
+    const loginWithGoogleAsync = useAuthStore(s => s.loginWithGoogleAsync);
+    const demoLoginAsync = useAuthStore(s => s.demoLoginAsync);
 
     // ─── Rotating mountaineering quote ─────────────────────────
     const [quoteIndex, setQuoteIndex] = useState(0);
@@ -284,15 +287,17 @@ export const AuthHub: React.FC<AuthHubProps> = ({ initialMode }) => {
     const fmtLock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
 
     // ─── Username Check ────────────────────────────────────────
+    const usernameSeq = useRef(0);
     const checkUsername = useCallback((u: string) => {
         if (usernameTimerRef.current) clearTimeout(usernameTimerRef.current);
+        const seq = ++usernameSeq.current; // only the answer for the latest name counts
         if (!u || u.length < 2) { setUsernameStatus('idle'); return; }
         setUsernameStatus('checking');
         usernameTimerRef.current = setTimeout(async () => {
             try {
                 const r = await authApi.checkUsername(u);
-                setUsernameStatus(r.available ? 'available' : 'taken');
-            } catch { setUsernameStatus('idle'); }
+                if (seq === usernameSeq.current) setUsernameStatus(r.available ? 'available' : 'taken');
+            } catch { if (seq === usernameSeq.current) setUsernameStatus('idle'); }
         }, 500);
     }, []);
 

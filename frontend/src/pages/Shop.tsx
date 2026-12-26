@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useDeferredValue } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
     ShoppingBag, Filter, ArrowRight, X, Plus, Minus, Trash2, 
@@ -146,11 +146,13 @@ const CATEGORIES = ['All', 'Outerwear', 'Apparel', 'Gear', 'Accessories'];
 
 export const ShopPage = () => {
     usePageMeta({ title: 'Shop', description: 'Expedition gear and apparel from Mountaineer Mallu.' });
-    const { isLoggedIn } = useAuthStore();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const [products, setProducts] = useState<ProductItem[]>(DEFAULT_PRODUCTS);
     const [loading, setLoading] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
+    // Typing stays instant; the product grid filters as soon as the browser has a moment
+    const deferredQuery = useDeferredValue(searchQuery);
     const [sortBy, setSortBy] = useState<'featured' | 'low-high' | 'high-low'>('featured');
     
     // Cart state persisted to localStorage
@@ -246,8 +248,8 @@ export const ShopPage = () => {
             result = result.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
         }
 
-        if (searchQuery.trim()) {
-            const query = searchQuery.toLowerCase();
+        if (deferredQuery.trim()) {
+            const query = deferredQuery.trim().toLowerCase();
             result = result.filter(p => 
                 p.title.toLowerCase().includes(query) || 
                 (p.description && p.description.toLowerCase().includes(query)) ||
@@ -270,7 +272,7 @@ export const ShopPage = () => {
         }
 
         return result;
-    }, [products, selectedCategory, searchQuery, sortBy]);
+    }, [products, selectedCategory, deferredQuery, sortBy]);
 
     // Cart operations
     const addToCart = (product: ProductItem) => {

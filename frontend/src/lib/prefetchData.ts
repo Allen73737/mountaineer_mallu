@@ -10,7 +10,7 @@ const PAGE_DATA: Record<string, [string, Record<string, number>?]> = {
     '/stories': ['/stories', { page: 1, limit: 12 }],
     '/gallery': ['/gallery', { page: 1, limit: 50 }],
     '/shop': ['/merchandise'],
-    '/reviews': ['/reviews'],
+    '/reviews': ['/reviews', { page: 1, limit: 24 }],
     '/team': ['/pillars'],
     '/community': ['/community/groups'],
 };

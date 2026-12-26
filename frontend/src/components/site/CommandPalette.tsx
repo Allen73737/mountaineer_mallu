@@ -40,7 +40,8 @@ export const CommandPalette = () => {
     const { open, setOpen, toggle } = useCommandPalette();
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { user, isLoggedIn } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const [q, setQ] = useState('');
     const [results, setResults] = useState<SearchResult[]>([]);
     const [loading, setLoading] = useState(false);
@@ -79,7 +80,7 @@ export const CommandPalette = () => {
             searchApi.query(term, ctrl.signal)
                 .then(r => { setResults(r.results); setActive(0); })
                 .catch(() => { /* aborted or offline */ })
-                .finally(() => setLoading(false));
+                .finally(() => { if (!ctrl.signal.aborted) setLoading(false); });
         }, 180);
         return () => { clearTimeout(timer); ctrl.abort(); };
     }, [q]);

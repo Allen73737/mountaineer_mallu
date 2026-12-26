@@ -268,3 +268,35 @@ test('unknown API routes answer in JSON and errors are never cached', async () =
     const missing = await request(app).get('/api/stories/ffffffffffffffffffffffff').expect(404);
     assert.match(missing.headers['cache-control'], /no-store/);
 });
+
+test('reviews come a page at a time, with the average over all of them', async () => {
+    const Review = await model('Review');
+    await Review.insertMany(Array.from({ length: 30 }, (_, i) => ({
+        author: people[i]._id, content: `Review ${i}`, rating: i < 10 ? 5 : 4, status: i === 29 ? 'pending' : 'approved',
+    })));
+    const first = (await request(app).get('/api/reviews?page=1&limit=24')).body;
+    const second = (await request(app).get('/api/reviews?page=2&limit=24')).body;
+    assert.equal(first.reviews.length, 24);
+    assert.equal(second.reviews.length, 5);
+    assert.equal(new Set([...first.reviews, ...second.reviews].map(r => r._id)).size, 29);
+    assert.equal(first.total, 29);
+    assert.ok(Math.abs(first.average - (10 * 5 + 19 * 4) / 29) < 0.001);
+    const five = (await request(app).get('/api/reviews?page=1&limit=24&rating=5')).body;
+    assert.deepEqual([five.reviews.length, five.pagination.total, five.total], [10, 10, 29]);
+    assert.ok(Array.isArray((await request(app).get('/api/reviews')).body), 'the home page still gets a plain list');
+    const all = (await as(admin, 'get', '/api/reviews/admin?page=1&limit=50')).body;
+    assert.equal(all.pagination.total, 30);
+});
+
+test('visitor speed readings are stored and summarised for admins', async () => {
+    const send = (rows) => request(app).post('/api/vitals').set('Origin', ORIGIN).set('Content-Type', 'text/plain').send(JSON.stringify(rows)).expect(204);
+    await send([1000, 2000, 3000, 9000].map(value => ({ name: 'LCP', value, page: '/gallery', mobile: value === 9000 })));
+    await send([{ name: 'constructor', value: 1 }, { name: 'CLS', value: 'x' }]);
+    const Vital = await model('Vital');
+    for (let i = 0; i < 50 && await Vital.countDocuments() < 4; i++) await new Promise(r => setTimeout(r, 100));
+    const { body } = await as(admin, 'get', '/api/vitals');
+    assert.deepEqual([body.summary.LCP.samples, body.summary.LCP.p75, body.summary.LCP.mobile, body.summary.LCP.poorVisits], [4, 9000, 9000, 1]);
+    assert.equal(body.summary.CLS.p75, null);
+    assert.equal(body.slowest[0].page, '/gallery');
+    assert.equal((await as(people[0], 'get', '/api/vitals')).status, 403);
+});

@@ -49,20 +49,24 @@ export const UnsplashSearchPicker: React.FC<Props> = ({ onSelect, triggerClassNa
 
         setLoading(true);
         setError('');
+        let stale = false; // typing went on: a slow answer to the old words must not replace the new ones
 
         debounceRef.current = setTimeout(async () => {
             try {
-                const data = await aiApi.searchUnsplash(query);
+                const data = await aiApi.searchUnsplash(query.trim());
+                if (stale) return;
                 setImages(data.images || []);
             } catch (err: any) {
+                if (stale) return;
                 setError('Failed to fetch images');
                 setImages([]);
             } finally {
-                setLoading(false);
+                if (!stale) setLoading(false);
             }
-        }, 800); // 800ms debounce
+        }, 500);
 
         return () => {
+            stale = true;
             if (debounceRef.current) clearTimeout(debounceRef.current);
         };
     }, [query]);

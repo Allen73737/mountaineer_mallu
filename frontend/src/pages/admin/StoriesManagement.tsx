@@ -7,6 +7,9 @@ import { storiesApi, aiApi } from '../../lib/api';
 import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import { useToast } from '../../components/ui/Toast';
 import { LanguageInput } from '../../components/ui/LanguageInput';
+import { ListEnd } from '../../components/ui/ListEnd';
+import { NearView } from '../../components/ui/NearView';
+import { usePagedList } from '../../lib/usePagedList';
 import { TableRowSkeleton } from '../../components/ui/Skeleton';
 import { useAdminAction } from '../../store/useAdminAction';
 import { CheckCircle, XCircle, Type, SplitSquareVertical } from 'lucide-react';
@@ -148,8 +151,8 @@ const StoryPreviewFull = ({ form, imageFile, unsplashUrl }: { form: any; imageFi
 
 /* ─── Stories Management Page ─── */
 export const StoriesManagement = () => {
-    const [stories, setStories] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const list = usePagedList<any>(page => storiesApi.listAll(page, 50).then(d => ({ items: d.stories, pages: d.pagination.pages })), 50);
+    const { items: stories, setItems: setStories, loading, reload: fetchStories } = list;
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState<any>(null);
     const [saving, setSaving] = useState(false);
@@ -185,7 +188,7 @@ export const StoriesManagement = () => {
             showToast(e.message || 'Bulk update failed.', 'error');
         }
     };
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     const handleSuggestImages = async () => {
         if (!form.title) {
@@ -203,16 +206,6 @@ export const StoriesManagement = () => {
         } finally {
             setImagesLoading(false);
         }
-    };
-
-    useEffect(() => { fetchStories(); }, []);
-
-    const fetchStories = async () => {
-        try {
-            const data = await storiesApi.listAll(1, 50);
-            setStories(data.stories);
-        } catch (err) { console.error(err); }
-        finally { setLoading(false); }
     };
 
     const openCreate = () => {
@@ -293,7 +286,7 @@ export const StoriesManagement = () => {
             'Delete Story',
             `Are you sure you want to permanently delete "${story.title}"?`,
             {
-                execute: async () => { await storiesApi.delete(id); fetchStories(); },
+                execute: async () => { await storiesApi.delete(id); },
                 optimistic: () => setStories(prev => prev.filter(s => s._id !== id)),
                 revert: () => setStories(prev => [...prev, story]),
                 successMessage: 'Story deleted.'
@@ -328,7 +321,9 @@ export const StoriesManagement = () => {
             </header>
 
             <div className="rounded-2xl overflow-x-auto custom-scrollbar premium-card">
-                <table className="w-full text-left border-collapse min-w-[860px]">
+                <table className="w-full table-fixed text-left border-collapse min-w-[1000px]">
+                    {/* Fixed widths: rows outside the screen aren't drawn, which would otherwise make the columns shift */}
+                    <colgroup><col className="w-14" /><col className="w-[26%]" /><col /><col /><col /><col className="w-32" /><col className="w-48" /></colgroup>
                     <thead>
                         <tr className="border-b border-white/10 bg-white/5 text-sm font-medium text-white/50 tracking-wider">
                             <th className="p-5 w-10"><SelectBox label="Select all pending stories" checked={sel.allSelected} indeterminate={sel.count > 0} onChange={sel.toggleAll} /></th>
@@ -342,8 +337,8 @@ export const StoriesManagement = () => {
                     </thead>
                     <tbody className="divide-y divide-white/5">
                         {loading ? [1,2,3].map(i => <TableRowSkeleton key={i} />) :
-                        stories.map(story => (
-                            <tr key={story._id} className={`transition-colors ${sel.has(story._id) ? 'bg-alpine-glacier/[0.06]' : 'hover:bg-white/5'}`}>
+                        stories.map((story, i) => (
+                            <NearView as="tr" columns={7} estimate={89} eager={i < 12} key={story._id} className={`transition-colors ${sel.has(story._id) ? 'bg-alpine-glacier/[0.06]' : 'hover:bg-white/5'}`}>{() => <>
                                 <td className="p-5 w-10">{story.status === 'pending' && <SelectBox label={`Select ${story.title}`} checked={sel.has(story._id)} onChange={() => sel.toggle(story._id)} />}</td>
                                 <td className="p-5">
                                     <div className="flex items-center gap-4">
@@ -376,10 +371,11 @@ export const StoriesManagement = () => {
                                         <button onClick={() => handleDelete(story._id)} className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"><Trash2 size={16} /></button>
                                     </div>
                                 </td>
-                            </tr>
+                            </>}</NearView>
                         ))}
                     </tbody>
                 </table>
+                <ListEnd hasMore={list.hasMore} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} className="text-white" />
                 {!loading && stories.length === 0 && <div className="p-12 text-center text-white/30 font-mono text-sm">[ NO_CHRONICLES ]</div>}
             </div>
 

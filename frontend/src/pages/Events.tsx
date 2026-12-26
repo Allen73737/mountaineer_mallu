@@ -23,7 +23,8 @@ export const EventsPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [registeringId, setRegisteringId] = useState<string | null>(null);
-    const { user, isLoggedIn } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const { showToast, ToastComponent } = useToast();
     const { t } = useTranslation();
     const [category, setCategory] = useState<'all' | 'expedition' | 'training' | 'meetup' | 'cultural'>('all');
@@ -46,6 +47,13 @@ export const EventsPage = () => {
         try {
             const data = await eventsApi.list(1, 20);
             setEvents(data.events || []);
+            // Trips are sorted by date here, so the rest is fetched straight away rather than on scroll
+            const pages = data.pagination?.pages ?? 1;
+            if (pages > 1) {
+                Promise.all(Array.from({ length: pages - 1 }, (_, i) => eventsApi.list(i + 2, 20)))
+                    .then(rest => setEvents(prev => [...prev, ...rest.flatMap(r => r.events).filter(e => !prev.some(p => p._id === e._id))]))
+                    .catch(() => { /* the first page is already on screen */ });
+            }
         } catch (err: any) {
             console.error('Failed to load events:', err);
             setError(err.message || 'Failed to retrieve upcoming expedition rosters.');
@@ -66,7 +74,7 @@ export const EventsPage = () => {
         setRegisteringId(eventId);
         try {
             const data = await eventsApi.register(eventId);
-            setEvents(events.map(e => e._id === eventId ? data.event : e));
+            setEvents(prev => prev.map(e => e._id === eventId ? data.event : e));
             showToast('Registered successfully! Check your email for confirmation.', 'success');
         } catch (err: any) {
             showToast(err.message || 'Registration failed.', 'error');
@@ -79,7 +87,7 @@ export const EventsPage = () => {
         setRegisteringId(eventId);
         try {
             const data = await eventsApi.unregister(eventId);
-            setEvents(events.map(e => e._id === eventId ? data.event : e));
+            setEvents(prev => prev.map(e => e._id === eventId ? data.event : e));
             showToast('Unregistered from event.', 'info');
         } catch (err: any) {
             showToast(err.message || 'Failed to unregister.', 'error');

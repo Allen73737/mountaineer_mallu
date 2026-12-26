@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, CheckCircle, XCircle, Trash2, MessageSquare, Edit2, Save, X, Sparkles, TrendingUp, ThumbsUp, ThumbsDown, RefreshCw, BarChart3, Quote } from 'lucide-react';
 import { Loader2 } from '../../components/ui/BrandLoader';
+import { ListEnd } from '../../components/ui/ListEnd';
+import { NearView } from '../../components/ui/NearView';
+import { usePagedList } from '../../lib/usePagedList';
 import { AdminCardGridSkeleton } from '../../components/ui/Skeleton';
 import { reviewsApi, aiApi } from '../../lib/api';
 import { useToast } from '../../components/ui/Toast';
@@ -10,8 +13,8 @@ import { useAdminAction } from '../../store/useAdminAction';
 import { BulkBar, SelectBox, useSelection } from '../../components/admin/BulkBar';
 import { moderationApi } from '../../lib/api';
 export const ReviewsManagement = () => {
-    const [reviews, setReviews] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const list = usePagedList<any>(page => reviewsApi.getAllAdmin(page, 50).then(d => ({ items: d.reviews, pages: d.pagination.pages })), 50);
+    const { items: reviews, setItems: setReviews, loading, error, reload: fetchReviews } = list;
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editForm, setEditForm] = useState<{content: string, rating: number, status: string}>({ content: '', rating: 5, status: 'pending' });
     const { showToast, ToastComponent } = useToast();
@@ -31,23 +34,13 @@ export const ReviewsManagement = () => {
     const [reviewSummary, setReviewSummary] = useState<any>(null);
     const [summaryLoading, setSummaryLoading] = useState(false);
 
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     useEffect(() => {
-        fetchReviews();
         fetchReviewSummary();
     }, []);
 
-    const fetchReviews = async () => {
-        try {
-            const data = await reviewsApi.getAllAdmin();
-            setReviews(data);
-        } catch (err: any) {
-            showToast(err.message || 'Failed to fetch reviews', 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
+    useEffect(() => { if (error) showToast(error, 'error'); }, [error]);
 
     const fetchReviewSummary = async () => {
         setSummaryLoading(true);
@@ -94,7 +87,7 @@ export const ReviewsManagement = () => {
             'Delete Review',
             `Are you sure you want to permanently delete this review by ${review.author?.name}?`,
             {
-                execute: async () => { await reviewsApi.delete(id); fetchReviews(); },
+                execute: async () => { await reviewsApi.delete(id); },
                 optimistic: () => setReviews(prev => prev.filter(r => r._id !== id)),
                 revert: () => setReviews(prev => [...prev, review]),
                 successMessage: 'Review deleted.'
@@ -238,9 +231,9 @@ export const ReviewsManagement = () => {
                             Select all {pendingIds.length} pending
                         </label>
                     )}
-                    {reviews.map((review) => (
+                    {reviews.map((review, i) => (
+                        <NearView key={review._id} estimate={190} eager={i < 8}>{() => (
                         <motion.div
-                            key={review._id}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             className={`premium-card rounded-2xl p-5 flex items-start gap-6 relative overflow-hidden ${sel.has(review._id) ? '!border-alpine-glacier/40' : ''}`}
@@ -342,7 +335,9 @@ export const ReviewsManagement = () => {
                                 )}
                             </div>
                         </motion.div>
+                        )}</NearView>
                     ))}
+                    <ListEnd hasMore={list.hasMore} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} className="text-white" />
                 </div>
             )}
         </div>

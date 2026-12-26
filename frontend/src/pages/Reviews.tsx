@@ -4,6 +4,10 @@ import { Star, Quote, ShieldCheck, Plus, X, Send, Filter, CheckCircle, Sparkles,
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '../components/ui/BackButton';
 import { reviewsApi } from '../lib/api';
+import { CardSkeleton } from '../components/ui/Skeleton';
+import { ListEnd } from '../components/ui/ListEnd';
+import { NearView } from '../components/ui/NearView';
+import { usePagedList } from '../lib/usePagedList';
 import { useAuthStore } from '../store/useAuthStore';
 import { LanguageInput } from '../components/ui/LanguageInput';
 import { toast } from 'sonner';
@@ -81,10 +85,29 @@ const FALLBACK_REVIEWS: ReviewItem[] = [
 export const ReviewsPage = () => {
     usePageMeta({ title: 'Reviews', description: 'What members say about climbing with Mountaineer Mallu.' });
     const { t } = useTranslation();
-    const { isLoggedIn, user } = useAuthStore();
-    const [reviews, setReviews] = useState<ReviewItem[]>(FALLBACK_REVIEWS);
-    const [loading, setLoading] = useState(false);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+    const user = useAuthStore(s => s.user);
     const [filterRating, setFilterRating] = useState<number | 'all'>('all');
+    const [summary, setSummary] = useState<{ average: number | null; total: number } | null>(null);
+    const list = usePagedList<ReviewItem>(async page => {
+        const data = await reviewsApi.list(page, 24, filterRating === 'all' ? undefined : filterRating);
+        setSummary({ average: data.average, total: data.total });
+        return {
+            pages: data.pagination.pages,
+            items: data.reviews.map((item: any) => ({
+                _id: item._id,
+                id: item._id,
+                name: item.author?.name || 'Verified Climber',
+                text: item.content,
+                rating: item.rating,
+                expedition: 'Alpine Expedition',
+                date: new Date(item.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+            })),
+        };
+    }, 24, [filterRating]);
+    const { loading } = list;
+    // Nothing published yet, or the server can't be reached: keep the built-in reviews
+    const useFallback = !loading && (summary ? summary.total === 0 : !!list.error);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Review submission state
@@ -93,43 +116,15 @@ export const ReviewsPage = () => {
     const [content, setContent] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
-    useEffect(() => {
-        const fetchApprovedReviews = async () => {
-            try {
-                setLoading(true);
-                const data = await reviewsApi.getApproved();
-                if (data && data.length > 0) {
-                    const mapped: ReviewItem[] = data.map((item: any) => ({
-                        _id: item._id,
-                        id: item._id,
-                        name: item.author?.name || 'Verified Climber',
-                        text: item.content,
-                        rating: item.rating,
-                        expedition: 'Alpine Expedition',
-                        date: new Date(item.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-                    }));
-                    setReviews(mapped);
-                }
-            } catch (err) {
-                // Keep fallback reviews
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchApprovedReviews();
-    }, []);
-
     const filteredReviews = useMemo(() => {
-        if (filterRating === 'all') return reviews;
-        return reviews.filter(r => r.rating === filterRating);
-    }, [reviews, filterRating]);
+        if (!useFallback) return list.items;
+        return filterRating === 'all' ? FALLBACK_REVIEWS : FALLBACK_REVIEWS.filter(r => r.rating === filterRating);
+    }, [useFallback, list.items, filterRating]);
 
     const averageRating = useMemo(() => {
-        if (reviews.length === 0) return '5.0';
-        const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-        return (sum / reviews.length).toFixed(1);
-    }, [reviews]);
+        if (summary?.average) return summary.average.toFixed(1);
+        return (FALLBACK_REVIEWS.reduce((acc, r) => acc + r.rating, 0) / FALLBACK_REVIEWS.length).toFixed(1);
+    }, [summary]);
 
     const handleReviewSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -247,15 +242,16 @@ export const ReviewsPage = () => {
                         ))}
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-wider text-alpine-navy/40 dark:text-alpine-snow/40">
-                        Showing {filteredReviews.length} Verified Logs
+                        Showing {filteredReviews.length}{!useFallback && filterRating === 'all' && summary && summary.total > filteredReviews.length ? ` of ${summary.total}` : ''} Verified Logs
                     </span>
                 </div>
 
                 {/* Masonry Review Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {filteredReviews.map((review, i) => (
+                    {loading && [1, 2, 3, 4, 5, 6].map(i => <CardSkeleton key={i} />)}
+                    {!loading && filteredReviews.map((review, i) => (
+                        <NearView key={review.id || review._id || i} estimate={360} eager={i < 6} className="[&>*]:h-full">{() => (
                         <motion.div
-                            key={review.id || review._id || i}
                             initial={{ opacity: 0, y: 40 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
@@ -293,8 +289,10 @@ export const ReviewsPage = () => {
                                 </div>
                             </div>
                         </motion.div>
+                        )}</NearView>
                     ))}
                 </div>
+                {!useFallback && <ListEnd hasMore={list.hasMore} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} />}
             </div>
 
             {/* ─── Submit Review Modal ──────────────────────────────── */}

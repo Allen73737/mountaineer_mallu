@@ -12,15 +12,17 @@ import { Heart, BookmarkPlus, Download, Camera } from 'lucide-react';
 import { BackButton } from '../components/ui/BackButton';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
+import { ListEnd } from '../components/ui/ListEnd';
+import { NearView } from '../components/ui/NearView';
+import { usePagedList } from '../lib/usePagedList';
 import { CreditTitle } from '../components/ui/CreditTitle';
 
 import { usePageMeta } from '../lib/usePageMeta';
 export const GalleryPage = () => {
     usePageMeta({ title: 'Gallery', description: 'Photos and films from the summits, ridges and huts — captured by the Mountaineer Mallu community.' });
-    const [mediaItems, setMediaItems] = useState<any[]>([]);
+    const gallery = usePagedList<any>(page => galleryApi.list(page, 50).then(d => ({ items: d.items || [], pages: d.pagination?.pages ?? 1 })), 50);
+    const { items: mediaItems, setItems: setMediaItems, loading, error, reload: fetchGallery } = gallery;
     const [selectedMedia, setSelectedMedia] = useState<any | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [showUpload, setShowUpload] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -30,7 +32,8 @@ export const GalleryPage = () => {
     const [userCollections, setUserCollections] = useState<any[]>([]);
     const [newCollectionName, setNewCollectionName] = useState('');
     const fileRef = useRef<HTMLInputElement>(null);
-    const { isLoggedIn, user } = useAuthStore();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+    const user = useAuthStore(s => s.user);
     const { showToast, ToastComponent } = useToast();
     const navigate = useNavigate();
 
@@ -39,24 +42,6 @@ export const GalleryPage = () => {
             usersApi.getMyProfile().then(res => setUserCollections(res.user.collections || [])).catch(console.error);
         }
     }, [isLoggedIn]);
-
-    const fetchGallery = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const data = await galleryApi.list(1, 50);
-            setMediaItems(data.items || []);
-        } catch (err: any) {
-            console.error('Failed to load gallery:', err);
-            setError(err.message || 'Alpine imagery telemetry link could not be established.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchGallery();
-    }, []);
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -251,6 +236,8 @@ export const GalleryPage = () => {
                                 data-cursor={media.type === 'video' ? 'play' : 'view'}
                                 onClick={() => setSelectedMedia(media)}
                             >
+                                {/* Photos and films far off screen are not kept in memory */}
+                                <NearView eager={i < 12} className="absolute inset-0">{() => <>
                                 {selectedMedia?._id !== media._id && (
                                 <motion.div layoutId={`vault-${media._id || i}`} className="absolute inset-0 overflow-hidden" style={{ borderRadius: 24 }}>
                                 {media.type === 'video' ? (
@@ -288,10 +275,12 @@ export const GalleryPage = () => {
                                     </div>
                                     <span className="font-serif text-xl tracking-wide text-white shadow-black drop-shadow-lg">{media.title}</span>
                                 </div>
+                                </>}</NearView>
                             </motion.div>
                         ))}
                     </motion.div>
                 )}
+                {!loading && !error && <ListEnd hasMore={gallery.hasMore} loading={gallery.loadingMore} failed={gallery.moreFailed} onMore={gallery.loadMore} />}
             </div>
 
             {/* Fullscreen Modal */}

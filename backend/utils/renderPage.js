@@ -45,7 +45,7 @@ const LISTS = {
     gallery: { load: listApproved, endpoint: '/gallery', query: { page: 1, limit: 50 }, body: d => list(d.items.map(i => `<li>${esc(i.title)}</li>`)) },
     community: { load: listGroups, endpoint: '/community/groups', body: d => list(d.groups.map(g => `<li><b>${esc(g.name)}</b><p>${esc(g.description)}</p></li>`)) },
     team: { load: getPillars, endpoint: '/pillars', body: d => list(d.map(p => `<li><b>${esc(p.name)}</b><p>${esc(p.role)}</p></li>`)) },
-    reviews: { load: getApprovedReviews, endpoint: '/reviews', body: d => list(d.map(r => `<li><p>${esc(r.content)}</p><b>${esc(r.author?.name)}</b></li>`)) },
+    reviews: { load: getApprovedReviews, endpoint: '/reviews', query: { page: 1, limit: 24 }, body: d => list(d.reviews.map(r => `<li><p>${esc(r.content)}</p><b>${esc(r.author?.name)}</b></li>`)) },
     shop: { load: getMerchandises, endpoint: '/merchandise', body: d => list(d.map(m => `<li><b>${esc(m.name)}</b><p>${esc(join(m.price, m.description))}</p></li>`)) },
 };
 const DETAILS = {

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { communityApi, aiApi, type ReactionKey } from '../../lib/api';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useSiteSettings } from '../../store/useSiteSettings';
+import { ListEnd } from '../ui/ListEnd';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Loader2 } from '../ui/BrandLoader';
 
@@ -199,9 +200,11 @@ const CommentComposer: React.FC<{ members: Member[]; onSend: (text: string, ment
  * Live feed for one community group: compose (with @mentions and AI cover suggestions),
  * react, reply, delete — and see other members' posts arrive in real time.
  */
+const PAGE_SIZE = 10; // the server's page size for group posts
+
 export const GroupFeed: React.FC<{ group: any; posts: Post[]; setPosts: React.Dispatch<React.SetStateAction<Post[]>>; isMember: boolean; isModerator?: boolean }> = ({ group, posts, setPosts, isMember, isModerator }) => {
     const { t, i18n } = useTranslation();
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const socket = useSiteSettings(s => s.socket);
     const [text, setText] = useState('');
     const [mentions, setMentions] = useState<Member[]>([]);
@@ -216,6 +219,30 @@ export const GroupFeed: React.FC<{ group: any; posts: Post[]; setPosts: React.Di
     const topRef = useRef<HTMLDivElement>(null);
     const members: Member[] = (group?.members || []).filter((m: any) => m && typeof m === 'object');
     const groupId = group?._id;
+    const postsRef = useRef(posts);
+    postsRef.current = posts;
+
+    // Older posts: the parent loads the first page of 10, scrolling brings the rest
+    const [older, setOlder] = useState({ hasMore: true, loading: false, failed: false });
+    useEffect(() => { setOlder({ hasMore: true, loading: false, failed: false }); }, [groupId]);
+    const loadOlder = async () => {
+        setOlder(o => ({ ...o, loading: true, failed: false }));
+        try {
+            const known = new Set(postsRef.current.map(p => p._id));
+            let page = Math.floor(known.size / PAGE_SIZE) + 1;
+            for (;;) {
+                const data = await communityApi.getGroup(groupId, page);
+                if (groupRef.current !== groupId) return; // switched group meanwhile
+                const fresh = data.posts.filter(p => !known.has(p._id));
+                setPosts(prev => [...prev, ...fresh.filter(f => !prev.some(p => p._id === f._id))]);
+                const more = page < data.pagination.pages;
+                if (fresh.length || !more) { setOlder({ hasMore: more, loading: false, failed: false }); return; }
+                page++; // new posts pushed everything down a page
+            }
+        } catch { if (groupRef.current === groupId) setOlder({ hasMore: true, loading: false, failed: true }); }
+    };
+    const groupRef = useRef(groupId);
+    groupRef.current = groupId;
 
     // Real-time: follow this group's room and merge events into the feed
     useEffect(() => {
@@ -284,7 +311,8 @@ export const GroupFeed: React.FC<{ group: any; posts: Post[]; setPosts: React.Di
     };
 
     const react = useCallback(async (postId: string, key: ReactionKey) => {
-        // Optimistic toggle, reconciled with the server's answer
+        // Optimistic toggle, reconciled with the server's answer (or undone if it refuses)
+        const before = postsRef.current.find(p => p._id === postId)?.reactions || [];
         setPosts(prev => prev.map(p => {
             if (p._id !== postId) return p;
             const rs = (p.reactions || []).filter((r: any) => idOf(r.user) !== user?.id);
@@ -295,6 +323,7 @@ export const GroupFeed: React.FC<{ group: any; posts: Post[]; setPosts: React.Di
             const { reactions } = await communityApi.react(groupId, postId, key);
             setPosts(prev => prev.map(p => p._id === postId ? { ...p, reactions } : p));
         } catch (e: any) {
+            setPosts(prev => prev.map(p => p._id === postId ? { ...p, reactions: before } : p));
             toast.error(e.message || 'Could not react.');
         }
     }, [groupId, user?.id, setPosts]);
@@ -460,6 +489,7 @@ export const GroupFeed: React.FC<{ group: any; posts: Post[]; setPosts: React.Di
                     })}
                 </AnimatePresence>
             )}
+            <ListEnd hasMore={posts.length >= PAGE_SIZE && older.hasMore} loading={older.loading} failed={older.failed} onMore={loadOlder} />
 
             <ConfirmDialog
                 isOpen={!!confirm}
