@@ -260,7 +260,7 @@ export const ReviewsPage = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
                             transition={{ duration: 0.6, delay: (i % 3) * 0.1, type: "spring" }}
-                            className="bg-white/85 dark:bg-white/[0.04] backdrop-blur-lg p-8 rounded-3xl border border-white dark:border-white/10 shadow-[0_10px_40px_-12px_rgba(8,40,76,0.15)] dark:shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)] hover:shadow-[0_24px_60px_-16px_rgba(8,40,76,0.28)] hover:-translate-y-1 hover:border-alpine-glacier/60 transition-[transform,background-color,border-color,box-shadow] duration-500 group relative overflow-hidden flex flex-col justify-between"
+                            className="bg-white/85 dark:bg-white/[0.04] backdrop-blur-lg p-8 rounded-3xl border border-white dark:border-white/10 shadow-[0_10px_40px_-12px_rgba(8,40,76,0.15)] dark:shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)] hover:shadow-[0_24px_60px_-16px_rgba(8,40,76,0.28)] hover:-translate-y-1 hover:border-alpine-glacier/60 transition-[translate,background-color,border-color,box-shadow] duration-500 group relative overflow-hidden flex flex-col justify-between"
                         >
                             <Quote className="absolute -top-4 -left-4 w-32 h-32 text-alpine-glacier/10 dark:text-alpine-snow/5 -rotate-12 group-hover:rotate-0 transition-transform duration-700 pointer-events-none" />
 

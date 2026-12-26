@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { resized } from '../../lib/img';
+import React, { useEffect, useRef, useState } from 'react';
 import { switchTheme } from '../../lib/themeSwitch';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { X, LogIn, UserPlus, Settings, LogOut, Moon, Sun, Monitor, ShieldAlert, CloudSnow, ArrowUpRight, Instagram, Mail, Search } from 'lucide-react';
@@ -27,6 +28,19 @@ const sideNavLinks = [
     { name: 'Mission Control', href: '/contact', note: 'Base camp', image: preview(sceneImages.posterNight.src) },
 ];
 
+const ThemeButton = ({ active, onClick, icon, label }: { active: boolean; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; icon: React.ReactNode; label: string }) => (
+    <button
+        onClick={onClick}
+        className={`relative flex items-center justify-center gap-1.5 p-2.5 rounded-xl transition-colors duration-300 cursor-pointer ${active ? 'text-alpine-navy' : 'text-white/50 hover:text-white/85'}`}
+        title={label}
+        aria-label={label}
+        aria-pressed={active}
+    >
+        {active && <motion.span layoutId="theme-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-xl bg-white shadow-md" />}
+        <span className="relative">{icon}</span>
+    </button>
+);
+
 const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const;
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -45,15 +59,44 @@ export const SidePanel = () => {
     const location = useLocation();
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [hovered, setHovered] = useState<number | null>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
+    // Previews are desktop only. The first shows with the curtain; the rest load once it has landed,
+    // so opening stays smooth and phones never download photos they can't show
+    const [wide] = useState(() => window.matchMedia('(min-width: 64rem)').matches);
+    const [allPreviews, setAllPreviews] = useState(false);
     const close = () => requestAnimationFrame(() => setSidebarOpen(false));
 
-    // Close on Escape
+    useEffect(() => {
+        if (!isSidebarOpen || !wide || allPreviews) return;
+        const id = setTimeout(() => setAllPreviews(true), 1100);
+        return () => clearTimeout(id);
+    }, [isSidebarOpen, wide, allPreviews]);
+
+    // Keyboard focus moves into the menu, and back to where it was afterwards
     useEffect(() => {
         if (!isSidebarOpen) return;
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSidebarOpen(false); };
+        const before = document.activeElement as HTMLElement | null;
+        closeRef.current?.focus({ preventScroll: true });
+        return () => before?.focus?.({ preventScroll: true });
+    }, [isSidebarOpen]);
+
+    // Close on Escape, keep Tab inside the menu
+    useEffect(() => {
+        if (!isSidebarOpen) return;
+        const onKey = (e: KeyboardEvent) => { 
+            if (showLogoutConfirm) return; // the dialog on top handles its own keys
+            if (e.key === 'Escape') { setSidebarOpen(false); return; }
+            if (e.key !== 'Tab') return;
+            const items = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? []).filter(el => el.offsetParent !== null);
+            if (!items.length) return;
+            const first = items[0], last = items[items.length - 1], inside = panelRef.current?.contains(document.activeElement);
+            if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+        };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [isSidebarOpen, setSidebarOpen]);
+    }, [isSidebarOpen, setSidebarOpen, showLogoutConfirm]);
 
     // Freeze the page underneath while the curtain is down
     useEffect(() => {
@@ -79,19 +122,6 @@ export const SidePanel = () => {
         show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT, delay: 0.75 } },
     };
 
-    const ThemeButton = ({ active, onClick, icon, label }: { active: boolean; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; icon: React.ReactNode; label: string }) => (
-        <button
-            onClick={onClick}
-            className={`relative flex items-center justify-center gap-1.5 p-2.5 rounded-xl transition-colors duration-300 cursor-pointer ${active ? 'text-alpine-navy' : 'text-white/50 hover:text-white/85'}`}
-            title={label}
-            aria-label={label}
-            aria-pressed={active}
-        >
-            {active && <motion.span layoutId="theme-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-xl bg-white shadow-md" />}
-            <span className="relative">{icon}</span>
-        </button>
-    );
-
     const currentIndex = sideNavLinks.findIndex(l => l.href === location.pathname);
     const shown = hovered ?? (currentIndex >= 0 ? currentIndex : 0);
 
@@ -110,7 +140,7 @@ export const SidePanel = () => {
                     <div className="flex items-center gap-4">
                         <span className="relative shrink-0">
                             {user.avatar ? (
-                                <img loading="lazy" decoding="async" src={user.avatar} alt="" className="w-14 h-14 rounded-full object-cover ring-2 ring-alpine-glacier/35 ring-offset-2 ring-offset-[#061A31] dark:ring-offset-[#05070C]" />
+                                <img loading="lazy" decoding="async" src={resized(user.avatar, 128)} alt="" className="w-14 h-14 rounded-full object-cover ring-2 ring-alpine-glacier/35 ring-offset-2 ring-offset-[#061A31] dark:ring-offset-[#05070C]" />
                             ) : (
                                 <span className="w-14 h-14 rounded-full bg-gradient-to-tr from-alpine-blue to-alpine-glacier grid place-items-center font-serif text-2xl text-alpine-navy ring-2 ring-alpine-glacier/35 ring-offset-2 ring-offset-[#061A31] dark:ring-offset-[#05070C]">{user.name.charAt(0)}</span>
                             )}
@@ -173,6 +203,7 @@ export const SidePanel = () => {
             {isSidebarOpen && (
                 <motion.div
                     key="menu"
+                    ref={panelRef}
                     role="dialog"
                     aria-modal="true"
                     aria-label="Main menu"
@@ -180,16 +211,16 @@ export const SidePanel = () => {
                     initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
                     animate={{ clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.85, ease: EASE_CURTAIN } }}
                     exit={{ clipPath: 'inset(100% 0% 0% 0%)', transition: { duration: 0.7, ease: EASE_CURTAIN } }}
-                    className="fixed inset-0 z-50 bg-[#061A31] dark:bg-[#05070C] text-white overflow-y-auto overscroll-contain"
+                    className="fixed inset-0 z-[110] bg-[#061A31] dark:bg-[#05070C] text-white overflow-y-auto overscroll-contain"
                 >
                     {/* Preview photographs (desktop): the hovered destination fills the right half */}
-                    <div aria-hidden="true" className="hidden lg:block absolute inset-y-0 right-0 w-[42%] overflow-hidden">
+                    {wide && <div aria-hidden="true" className="hidden lg:block absolute inset-y-0 right-0 w-[42%] overflow-hidden">
                         <motion.div
                             className="absolute inset-0"
                             initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
                             animate={{ clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 1.1, ease: EASE_CURTAIN, delay: 0.25 } }}
                         >
-                            {sideNavLinks.map((link, i) => (
+                            {sideNavLinks.map((link, i) => (allPreviews || i === shown) && (
                                 <motion.img
                                     key={link.name}
                                     src={link.image}
@@ -216,7 +247,7 @@ export const SidePanel = () => {
                                 </motion.p>
                             </AnimatePresence>
                         </motion.div>
-                    </div>
+                    </div>}
 
                     <motion.div initial="hidden" animate="show" className="relative min-h-full flex flex-col px-5 sm:px-8 md:px-12 pt-5 md:pt-7 pb-8">
                         {/* Header */}
@@ -225,6 +256,7 @@ export const SidePanel = () => {
                                 <DynamicLogo className="h-7 md:h-8" showText={true} forceWhiteText={true} />
                             </Link>
                             <button
+                                ref={closeRef}
                                 onClick={close}
                                 aria-label="Close menu"
                                 className="group inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-white/20 hover:border-white/50 text-xs font-bold uppercase tracking-[0.2em] bg-[#061A31]/40 dark:bg-black/40 backdrop-blur-md transition-colors cursor-pointer"
@@ -243,8 +275,8 @@ export const SidePanel = () => {
                                     const content = (
                                         <span className="flex items-baseline gap-3 md:gap-5 py-[0.12em]">
                                             <span className="font-mono text-[10px] md:text-xs text-alpine-sunrise/80 tabular-nums w-6 shrink-0">{String(i + 1).padStart(2, '0')}</span>
-                                            <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-                                                <motion.span variants={lineVars} className="block font-serif leading-[1.02] tracking-[-0.02em] text-[clamp(2rem,min(6.4vh,7vw),5rem)] transition-[transform,font-style] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/link:translate-x-3 group-hover/link:italic">
+                                            <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em] transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/link:translate-x-3">
+                                                <motion.span variants={lineVars} className="block whitespace-nowrap font-serif leading-[1.02] tracking-[-0.02em] text-[clamp(2rem,min(6.4vh,7vw),5rem)] group-hover/link:italic">
                                                     {link.name}
                                                 </motion.span>
                                             </span>

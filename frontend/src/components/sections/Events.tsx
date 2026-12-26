@@ -283,7 +283,7 @@ export const Events = () => {
                                     onFocus={() => setActiveIndex(index)}
                                     onClick={() => setActiveIndex(index)}
                                     aria-pressed={isActive}
-                                    className={`relative group w-full text-left flex items-center gap-6 cursor-pointer transition-[opacity,transform] duration-500 ${
+                                    className={`relative group w-full text-left flex items-center gap-6 cursor-pointer transition-[opacity,translate] duration-500 ${
                                         isActive ? 'opacity-100 translate-x-2' : 'opacity-60 dark:opacity-40 hover:opacity-90'
                                     }`}
                                 >

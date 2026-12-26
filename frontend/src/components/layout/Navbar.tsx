@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
@@ -195,7 +196,7 @@ export const Navbar: React.FC = () => {
     return (
         // Always on the menu's night palette, so `dark` variants inside (theme toggle, dropdowns) match it
         <header
-            className={`dark fixed top-0 left-0 right-0 z-40 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] py-3 md:py-4 ${hidden ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'}`}
+            className={`dark fixed top-0 left-0 right-0 z-40 transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] py-3 md:py-4 ${hidden ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'}`}
         >
             <div className="max-w-[95rem] mx-auto px-3 sm:px-4 md:px-6">
                 <div
@@ -352,7 +353,7 @@ export const Navbar: React.FC = () => {
                                     className={`tap-dot ${pillClass} h-9 md:h-10 pl-1 pr-1 md:pr-4 flex items-center gap-2.5 cursor-pointer`}
                                 >
                                     {user?.avatar ? (
-                                        <img src={user.avatar} alt="Profile" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover" />
+                                        <img src={resized(user.avatar, 96)} alt="Profile" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover" />
                                     ) : (
                                         <span className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-alpine-blue to-alpine-glacier grid place-items-center text-alpine-navy font-bold text-xs">
                                             {user?.name.charAt(0)}
