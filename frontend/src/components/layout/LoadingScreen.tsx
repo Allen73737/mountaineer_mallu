@@ -127,7 +127,7 @@ export const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
             const r = img?.getBoundingClientRect();
             if (img && r && r.width > 0) {
                 useIntro.getState().finishIntro({ rect: { x: r.x, y: r.y, width: r.width, height: r.height }, src: img.getAttribute('src') || '' });
-                // The flying copy is the same (already cached) PNG, so it paints on the next frame; hide ours then so the
+                // The flying copy is the same (already cached) image, so it paints on the next frame; hide ours then so the
                 // mark never appears twice or leaves a blurred ghost behind while the content exits.
                 // visibility, not opacity: the mark's entrance animation holds opacity and would override it
                 const stage = logoStageRef.current;
@@ -140,7 +140,7 @@ export const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
         return () => { cancelAnimationFrame(raf); clearTimeout(exitTimer); };
     }, [prefersReducedMotion]);
 
-    const logoSrc = isDark ? '/logos/logo-dark.png' : '/logos/logo-light.png';
+    const logoSrc = isDark ? '/logos/logo-dark-full.webp' : '/logos/logo-light-full.webp';
     const muted = isDark ? 'text-white/45' : 'text-alpine-navy/50';
 
     return (
@@ -248,7 +248,7 @@ export const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
                                     </g>
                                 )}
                             </svg>
-                            {/* Invisible full-size copy: gives <LogoHandoff /> the PNG's exact on-screen box to fly from */}
+                            {/* Invisible full-size copy: gives <LogoHandoff /> the artwork's exact on-screen box to fly from */}
                             <img
                                 src={logoSrc}
                                 alt=""
