@@ -66,6 +66,10 @@ const app = express();
 app.set('trust proxy', 1);
 
 const httpServer = createServer(app);
+// Load balancers reuse idle connections for about a minute; Node's default 5 s closes them first, and a
+// request sent at that moment fails with a random 502
+httpServer.keepAliveTimeout = 120_000;
+httpServer.headersTimeout = 125_000;
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL 
     ? process.env.CLIENT_URL.split(',') 
@@ -308,8 +312,9 @@ const contactLimiter = createRateLimiter('contact', {
 app.use('/api/contact', contactLimiter);
 
 // ─── Body Parsing & CORS ──────────────────────────────────────────────
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Photos and videos arrive as multipart uploads (multer has its own limits); JSON is only ever text
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 
 // Data sanitization against NoSQL query injection
@@ -421,6 +426,8 @@ app.use('/api/social', socialRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/vitals', vitalsRoutes);
+// Unknown API routes answer in JSON like every other API error
+app.use('/api', (req, res) => res.status(404).set('Cache-Control', 'no-store').json({ error: 'Not found.' }));
 // Crawler-facing: sitemap, robots-friendly share pages with Open Graph tags
 app.use('/', seoRoutes);
 
@@ -554,6 +561,10 @@ const gracefulShutdown = async (signal) => {
             process.exit(1);
         }
     });
+
+    // Live connections (WebSockets) never end on their own and close() waits for them: without this every
+    // deploy ran into the hard kill below and dropped emails still in the queue. Browsers reconnect by themselves.
+    io.local.disconnectSockets(true);
 
     // Enforce maximum 10s grace timeout before hard kill
     setTimeout(() => {

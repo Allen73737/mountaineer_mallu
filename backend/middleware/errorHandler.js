@@ -1,7 +1,9 @@
 import { captureError } from '../utils/monitoring.js';
 
 export const errorHandler = (err, req, res, next) => {
-    console.error('Error:', err);
+    if (res.headersSent) return next(err); // mid-stream: let Express close the connection
+    console.error(`Error (request ${req.id}):`, err);
+    res.setHeader('Cache-Control', 'no-store');
 
     // Mongoose validation error
     if (err.name === 'ValidationError') {

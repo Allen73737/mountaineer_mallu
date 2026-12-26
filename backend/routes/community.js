@@ -7,11 +7,12 @@ import {
     reactToPost, deletePost, deleteComment, leaveGroup
 } from '../controllers/communityController.js';
 import { authenticate, requirePermission } from '../middleware/auth.js';
+import { cacheMiddleware } from '../middleware/cache.js';
 import { upload, verifyFileSignature } from '../middleware/upload.js';
 
 const router = Router();
 
-router.get('/groups', listGroups);
+router.get('/groups', cacheMiddleware(60), listGroups);
 router.get('/groups/me', authenticate, getMyGroups);
 router.get('/groups/:id', authenticate, getGroup);
 router.post('/groups', authenticate, requirePermission('manageCommunity'), createGroup);
