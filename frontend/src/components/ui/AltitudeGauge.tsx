@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { cancelFrame, frame } from 'framer-motion';
 import { useLenis } from './SmoothScrollProvider';
 import { scrollToSectionId } from '../../lib/useSectionNavigator';
 import { peaksData } from '../../data/peaks';
@@ -41,10 +42,10 @@ export const AltitudeGauge = () => {
     const summit = parseInt(peak.elevation.replace(/[^0-9]/g, ''), 10) || 4809;
 
     useEffect(() => {
-        let frame = 0;
         // Layout is read only in measure() (on resize / when the page height changes), never per scroll frame:
         // reading scrollHeight inside the scroll handler forced a full layout on every frame
         let max = 1;
+        let y = window.scrollY;
         let heroEnd = 0;
         let lastReadout = -1;
         let lastVisible = '';
@@ -65,8 +66,6 @@ export const AltitudeGauge = () => {
         };
 
         const update = () => {
-            frame = 0;
-            const y = window.scrollY;
             const p = Math.min(1, Math.max(0, y / max));
             if (fillRef.current) fillRef.current.style.transform = `scaleY(${p})`;
             if (climberRef.current) climberRef.current.style.transform = `translate3d(0, ${(-p * 100).toFixed(2)}cqh, 0)`;
@@ -81,7 +80,9 @@ export const AltitudeGauge = () => {
                 if (passedRef.current[i] !== passed) { passedRef.current[i] = passed; m.dataset.passed = passed; }
             });
         };
-        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+        // The position is read in the scroll event, before anything has written styles this frame, and the writes
+        // join framer's render phase: neither can force an extra layout
+        const schedule = () => { y = window.scrollY; frame.render(update); };
         const remeasure = () => { measure(); schedule(); };
 
         measure();
@@ -92,7 +93,7 @@ export const AltitudeGauge = () => {
         const ro = new ResizeObserver(remeasure);
         ro.observe(document.body);
         return () => {
-            if (frame) cancelAnimationFrame(frame);
+            cancelFrame(update);
             ro.disconnect();
             window.removeEventListener('scroll', schedule);
             window.removeEventListener('resize', remeasure);

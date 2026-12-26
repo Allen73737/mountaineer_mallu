@@ -1,3 +1,5 @@
+import { useTargetProgress } from '../lib/useTargetProgress';
+import { usePauseOffscreen } from '../lib/usePauseOffscreen';
 import React, { lazy, Suspense, useEffect, useId, useRef } from 'react';
 import { motion, MotionValue, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { HeroSection } from '../components/sections/HeroSection';
@@ -41,11 +43,14 @@ const Deferred = ({ id, children }: { id?: string; children: React.ReactNode }) 
 const RIDGE_PATH = 'M0 70 L110 62 L190 44 L250 54 L330 26 L410 50 L470 38 L550 58 L630 32 L700 8 L770 36 L850 24 L910 50 L990 36 L1070 56 L1140 48 L1200 66';
 const SUMMIT = { x: 700, y: 8 }; // highest point of RIDGE_PATH in its 1200 × 80 box
 
+const ridgeFrom = (top: number, _h: number, vh: number) => top - vh * 0.95;
+const ridgeTo = (top: number, _h: number, vh: number) => top - vh * 0.4;
+
 /** A glowing mountain ridge that draws itself left → right as it scrolls into view, then lights its summit. */
 const SectionDivider = () => {
     const ref = useRef<HTMLDivElement>(null);
     const gradientId = useId();
-    const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.95', 'start 0.4'] });
+    const scrollYProgress = useTargetProgress(ref, ridgeFrom, ridgeTo);
     const pathLength = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
     const summitGlow = useTransform(scrollYProgress, [0.6, 0.8], [0, 1]);
 
@@ -376,8 +381,9 @@ const SummitPushIn = () => {
 export const Home = () => {
     usePageMeta({ path: '/' });
     useEffect(() => { Object.values(sectionLoaders).forEach(load => { load().catch(() => {}); }); }, []);
+    const mainRef = usePauseOffscreen<HTMLElement>();
     return (
-        <main className="relative w-full overflow-clip">
+        <main ref={mainRef} className="relative w-full overflow-clip">
             <div id="hero">
                 <SafeBoundary name="HeroSection"><HeroSection /></SafeBoundary>
             </div>

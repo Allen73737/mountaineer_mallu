@@ -258,6 +258,9 @@ html[lang="ml"] :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[10\
     contain-intrinsic-size: auto 320px;
   }
 
+  /* Home sections far from the viewport (lib/usePauseOffscreen.ts): looping animations wait */
+  [data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
+
   .section-contain {
     content-visibility: auto;
     /* `auto` remembers the real rendered height, so the scrollbar doesn't jump */

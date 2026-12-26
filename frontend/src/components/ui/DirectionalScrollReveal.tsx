@@ -1,7 +1,13 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, useTransform, useReducedMotion } from 'framer-motion';
+import { useTargetProgress } from '../../lib/useTargetProgress';
 import { useDeviceOptimization } from '../../lib/deviceOptimization';
 import { useQuality } from '../../lib/quality';
+
+const enterFrom = (top: number, _h: number, vh: number) => top - vh;
+const enterTo = (top: number, _h: number, vh: number) => top - vh * 0.8;
+const exitFrom = (top: number, h: number, vh: number) => top + h - vh * 0.3;
+const exitTo = (top: number, h: number) => top + h;
 
 interface DirectionalScrollRevealProps {
     children: React.ReactNode;
@@ -30,8 +36,8 @@ export const DirectionalScrollReveal: React.FC<DirectionalScrollRevealProps> = (
     // Clipping a full section repaints all of it on every scroll frame: high tier only, the others keep rise + fade
     const noIris = useQuality(s => s.tier) !== 'high' || isMobile || isTouch;
 
-    const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start 0.8'] });
-    const { scrollYProgress: exit } = useScroll({ target: ref, offset: ['end 0.3', 'end start'] });
+    const enter = useTargetProgress(ref, enterFrom, enterTo);
+    const exit = useTargetProgress(ref, exitFrom, exitTo);
 
     const y = useTransform([enter, exit], ([e, x]: number[]) => (1 - e) * 56 - x * 40);
     const scale = useTransform(exit, [0, 1], [1, 0.965]);

@@ -64,6 +64,12 @@ void main() {
     gl_FragColor = vec4(r, g.g, b, 1.0);
 }`;
 
+/** Resolves in the next idle moment (Safari has no requestIdleCallback) */
+const idle = () => new Promise<void>(done => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 500 });
+    else setTimeout(done, 50);
+});
+
 interface Item { img: HTMLImageElement; mesh: InstanceType<typeof Mesh>; program: InstanceType<typeof Program>; hover: number; ready: boolean }
 
 /**
@@ -107,15 +113,20 @@ export const useReelGL = (
             const geometry = new Plane(gl, { widthSegments: 24, heightSegments: 12 });
 
             let W = 0, H = 0;
+            let disposed = false;
+            let uploads = Promise.resolve();
             const resize = () => {
-                W = host.clientWidth; H = host.clientHeight;
+                const w = host.clientWidth, h = host.clientHeight;
+                // Phones fire resize as the address bar slides; reallocating the canvas for nothing drops frames
+                if (w === W && h === H) return;
+                W = w; H = h;
                 renderer.setSize(W, H);
                 camera.orthographic({ left: -W / 2, right: W / 2, top: H / 2, bottom: -H / 2, near: 1, far: 100 });
                 items.forEach(it => { it.program.uniforms.uViewport.value = [W, H]; });
             };
 
             const items: Item[] = Array.from(trackEl.querySelectorAll<HTMLImageElement>('img[data-reel-img]')).map(img => {
-                const texture = new Texture(gl, { generateMipmaps: false });
+                const texture = new Texture(gl, { generateMipmaps: false, flipY: false });
                 const program = new Program(gl, {
                     vertex, fragment, transparent: true,
                     uniforms: {
@@ -128,12 +139,20 @@ export const useReelGL = (
                 mesh.setParent(scene);
                 mesh.visible = false;
                 const item: Item = { img, mesh, program, hover: 0, ready: false };
+                // Decode and shrink off the main thread, then hand the GPU one photo at a time while the page is
+                // idle. Uploading the full photo on its first draw froze the scroll as each frame slid in.
                 const upload = () => {
-                    try {
-                        texture.image = img;
-                        program.uniforms.uImage.value = [img.naturalWidth, img.naturalHeight];
+                    uploads = uploads.then(async () => {
+                        if (disposed) return;
+                        const width = Math.min(img.naturalWidth, Math.ceil((img.clientWidth || 640) * renderer.dpr));
+                        const bitmap = await createImageBitmap(img, { imageOrientation: 'flipY', resizeWidth: width, resizeQuality: 'medium' });
+                        await idle();
+                        if (disposed) { bitmap.close(); return; }
+                        texture.image = bitmap;
+                        texture.update();
+                        program.uniforms.uImage.value = [bitmap.width, bitmap.height];
                         item.ready = true;
-                    } catch { /* tainted or broken image: keep the DOM copy */ }
+                    }).catch(() => { /* tainted or broken image: keep the DOM copy */ });
                 };
                 if (img.complete && img.naturalWidth) upload(); else img.addEventListener('load', upload, { once: true });
                 return item;
@@ -149,13 +168,13 @@ export const useReelGL = (
             stageEl.addEventListener('pointerleave', onLeave);
 
             let velocity = 0;
-            let visible = true;
+            let visible = false;
             const start = performance.now();
             let lastLayout = '';
             let drawnReady = -1;
             const loop = () => {
-                const readyCount = items.reduce((n, it) => n + (it.ready ? 1 : 0), 0);
                 if (!visible) return;
+                const readyCount = items.reduce((n, it) => n + (it.ready ? 1 : 0), 0);
                 const hostRect = host.getBoundingClientRect();
                 const target = Math.max(-1, Math.min(1, ((lenis?.velocity ?? 0) / 45) + dragVelocity.current / 40));
                 velocity += (target - velocity) * 0.12;
@@ -208,6 +227,7 @@ export const useReelGL = (
             io.observe(stageEl);
 
             return () => {
+                disposed = true;
                 cancelFrame(loop);
                 io.disconnect();
                 window.removeEventListener('resize', resize);
