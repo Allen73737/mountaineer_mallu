@@ -582,8 +582,24 @@ export const pillarsApi = {
 
 // ─── Reviews API ───────────────────────────────────────────────────────
 
+export interface VitalsSummary {
+    summary: Record<'LCP' | 'INP' | 'CLS' | 'FCP' | 'TTFB', { p75: number | null; mobile: number | null; samples: number; poor: number; good: number }>;
+    slowest: { page: string; lcp: number; samples: number }[];
+    days: number;
+}
+/** Real-user page speed (admins) */
+export const vitalsApi = {
+    get: () => request<VitalsSummary>('/vitals'),
+};
+
 export const reviewsApi = {
     getApproved: () => request<any[]>('/reviews'),
+
+    /** One page of approved reviews, optionally one star rating; `average` and `total` cover all of them */
+    list: (page = 1, limit = 24, rating?: number) =>
+        request<{ reviews: any[]; pagination: any; average: number | null; total: number }>('/reviews', {
+            params: { page, limit, ...(rating && { rating }) },
+        }),
     
     submit: (data: { content: string; rating: number }) =>
         request<{ message: string; review: any }>('/reviews', {
@@ -591,7 +607,8 @@ export const reviewsApi = {
             body: JSON.stringify(data),
         }),
         
-    getAllAdmin: () => request<any[]>('/reviews/admin'),
+    getAllAdmin: (page = 1, limit = 50) =>
+        request<{ reviews: any[]; pagination: any }>('/reviews/admin', { params: { page, limit } }),
     
     update: (id: string, data: { content: string; rating: number; status?: string }) =>
         request<any>(`/reviews/${id}`, {

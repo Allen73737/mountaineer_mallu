@@ -1,6 +1,14 @@
 import { fetchWithTimeout } from '../utils/http.js';
 
+// Unsplash allows 50 searches an hour on a free key, and people repeat the same words: keep answers for an hour
+const answers = new Map();
+const ANSWER_TTL_MS = 60 * 60 * 1000;
+
 export const searchUnsplashImages = async (query, perPage = 6) => {
+    const key = `${perPage}|${String(query).trim().toLowerCase()}`;
+    const known = answers.get(key);
+    if (known && Date.now() - known.at < ANSWER_TTL_MS) return known.images;
+
     if (!process.env.UNSPLASH_ACCESS_KEY) {
         throw new Error('Unsplash API key not configured.');
     }
@@ -22,7 +30,7 @@ export const searchUnsplashImages = async (query, perPage = 6) => {
 
         const data = await response.json();
         
-        return data.results.map(img => ({
+        const images = data.results.map(img => ({
             id: img.id,
             url: img.urls.regular, // Standard high-res
             thumb: img.urls.thumb, // For the dropdown preview
@@ -30,6 +38,9 @@ export const searchUnsplashImages = async (query, perPage = 6) => {
             authorLink: img.user.links.html,
             altText: img.alt_description || 'Unsplash image'
         }));
+        if (answers.size >= 300) answers.delete(answers.keys().next().value);
+        answers.set(key, { at: Date.now(), images });
+        return images;
     } catch (error) {
         console.error('[Unsplash Service] Search failed:', error.message);
         throw error;

@@ -65,7 +65,8 @@ export const initVitals = () => {
         sent = true;
         const conn = (navigator as any).connection?.effectiveType || '';
         const page = location.pathname.replace(/[a-f0-9]{24}/gi, ':id');
-        const body = JSON.stringify([...values].map(([name, value]) => ({ name, value, page, conn })));
+        const mobile = matchMedia('(max-width: 767px)').matches;
+        const body = JSON.stringify([...values].map(([name, value]) => ({ name, value, page, conn, mobile })));
         // text/plain keeps the beacon a "simple" request (no CORS preflight)
         const blob = new Blob([body], { type: 'text/plain' });
         if (!navigator.sendBeacon?.(`${API_URL}/api/vitals`, blob)) {

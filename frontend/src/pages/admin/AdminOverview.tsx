@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Users, Calendar, Image as ImageIcon, Compass, BookOpen, Star, ShieldAlert, ShieldCheck, ChevronDown, RefreshCw, Sparkles, MapPin, ArrowUpRight, Shield } from 'lucide-react';
 import { adminApi } from '../../lib/api';
+import { SiteSpeed } from './SiteSpeed';
 import { StatSkeleton } from '../../components/ui/Skeleton';
 import { API_URL } from '../../lib/constants';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -36,7 +37,7 @@ const relativeDay = (iso: string) => {
 };
 
 export const AdminOverview = () => {
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [data, setData] = useState<Awaited<ReturnType<typeof adminApi.getOverview>> | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -310,6 +311,8 @@ export const AdminOverview = () => {
                             </ul>
                         )}
                     </Panel>
+
+                    <SiteSpeed />
                 </>
             )}
         </div>
