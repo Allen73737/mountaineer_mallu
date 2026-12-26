@@ -27,7 +27,7 @@ const buildOverview = async (req, res, next) => {
             Event.countDocuments(),
             GalleryItem.countDocuments({ status: 'pending' }),
             Group.countDocuments(),
-            User.find().sort({ createdAt: -1 }).limit(5).select('name email createdAt role avatar'),
+            User.find().sort({ createdAt: -1 }).limit(5).select('name email createdAt role avatar').lean(),
             Story.countDocuments({ status: 'approved' }),
             Story.countDocuments({ status: 'pending' }),
             Review.countDocuments({ status: 'pending' }),
@@ -37,7 +37,8 @@ const buildOverview = async (req, res, next) => {
                 { $match: { createdAt: { $gte: trendStart } } },
                 { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } }
             ]),
-            Event.find().select('title date time location totalSlots participants category').lean()
+            // Counted in the database, so the sign-up lists of every past trip aren't loaded for four numbers
+            Event.aggregate([{ $project: { title: 1, date: 1, time: 1, location: 1, totalSlots: 1, category: 1, filled: { $size: { $ifNull: ['$participants', []] } } } }])
         ]);
 
         // Dates are free text, so filter and sort after parsing them
@@ -77,7 +78,7 @@ const buildOverview = async (req, res, next) => {
                 location: e.location,
                 category: e.category,
                 totalSlots: e.totalSlots,
-                filled: e.participants?.length || 0
+                filled: e.filled
             })),
             recentUsers: recentUsers.map(u => ({
                 id: u._id,
@@ -196,18 +197,17 @@ const buildSecurityDigest = async (req, res, next) => {
     try {
         const last24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-        const [failedLogins, successfulLogins, recentAdminActions] = await Promise.all([
+        const [failedLogins, successfulLogins, recentAdminActions, topFailedUsers] = await Promise.all([
             SecurityLog.countDocuments({ type: 'login_failure', createdAt: { $gte: last24h } }),
             SecurityLog.countDocuments({ type: 'login_success', createdAt: { $gte: last24h } }),
-            SecurityLog.countDocuments({ type: 'admin_action', createdAt: { $gte: last24h } })
-        ]);
-
-        // Aggregate top failed users/IPs
-        const topFailedUsers = await SecurityLog.aggregate([
-            { $match: { type: 'login_failure', createdAt: { $gte: last24h } } },
-            { $group: { _id: "$email", count: { $sum: 1 } } },
-            { $sort: { count: -1 } },
-            { $limit: 3 }
+            SecurityLog.countDocuments({ type: 'admin_action', createdAt: { $gte: last24h } }),
+            // Accounts with the most failed sign-ins
+            SecurityLog.aggregate([
+                { $match: { type: 'login_failure', createdAt: { $gte: last24h } } },
+                { $group: { _id: "$email", count: { $sum: 1 } } },
+                { $sort: { count: -1 } },
+                { $limit: 3 }
+            ])
         ]);
 
         const securityData = {

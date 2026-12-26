@@ -81,14 +81,13 @@ export const listCampaigns = async (req, res, next) => {
 // POST /api/admin/campaigns/:id/approve — Approve and send campaign
 export const approveCampaign = async (req, res, next) => {
     try {
-        const campaign = await Campaign.findById(req.params.id);
-        if (!campaign) return res.status(404).json({ error: 'Campaign not found.' });
-        if (campaign.status !== 'draft') {
-            return res.status(400).json({ error: `Cannot approve a campaign with status "${campaign.status}".` });
+        // Checked and claimed in one step: a double click can't email everyone twice
+        const campaign = await Campaign.findOneAndUpdate({ _id: req.params.id, status: 'draft' }, { status: 'sending' }, { new: true });
+        if (!campaign) {
+            const existing = await Campaign.findById(req.params.id).select('status').lean();
+            if (!existing) return res.status(404).json({ error: 'Campaign not found.' });
+            return res.status(400).json({ error: `Cannot approve a campaign with status "${existing.status}".` });
         }
-
-        campaign.status = 'sending';
-        await campaign.save();
 
         // Build recipient list based on audience filters
         let recipientQuery = {};

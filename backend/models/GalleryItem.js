@@ -47,6 +47,8 @@ const galleryItemSchema = new mongoose.Schema({
 });
 
 galleryItemSchema.index({ status: 1, createdAt: -1 });
+// Admin list: every status, newest first
+galleryItemSchema.index({ createdAt: -1 });
 // "My uploads" and passport counts
 galleryItemSchema.index({ uploadedBy: 1, createdAt: -1 });
 

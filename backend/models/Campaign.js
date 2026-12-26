@@ -65,6 +65,7 @@ const campaignSchema = new mongoose.Schema({
 });
 
 campaignSchema.index({ status: 1, createdAt: -1 });
+campaignSchema.index({ createdAt: -1 });
 
 const Campaign = mongoose.model('Campaign', campaignSchema);
 export default Campaign;

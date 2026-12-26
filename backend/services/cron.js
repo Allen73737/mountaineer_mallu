@@ -1,9 +1,9 @@
 import cron from 'node-cron';
-import cluster from 'cluster';
 import User from '../models/User.js';
 import Event from '../models/Event.js';
 import { sendEventReminderEmail } from './email.js';
-import { notify } from './notify.js';
+import { notifyMany } from './notify.js';
+import JobRun from '../models/JobRun.js';
 import { parseEventStart, zonedTime, EVENT_TIMEZONE } from '../utils/eventDate.js';
 
 // Calendar day [start, end) in the events' time zone, `offset` days from today
@@ -28,8 +28,8 @@ export const sendExpeditionReminders = async (now = new Date()) => {
 
     if (!events.length) return { events: 0, emails: 0 };
 
-    // Notifications for every event in parallel
-    await Promise.all(events.map(event => notify((event.participants || []).map(String), {
+    await notifyMany(events.map(event => ({
+        recipients: event.participants || [],
         type: 'system',
         title: `Tomorrow: ${event.title}`,
         body: `${event.date}${event.time ? ` · ${event.time}` : ''} · ${event.location}. Check your gear list and the weather tonight.`,
@@ -70,13 +70,26 @@ export const sendExpeditionReminders = async (now = new Date()) => {
     return { events: events.length, emails: sent };
 };
 
-export const startCronJobs = () => {
-    // With several cluster workers, only the first one schedules jobs — otherwise everyone gets N emails
-    if (cluster.isWorker && cluster.worker?.id !== 1) return;
+/**
+ * True for exactly one caller per job and day. Every worker and server instance schedules the jobs, and
+ * the first to claim the day runs it: nobody gets N emails, and a crashed worker doesn't take the job with it.
+ */
+export const claimDailyJob = async (name, now = new Date()) => {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: EVENT_TIMEZONE }).format(now);
+    try {
+        await JobRun.create({ _id: `${name}:${day}` });
+        return true;
+    } catch (error) {
+        if (error.code === 11000) return false;
+        throw error;
+    }
+};
 
+export const startCronJobs = () => {
     // Every day at 10:00 in the events' time zone
     cron.schedule('0 10 * * *', async () => {
         try {
+            if (!await claimDailyJob('expedition-reminders')) return;
             const { events, emails } = await sendExpeditionReminders();
             console.log(`✅ Expedition reminders: ${events} event(s) tomorrow, ${emails} email(s) sent.`);
         } catch (error) {

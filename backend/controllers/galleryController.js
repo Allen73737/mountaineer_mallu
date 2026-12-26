@@ -1,16 +1,15 @@
 import GalleryItem from '../models/GalleryItem.js';
-import { notify } from '../services/notify.js';
+import { notifyMany } from '../services/notify.js';
+import { paginate } from '../utils/paginate.js';
 import { uploadToCloudinary, uploadUrlToCloudinary } from '../services/cloudinary.js';
 
 // GET /api/gallery — approved media only
 export const listApproved = async (req, res, next) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = Math.min(parseInt(req.query.limit) || 20, 60);
-        const skip = (page - 1) * limit;
+        const { page, limit, skip } = paginate(req.query, 20, 60);
 
         const [items, total] = await Promise.all([
-            GalleryItem.find({ status: 'approved' }).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('uploadedBy', 'name'),
+            GalleryItem.find({ status: 'approved' }).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('uploadedBy', 'name').lean(),
             GalleryItem.countDocuments({ status: 'approved' })
         ]);
 
@@ -40,15 +39,13 @@ export const listPending = async (req, res, next) => {
 // GET /api/gallery/all — admin (all items for management)
 export const listAll = async (req, res, next) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-        const skip = (page - 1) * limit;
+        const { page, limit, skip } = paginate(req.query, 20, 100);
         const status = req.query.status;
 
         const filter = status ? { status } : {};
 
         const [items, total] = await Promise.all([
-            GalleryItem.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('uploadedBy', 'name email'),
+            GalleryItem.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('uploadedBy', 'name email').lean(),
             GalleryItem.countDocuments(filter)
         ]);
 
@@ -143,20 +140,13 @@ export const getMyMedia = async (req, res, next) => {
 // POST /api/gallery/:id/like
 export const toggleLike = async (req, res, next) => {
     try {
-        const item = await GalleryItem.findById(req.params.id);
+        const _id = req.params.id;
+        const me = req.user._id;
+        // Each step changes only this person's like, so likes arriving at the same moment all count
+        const unliked = await GalleryItem.findOneAndUpdate({ _id, likes: me }, { $pull: { likes: me } }, { new: true }).select('likes').lean();
+        const item = unliked || await GalleryItem.findByIdAndUpdate(_id, { $addToSet: { likes: me } }, { new: true }).select('likes').lean();
         if (!item) return res.status(404).json({ error: 'Media not found.' });
-
-        const userId = req.user._id;
-        const index = item.likes.indexOf(userId);
-        
-        if (index === -1) {
-            item.likes.push(userId); // Like
-        } else {
-            item.likes.splice(index, 1); // Unlike
-        }
-
-        await item.save();
-        res.json({ message: index === -1 ? 'Liked' : 'Unliked', likesCount: item.likes.length, likes: item.likes });
+        res.json({ message: unliked ? 'Unliked' : 'Liked', likesCount: item.likes.length, likes: item.likes });
     } catch (error) {
         next(error);
     }
@@ -171,7 +161,7 @@ export const approveMedia = async (req, res, next) => {
             { new: true }
         );
         if (!item) return res.status(404).json({ error: 'Media not found.' });
-        announceMedia(item, 'approved', req.user._id);
+        announceMedia([item], 'approved', req.user._id);
         res.json({ message: 'Media approved.', item });
     } catch (error) {
         next(error);
@@ -187,7 +177,7 @@ export const rejectMedia = async (req, res, next) => {
             { new: true }
         );
         if (!item) return res.status(404).json({ error: 'Media not found.' });
-        announceMedia(item, 'rejected', req.user._id);
+        announceMedia([item], 'rejected', req.user._id);
         res.json({ message: 'Media rejected.', item });
     } catch (error) {
         next(error);
@@ -205,14 +195,14 @@ export const deleteMedia = async (req, res, next) => {
     }
 };
 
-const announceMedia = (item, status, actor) => {
-    if (!item.uploadedBy) return;
-    notify(item.uploadedBy, {
+const announceMedia = (items, status, actor) => {
+    notifyMany(items.map(item => ({
+        recipients: item.uploadedBy,
         type: 'media_status', actor,
         title: status === 'approved' ? `Your ${item.type || 'photo'} is in the gallery` : `Your ${item.type || 'photo'} wasn't added to the gallery`,
         body: item.title || '',
         link: status === 'approved' ? '/gallery' : '/portal/submissions'
-    });
+    })));
 };
 
 // PATCH /api/gallery/bulk-status — { ids: [], status: 'approved' | 'rejected' }
@@ -221,9 +211,9 @@ export const bulkMediaStatus = async (req, res, next) => {
         const { ids, status } = req.body;
         if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid status.' });
         if (!Array.isArray(ids) || !ids.length || ids.length > 100) return res.status(400).json({ error: 'Provide 1–100 ids.' });
-        const items = await GalleryItem.find({ _id: { $in: ids } });
+        const items = await GalleryItem.find({ _id: { $in: ids } }).select('title type uploadedBy').lean();
         await GalleryItem.updateMany({ _id: { $in: ids } }, status === 'approved' ? { status, approvedBy: req.user._id } : { status });
-        items.forEach(i => announceMedia(i, status, req.user._id));
+        announceMedia(items, status, req.user._id);
         res.json({ message: `${items.length} item${items.length === 1 ? '' : 's'} ${status}.`, updated: items.length });
     } catch (error) {
         next(error);

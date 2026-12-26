@@ -54,6 +54,8 @@ const postSchema = new mongoose.Schema({
 });
 
 postSchema.index({ group: 1, createdAt: -1 });
+// Summit Passport: everything one person has posted
+postSchema.index({ author: 1, createdAt: -1 });
 
 const Post = mongoose.model('Post', postSchema);
 export default Post;

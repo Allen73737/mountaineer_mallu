@@ -66,19 +66,28 @@ export const emitToGroup = (groupId, event, payload) => {
  * Create notifications for one or more users and push them live.
  * Never throws — a failed notification must not fail the action that caused it.
  */
-export const notify = async (recipients, { type, title, body = '', link = '', actor = null }) => {
-    try {
-        const ids = [...new Set((Array.isArray(recipients) ? recipients : [recipients])
-            .filter(Boolean)
-            .map(String))]
-            .filter(id => !actor || id !== String(actor));
-        if (!ids.length) return;
+export const notify = (recipients, message) => notifyMany([{ recipients, ...message }]);
 
-        const docs = await Notification.insertMany(ids.map(recipient => ({ recipient, actor, type, title, body: body.slice(0, 500), link })));
+/**
+ * Several different notifications at once (bulk approvals, reminders for every trip tomorrow):
+ * one insert and one actor lookup for the whole batch, instead of both per message.
+ */
+export const notifyMany = async (messages) => {
+    try {
+        const rows = messages.flatMap(({ recipients, type, title, body = '', link = '', actor = null }) => {
+            const ids = new Set((Array.isArray(recipients) ? recipients : [recipients]).filter(Boolean).map(String));
+            if (actor) ids.delete(String(actor));
+            return [...ids].map(recipient => ({ recipient, actor, type, title: title.slice(0, 200), body: body.slice(0, 500), link }));
+        });
+        if (!rows.length) return;
+
+        const docs = await Notification.insertMany(rows);
         if (ioRef) {
-            const actorDoc = actor ? await User.findById(actor).select('name avatar').lean() : null;
+            const actorIds = [...new Set(rows.map(r => r.actor && String(r.actor)).filter(Boolean))];
+            const actors = actorIds.length ? await User.find({ _id: { $in: actorIds } }).select('name avatar').lean() : [];
+            const byId = new Map(actors.map(a => [String(a._id), a]));
             for (const doc of docs) {
-                ioRef.to(`user:${doc.recipient}`).emit('notification', { ...doc.toObject(), actor: actorDoc });
+                ioRef.to(`user:${doc.recipient}`).emit('notification', { ...doc.toObject(), actor: byId.get(String(doc.actor)) || null });
             }
         }
     } catch (err) {

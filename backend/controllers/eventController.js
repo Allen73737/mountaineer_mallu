@@ -4,21 +4,20 @@ import { uploadToCloudinary, uploadUrlToCloudinary } from '../services/cloudinar
 import { sendEventRegistrationEmail, sendEmail } from '../services/email.js';
 import { notify } from '../services/notify.js';
 import { enqueue } from '../services/jobQueue.js';
+import { paginate } from '../utils/paginate.js';
 
 // GET /api/events
 export const listEvents = async (req, res, next) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = Math.min(parseInt(req.query.limit) || 10, 50);
-        const skip = (page - 1) * limit;
+        const { page, limit, skip } = paginate(req.query, 10, 50);
 
         const [events, total] = await Promise.all([
-            Event.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
+            Event.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
             Event.countDocuments()
         ]);
 
         res.json({
-            events,
+            events: events.map(e => ({ ...e, id: e._id, slotsLeft: e.totalSlots - (e.participants?.length || 0) })),
             pagination: { page, limit, total, pages: Math.ceil(total / limit) }
         });
     } catch (error) {
@@ -143,11 +142,11 @@ export const registerForEvent = async (req, res, next) => {
         }
 
         // Add to user's expedition reminders
-        await User.findByIdAndUpdate(req.user._id, {
-            $addToSet: { 
-                expeditionReminders: { eventId: event._id, enabled: true } 
-            }
-        });
+        // ($addToSet can't spot a duplicate here: every reminder gets its own _id)
+        await User.updateOne(
+            { _id: req.user._id, 'expeditionReminders.eventId': { $ne: event._id } },
+            { $push: { expeditionReminders: { eventId: event._id, enabled: true } } }
+        );
 
         notify(req.user._id, {
             type: 'event_registered',
@@ -169,16 +168,18 @@ export const registerForEvent = async (req, res, next) => {
 // DELETE /api/events/:id/unregister
 export const unregisterFromEvent = async (req, res, next) => {
     try {
-        const event = await Event.findById(req.params.id);
-        if (!event) return res.status(404).json({ error: 'Event not found.' });
-
-        const idx = event.participants.indexOf(req.user._id);
-        if (idx === -1) {
-            return res.status(400).json({ error: 'Not registered for this event.' });
+        // Removes only this person, so someone booking or cancelling at the same moment is left alone
+        const event = await Event.findOneAndUpdate(
+            { _id: req.params.id, participants: req.user._id },
+            { $pull: { participants: req.user._id } },
+            { new: true }
+        );
+        if (!event) {
+            const exists = await Event.exists({ _id: req.params.id });
+            return exists
+                ? res.status(400).json({ error: 'Not registered for this event.' })
+                : res.status(404).json({ error: 'Event not found.' });
         }
-
-        event.participants.splice(idx, 1);
-        await event.save();
 
         // Remove from user's expedition reminders
         await User.findByIdAndUpdate(req.user._id, {

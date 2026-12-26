@@ -2,6 +2,7 @@ import User from '../models/User.js';
 import { uploadToCloudinary } from '../services/cloudinary.js';
 import { validatePasswordStrength } from './authController.js';
 import { generateToken, setTokenCookie } from '../middleware/auth.js';
+import { paginate } from '../utils/paginate.js';
 
 // PUT /api/users/profile — Complete/update profile
 export const updateProfile = async (req, res, next) => {
@@ -11,17 +12,14 @@ export const updateProfile = async (req, res, next) => {
         }
         const { place, city, state, zip, phone, whatsapp } = req.body;
 
-        const updates = {
-            address: { place, city, state, zip },
-            phone,
-            whatsapp,
-            isProfileComplete: true
-        };
-
-        const user = await User.findByIdAndUpdate(req.user._id, updates, {
-            new: true,
-            runValidators: true
-        });
+        // Saved through the document, not findByIdAndUpdate: address and phone numbers are encrypted at rest,
+        // and only save() runs the encryption. A direct update left them readable and lost the change on reload.
+        const user = req.user;
+        user.address = { place, city, state, zip };
+        if (phone !== undefined) user.phone = phone;
+        if (whatsapp !== undefined) user.whatsapp = whatsapp;
+        user.isProfileComplete = true;
+        await user.save();
 
         res.json({ message: 'Profile updated successfully.', user: user.toProfileJSON() });
     } catch (error) {
@@ -105,10 +103,8 @@ export const uploadAvatar = async (req, res, next) => {
 // GET /api/users — List all users (admin)
 export const listUsers = async (req, res, next) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = Math.min(parseInt(req.query.limit) || 20, 50);
+        const { page, limit, skip } = paginate(req.query, 20, 50);
         const search = String(req.query.search || '').slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const skip = (page - 1) * limit;
 
         const filter = search
             ? { $or: [{ name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }] }
@@ -208,10 +204,8 @@ export const changeRole = async (req, res, next) => {
 // GET /api/users/me
 export const getMyProfile = async (req, res, next) => {
     try {
-        const user = await User.findById(req.user._id)
-            .populate('collections.items')
-            .populate('downloads');
-        if (!user) return res.status(404).json({ error: 'User not found.' });
+        // The session check has just loaded this user; only the linked media is still missing
+        const user = await req.user.populate(['collections.items', 'downloads']);
         res.json({ user: user.toProfileJSON() });
     } catch (error) {
         next(error);
@@ -224,9 +218,7 @@ export const createCollection = async (req, res, next) => {
         const { name } = req.body;
         if (!name) return res.status(400).json({ error: 'Collection name is required.' });
 
-        const user = await User.findById(req.user._id);
-        user.collections.push({ name, items: [] });
-        await user.save();
+        const user = await User.findByIdAndUpdate(req.user._id, { $push: { collections: { name, items: [] } } }, { new: true }).select('collections').lean();
         res.status(201).json({ message: 'Collection created.', collections: user.collections });
     } catch (error) {
         next(error);
@@ -239,14 +231,12 @@ export const addToCollection = async (req, res, next) => {
         const { itemId } = req.body;
         if (!itemId) return res.status(400).json({ error: 'Item ID is required.' });
 
-        const user = await User.findById(req.user._id);
-        const collection = user.collections.id(req.params.collectionId);
-        if (!collection) return res.status(404).json({ error: 'Collection not found.' });
-
-        if (!collection.items.includes(itemId)) {
-            collection.items.push(itemId);
-            await user.save();
-        }
+        const user = await User.findOneAndUpdate(
+            { _id: req.user._id, 'collections._id': req.params.collectionId },
+            { $addToSet: { 'collections.$.items': itemId } },
+            { new: true }
+        ).select('collections').lean();
+        if (!user) return res.status(404).json({ error: 'Collection not found.' });
         res.json({ message: 'Added to collection.', collections: user.collections });
     } catch (error) {
         next(error);
@@ -259,11 +249,7 @@ export const trackDownload = async (req, res, next) => {
         const { itemId } = req.body;
         if (!itemId) return res.status(400).json({ error: 'Item ID is required.' });
 
-        const user = await User.findById(req.user._id);
-        if (!user.downloads.includes(itemId)) {
-            user.downloads.push(itemId);
-            await user.save();
-        }
+        const user = await User.findByIdAndUpdate(req.user._id, { $addToSet: { downloads: itemId } }, { new: true }).select('downloads').lean();
         res.json({ message: 'Download tracked.', downloads: user.downloads });
     } catch (error) {
         next(error);
@@ -273,9 +259,8 @@ export const trackDownload = async (req, res, next) => {
 // GET /api/users/me/expeditions
 export const getMyExpeditions = async (req, res, next) => {
     try {
-        const user = await User.findById(req.user._id).populate('expeditionReminders.eventId');
-        if (!user) return res.status(404).json({ error: 'User not found.' });
-        
+        const user = await req.user.populate('expeditionReminders.eventId');
+
         // Filter out any where eventId is null (in case event was deleted)
         const expeditions = user.expeditionReminders.filter(er => er.eventId);
         
@@ -291,18 +276,15 @@ export const toggleExpeditionReminder = async (req, res, next) => {
         const { eventId } = req.params;
         const { enabled } = req.body;
         
-        const user = await User.findById(req.user._id);
-        if (!user) return res.status(404).json({ error: 'User not found.' });
-
-        const reminder = user.expeditionReminders.find(r => r.eventId.toString() === eventId);
-        if (!reminder) {
+        const { matchedCount } = await User.updateOne(
+            { _id: req.user._id, 'expeditionReminders.eventId': eventId },
+            { $set: { 'expeditionReminders.$.enabled': !!enabled } }
+        );
+        if (!matchedCount) {
             return res.status(404).json({ error: 'Expedition registration not found.' });
         }
 
-        reminder.enabled = enabled;
-        await user.save();
-
-        res.json({ message: 'Reminder updated successfully.', enabled: reminder.enabled });
+        res.json({ message: 'Reminder updated successfully.', enabled: !!enabled });
     } catch (error) {
         next(error);
     }
@@ -311,8 +293,7 @@ export const toggleExpeditionReminder = async (req, res, next) => {
 // GET /api/users/me/wishlist
 export const getWishlist = async (req, res, next) => {
     try {
-        const user = await User.findById(req.user._id).populate('wishlist');
-        if (!user) return res.status(404).json({ error: 'User not found.' });
+        const user = await req.user.populate('wishlist');
         res.json({ wishlist: user.wishlist });
     } catch (error) {
         next(error);
@@ -323,22 +304,10 @@ export const getWishlist = async (req, res, next) => {
 export const toggleWishlist = async (req, res, next) => {
     try {
         const { itemId } = req.params;
-        const user = await User.findById(req.user._id);
-        
-        if (!user) return res.status(404).json({ error: 'User not found.' });
-
-        const index = user.wishlist.indexOf(itemId);
-        let added = false;
-
-        if (index > -1) {
-            user.wishlist.splice(index, 1);
-        } else {
-            user.wishlist.push(itemId);
-            added = true;
-        }
-
-        await user.save();
-        res.json({ message: added ? 'Added to wishlist' : 'Removed from wishlist', wishlist: user.wishlist });
+        const _id = req.user._id;
+        const removed = await User.findOneAndUpdate({ _id, wishlist: itemId }, { $pull: { wishlist: itemId } }, { new: true }).select('wishlist').lean();
+        const user = removed || await User.findByIdAndUpdate(_id, { $addToSet: { wishlist: itemId } }, { new: true }).select('wishlist').lean();
+        res.json({ message: removed ? 'Removed from wishlist' : 'Added to wishlist', wishlist: user.wishlist });
     } catch (error) {
         next(error);
     }

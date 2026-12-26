@@ -1,6 +1,7 @@
 import Story from '../models/Story.js';
 import { uploadToCloudinary, uploadUrlToCloudinary } from '../services/cloudinary.js';
-import { notify } from '../services/notify.js';
+import { notifyMany } from '../services/notify.js';
+import { paginate } from '../utils/paginate.js';
 
 // Route arrives as a JSON string inside multipart form data; keep only sane, finite numbers
 const parseRoute = (raw) => {
@@ -24,29 +25,31 @@ const STATUS_COPY = {
     approved: ['Your story is live', 'It is now published on Mountaineer Mallu.'],
     rejected: ['Your story was not published', 'An editor reviewed it — feel free to revise and resubmit.'],
 };
-const announceStatus = (story, status, actor) => {
+const announceStatus = (stories, status, actor) => {
     const copy = STATUS_COPY[status];
-    if (!copy || !story.createdBy) return;
-    notify(story.createdBy, {
+    if (!copy) return;
+    notifyMany(stories.map(story => ({
+        recipients: story.createdBy,
         type: 'story_status', actor,
         title: `${copy[0]}: “${story.title}”`,
         body: copy[1],
         link: status === 'approved' ? `/stories/${story._id}` : '/portal/submissions'
-    });
+    })));
 };
 
 // GET /api/stories (public: approved only) and GET /api/stories/all (moderators: every status)
 export const listStories = async (req, res, next) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = Math.min(parseInt(req.query.limit) || 12, 50);
-        const skip = (page - 1) * limit;
+        const { page, limit, skip } = paginate(req.query, 12, 50);
 
         // /all sits behind the manageStories permission; the public list only ever shows approved stories
-        const query = req.path === '/all' ? {} : { status: 'approved' };
+        const isEditor = req.path === '/all';
+        const query = isEditor ? {} : { status: 'approved' };
+        // Cards show the excerpt; the full article and its GPS track are only loaded on the story page
+        const fields = isEditor ? '' : '-content -route.points';
 
         const [stories, total] = await Promise.all([
-            Story.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('createdBy', 'name avatar'),
+            Story.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).select(fields).populate('createdBy', 'name avatar').lean(),
             Story.countDocuments(query)
         ]);
 
@@ -173,7 +176,7 @@ export const updateStoryStatus = async (req, res, next) => {
         }
         const story = await Story.findByIdAndUpdate(req.params.id, { status }, { new: true });
         if (!story) return res.status(404).json({ error: 'Story not found.' });
-        announceStatus(story, status, req.user._id);
+        announceStatus([story], status, req.user._id);
         res.json({ message: `Story status updated to ${status}.`, story });
     } catch (error) {
         next(error);
@@ -197,9 +200,9 @@ export const bulkStoryStatus = async (req, res, next) => {
         const { ids, status } = req.body;
         if (!['pending', 'approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid status.' });
         if (!Array.isArray(ids) || !ids.length || ids.length > 100) return res.status(400).json({ error: 'Provide 1–100 ids.' });
-        const stories = await Story.find({ _id: { $in: ids } });
+        const stories = await Story.find({ _id: { $in: ids } }).select('title createdBy').lean();
         await Story.updateMany({ _id: { $in: ids } }, { status });
-        stories.forEach(s => announceStatus(s, status, req.user._id));
+        announceStatus(stories, status, req.user._id);
         res.json({ message: `${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} updated.`, updated: stories.length });
     } catch (error) {
         next(error);
