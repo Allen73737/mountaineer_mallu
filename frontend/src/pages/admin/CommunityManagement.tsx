@@ -14,7 +14,7 @@ export const CommunityManagement = () => {
     const [showCreate, setShowCreate] = useState(false);
     const [createForm, setCreateForm] = useState({ name: '', description: '' });
     const { showToast, ToastComponent } = useToast();
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     useEffect(() => { fetchGroups(); }, []);
 

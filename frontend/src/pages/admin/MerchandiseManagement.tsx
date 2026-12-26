@@ -35,7 +35,7 @@ export const MerchandiseManagement = () => {
     const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
     const [isHovering, setIsHovering] = useState(false);
 
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     useEffect(() => {
         fetchItems();

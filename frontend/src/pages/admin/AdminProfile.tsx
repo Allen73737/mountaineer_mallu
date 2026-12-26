@@ -7,7 +7,8 @@ import { usersApi } from '../../lib/api';
 import { useToast } from '../../components/ui/Toast';
 
 export const AdminProfile = () => {
-    const { user, checkAuth } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const checkAuth = useAuthStore(s => s.checkAuth);
     const { showToast, ToastComponent } = useToast();
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);

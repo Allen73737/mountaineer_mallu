@@ -7,7 +7,9 @@ import { useAuthStore } from '../../store/useAuthStore';
 
 export const ProfileCompletion = () => {
     const [step, setStep] = useState(1);
-    const { user, completeProfile, uploadAvatar } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const completeProfile = useAuthStore(s => s.completeProfile);
+    const uploadAvatar = useAuthStore(s => s.uploadAvatar);
     const navigate = useNavigate();
 
     const [location, setLocation] = useState({ place: '', city: '', state: '', zip: '' });

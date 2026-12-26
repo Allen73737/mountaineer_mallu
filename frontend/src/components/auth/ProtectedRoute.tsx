@@ -28,7 +28,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     requiredPermission,
     requireProfileComplete = true
 }) => {
-    const { isLoggedIn, user, isLoading } = useAuthStore();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+    const user = useAuthStore(s => s.user);
+    const isLoading = useAuthStore(s => s.isLoading);
     const { t } = useTranslation();
     const location = useLocation();
 

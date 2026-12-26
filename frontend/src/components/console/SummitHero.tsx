@@ -8,7 +8,8 @@ import { timeGreeting } from './ConsoleKit';
 
 /** Today's featured peak — the same pick as the homepage hero, so the dashboards share its photograph. */
 export const useTodaysPeak = () => {
-    const { theme, weather } = useStore();
+    const theme = useStore(s => s.theme);
+    const weather = useStore(s => s.weather);
     return useMemo(() => {
         const d = new Date();
         const peak = peaksData[(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) % peaksData.length];

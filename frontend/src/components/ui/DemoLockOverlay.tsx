@@ -27,7 +27,7 @@ const isWriteAction = (el: HTMLElement): boolean => {
 export const DemoLockOverlay = () => {
     const [showModal, setShowModal] = useState(false);
     const navigate = useNavigate();
-    const { logoutAsync } = useAuthStore();
+    const logoutAsync = useAuthStore(s => s.logoutAsync);
 
     const exitDemo = useCallback(async (to: string = '/') => {
         setShowModal(false);

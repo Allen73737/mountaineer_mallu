@@ -83,7 +83,8 @@ const AuditLog = lazy(() => import('./pages/admin/AuditLog').then(m => ({ defaul
 
 /** Route guard — redirects hidden sections, shows ComingSoon for coming_soon */
 const SectionRoute = ({ sectionKey, label, children }: { sectionKey: string; label: string; children: React.ReactNode }) => {
-    const { settings, loaded } = useSiteSettings();
+    const settings = useSiteSettings(s => s.settings);
+    const loaded = useSiteSettings(s => s.loaded);
     if (!loaded) return null;
     const sectionConfig = settings.sections[sectionKey];
     if (sectionConfig && sectionConfig.status === 'hidden') return <Navigate to="/" replace />;
@@ -92,10 +93,16 @@ const SectionRoute = ({ sectionKey, label, children }: { sectionKey: string; lab
 };
 
 function App() {
-    const { theme, weather, isSnowEffectEnabled } = useStore();
+    const theme = useStore(s => s.theme);
+    const weather = useStore(s => s.weather);
+    const isSnowEffectEnabled = useStore(s => s.isSnowEffectEnabled);
     const qualityTier = useQuality(s => s.tier);
-    const { checkAuth, user } = useAuthStore();
-    const { fetchSettings, initSocket, disconnectSocket, settings } = useSiteSettings();
+    const checkAuth = useAuthStore(s => s.checkAuth);
+    const user = useAuthStore(s => s.user);
+    const fetchSettings = useSiteSettings(s => s.fetchSettings);
+    const initSocket = useSiteSettings(s => s.initSocket);
+    const disconnectSocket = useSiteSettings(s => s.disconnectSocket);
+    const settings = useSiteSettings(s => s.settings);
     const { i18n } = useTranslation();
     // Brand loader plays on every full page load (first visit and each refresh); in-app navigation never remounts it
     const [isLoading, setIsLoading] = useState(true);

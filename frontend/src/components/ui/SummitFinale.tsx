@@ -24,7 +24,7 @@ const ridgeLine = `M${RIDGE.map(([x, y]) => `${x} ${y}`).join(' L')}`;
  */
 export const SummitFinale = () => {
     const reduce = useReducedMotion();
-    const { isLoggedIn } = useAuthStore();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const wordRef = useRef<HTMLDivElement>(null);
     const flagRef = useRef<HTMLDivElement>(null);
     const flagIn = useInView(flagRef, { once: true, margin: '0px 0px -10% 0px' });

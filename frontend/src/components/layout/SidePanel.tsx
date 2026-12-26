@@ -51,8 +51,15 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
  * or any navigation; page scroll is paused while it is open.
  */
 export const SidePanel = () => {
-    const { isSidebarOpen, setSidebarOpen, theme, setTheme, isSnowEffectEnabled, toggleSnowEffect } = useStore();
-    const { isLoggedIn, user, logoutAsync } = useAuthStore();
+    const isSidebarOpen = useStore(s => s.isSidebarOpen);
+    const setSidebarOpen = useStore(s => s.setSidebarOpen);
+    const theme = useStore(s => s.theme);
+    const setTheme = useStore(s => s.setTheme);
+    const isSnowEffectEnabled = useStore(s => s.isSnowEffectEnabled);
+    const toggleSnowEffect = useStore(s => s.toggleSnowEffect);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+    const user = useAuthStore(s => s.user);
+    const logoutAsync = useAuthStore(s => s.logoutAsync);
     const { lenis } = useLenis();
     const navigate = useNavigate();
     const { t } = useTranslation();

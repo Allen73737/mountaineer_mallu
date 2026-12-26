@@ -3,7 +3,7 @@ import { motion, useScroll, useVelocity, useSpring, useTransform } from 'framer-
 import { useStore } from '../../store/useStore';
 
 export const AmbientFrost = React.memo(() => {
-    const { weather } = useStore();
+    const weather = useStore(s => s.weather);
     const { scrollY } = useScroll();
     const scrollVelocity = useVelocity(scrollY);
     

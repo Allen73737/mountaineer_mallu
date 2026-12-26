@@ -10,7 +10,7 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { ProfileSkeleton } from '../../components/ui/Skeleton';
 
 export const UserProfileTab = () => {
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);

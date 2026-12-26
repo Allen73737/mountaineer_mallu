@@ -4,7 +4,8 @@ import { Shield, Cookie } from 'lucide-react';
 import { useCookieConsent } from '../../store/useCookieConsent';
 
 export const CookieBanner = () => {
-    const { hasConsented, acknowledge } = useCookieConsent();
+    const hasConsented = useCookieConsent(s => s.hasConsented);
+    const acknowledge = useCookieConsent(s => s.acknowledge);
 
     return (
         <AnimatePresence>

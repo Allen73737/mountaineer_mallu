@@ -26,7 +26,7 @@ export const PillarsManagement = () => {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [saving, setSaving] = useState(false);
     const { showToast, ToastComponent } = useToast();
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     // Stack preview state
     const [topIndex, setTopIndex] = useState(0);

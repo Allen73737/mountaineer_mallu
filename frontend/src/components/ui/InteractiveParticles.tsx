@@ -5,7 +5,9 @@ import { ambientFrameInterval } from '../../lib/quality';
 
 export const InteractiveParticles = () => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const { theme, weather, isSnowEffectEnabled } = useStore();
+    const theme = useStore(s => s.theme);
+    const weather = useStore(s => s.weather);
+    const isSnowEffectEnabled = useStore(s => s.isSnowEffectEnabled);
 
     useEffect(() => {
         const canvas = canvasRef.current;

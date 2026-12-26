@@ -15,7 +15,11 @@ import { SearchTrigger } from '../../components/site/CommandPalette';
 import { NotificationBell } from '../../components/site/NotificationBell';
 
 const GlobalAdminUI = () => {
-    const { confirmDialog, closeDialog, undoQueue, triggerUndo, triggerRedo } = useAdminAction();
+    const confirmDialog = useAdminAction(s => s.confirmDialog);
+    const closeDialog = useAdminAction(s => s.closeDialog);
+    const undoQueue = useAdminAction(s => s.undoQueue);
+    const triggerUndo = useAdminAction(s => s.triggerUndo);
+    const triggerRedo = useAdminAction(s => s.triggerRedo);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -152,7 +156,8 @@ export const AdminDashboard = () => {
     const [collapsed, setCollapsed] = useState(() => {
         try { return localStorage.getItem('mm-admin-rail') === 'collapsed'; } catch { return false; }
     });
-    const { user, logoutAsync } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const logoutAsync = useAuthStore(s => s.logoutAsync);
     const location = useLocation();
     // Each section opens at its top: the content pane scrolls on its own, so the browser won't reset it
     const scrollRef = useRef<HTMLDivElement>(null);

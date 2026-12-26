@@ -9,8 +9,9 @@ import { Play, Pause, SkipForward, Video } from 'lucide-react';
 import { MotionGraphicsDemo } from './MotionGraphicsDemo';
 
 export const TourGuide = () => {
-    const { hasSeenWalkthrough, setHasSeenWalkthrough } = useStore();
-    const { user } = useAuthStore();
+    const hasSeenWalkthrough = useStore(s => s.hasSeenWalkthrough);
+    const setHasSeenWalkthrough = useStore(s => s.setHasSeenWalkthrough);
+    const user = useAuthStore(s => s.user);
     const navigate = useNavigate();
     const location = useLocation();
     

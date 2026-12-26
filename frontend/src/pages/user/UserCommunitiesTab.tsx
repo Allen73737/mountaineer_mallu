@@ -12,7 +12,7 @@ const idOf = (x: any) => (typeof x === 'string' ? x : x?._id);
 
 export const UserCommunitiesTab = () => {
     const { t } = useTranslation();
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [groups, setGroups] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);

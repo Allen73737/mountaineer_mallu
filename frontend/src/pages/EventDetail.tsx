@@ -39,7 +39,8 @@ export const EventDetail = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [registering, setRegistering] = useState(false);
-    const { user, isLoggedIn } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const { showToast, ToastComponent } = useToast();
 
     useEffect(() => {

@@ -91,7 +91,7 @@ const CustomCalendar = ({ expeditions }: { expeditions: any[] }) => {
 };
 
 export const UserExpeditionsTab = () => {
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [expeditions, setExpeditions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [briefing, setBriefing] = useState<any>(null);

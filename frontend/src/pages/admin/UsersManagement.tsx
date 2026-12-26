@@ -16,7 +16,7 @@ export const UsersManagement = () => {
     const [pagination, setPagination] = useState<any>(null);
     const [changingRole, setChangingRole] = useState<string | null>(null);
     const { showToast, ToastComponent } = useToast();
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     // Query the server once typing pauses, not on every keystroke
     const [debouncedSearch, setDebouncedSearch] = useState('');

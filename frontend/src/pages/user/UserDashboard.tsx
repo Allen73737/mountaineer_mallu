@@ -108,7 +108,8 @@ const WelcomeIntro = ({ name, onDone }: { name: string; onDone: () => void }) =>
 };
 
 export const UserDashboard = () => {
-    const { user, logoutAsync } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const logoutAsync = useAuthStore(s => s.logoutAsync);
     const navigate = useNavigate();
     const location = useLocation();
     const [showIntro, setShowIntro] = useState(() => {
@@ -116,7 +117,7 @@ export const UserDashboard = () => {
     });
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
-    const { settings } = useSiteSettings();
+    const settings = useSiteSettings(s => s.settings);
     const { t } = useTranslation();
     const label = (id: string) => t(`app.portal.${id}`);
     const short = (id: string) => t(`app.portal.short.${id}`);

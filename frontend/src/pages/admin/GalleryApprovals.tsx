@@ -31,7 +31,7 @@ export const GalleryApprovals = () => {
     };
     const { showToast, ToastComponent } = useToast();
 
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     useEffect(() => { fetchItems(); }, []);
 

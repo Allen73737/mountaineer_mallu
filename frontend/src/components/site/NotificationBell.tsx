@@ -23,8 +23,13 @@ const timeAgo = (iso: string, locale: string) => {
 
 /** Bell + dropdown inbox. Renders nothing for signed-out visitors. */
 export const NotificationBell: React.FC<{ className?: string; align?: 'left' | 'right' }> = ({ className = '', align = 'right' }) => {
-    const { isLoggedIn } = useAuthStore();
-    const { items, unread, loaded, markRead, markAllRead, clear } = useNotifications();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+    const items = useNotifications(s => s.items);
+    const unread = useNotifications(s => s.unread);
+    const loaded = useNotifications(s => s.loaded);
+    const markRead = useNotifications(s => s.markRead);
+    const markAllRead = useNotifications(s => s.markAllRead);
+    const clear = useNotifications(s => s.clear);
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
     const { t, i18n } = useTranslation();

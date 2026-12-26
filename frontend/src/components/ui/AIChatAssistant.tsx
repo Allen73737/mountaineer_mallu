@@ -139,7 +139,7 @@ export const AIChatAssistant = () => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const location = useLocation();
-    const { isSidebarOpen } = useStore();
+    const isSidebarOpen = useStore(s => s.isSidebarOpen);
 
     // Hide on admin routes
     const isAdminRoute = location.pathname.startsWith('/summit-control-panel');

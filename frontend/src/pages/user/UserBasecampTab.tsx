@@ -42,7 +42,7 @@ const Skel = ({ className = '' }: { className?: string }) => <div className={`ro
 
 /** Portal home: today's peak, the next ascent, passport progress, quick actions and recent activity. */
 export const UserBasecampTab: React.FC = () => {
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [passport, setPassport] = useState<Passport | null>(null);
     const [stories, setStories] = useState<any[] | null>(null);
 

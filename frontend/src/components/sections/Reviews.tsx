@@ -48,7 +48,7 @@ export const Reviews = () => {
     const [content, setContent] = useState('');
     const [submitting, setSubmitting] = useState(false);
     
-    const { isLoggedIn } = useAuthStore();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const { showToast, ToastComponent } = useToast();
 
     useEffect(() => {

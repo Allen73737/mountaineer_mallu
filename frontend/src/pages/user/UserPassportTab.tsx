@@ -107,7 +107,7 @@ const drawYearCard = async (p: Passport, name: string): Promise<Blob | null> => 
 
 export const UserPassportTab = () => {
     const { t, i18n } = useTranslation();
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [data, setData] = useState<Passport | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);

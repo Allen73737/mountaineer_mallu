@@ -32,7 +32,8 @@ export const CommunityPage = () => {
     const [joiningId, setJoiningId] = useState<string | null>(null);
     const [confirmLeave, setConfirmLeave] = useState(false);
     const [upcoming, setUpcoming] = useState<any[]>([]);
-    const { user, isLoggedIn } = useAuthStore();
+    const user = useAuthStore(s => s.user);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const { showToast, ToastComponent } = useToast();
 
     const [loadError, setLoadError] = useState<string | null>(null);

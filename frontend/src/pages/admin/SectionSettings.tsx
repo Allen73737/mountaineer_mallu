@@ -27,13 +27,14 @@ const STATUS_STYLES: Record<SectionStatus, { bg: string; dot: string; label: str
 const STATUSES: SectionStatus[] = ['visible', 'coming_soon', 'hidden'];
 
 export const SectionSettings = () => {
-    const { settings, fetchSettings } = useSiteSettings();
+    const settings = useSiteSettings(s => s.settings);
+    const fetchSettings = useSiteSettings(s => s.fetchSettings);
     const [sections, setSections] = useState<Record<string, { status: SectionStatus; bgTheme: string }>>({});
     const [maintenance, setMaintenance] = useState({ enabled: false, message: '', allowAdminAccess: true });
     const [saving, setSaving] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
     const { showToast, ToastComponent } = useToast();
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     useEffect(() => {
         setSections(settings.sections as Record<string, { status: SectionStatus; bgTheme: string }>);

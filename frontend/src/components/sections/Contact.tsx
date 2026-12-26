@@ -19,7 +19,9 @@ import { LineReveal } from '../ui/LineReveal';
 export const Contact = () => {
     const { t } = useTranslation();
     const { lenis } = useLenis();
-    const { theme, weather, weatherLoaded } = useStore();
+    const theme = useStore(s => s.theme);
+    const weather = useStore(s => s.weather);
+    const weatherLoaded = useStore(s => s.weatherLoaded);
     const [newsletterEmail, setNewsletterEmail] = useState('');
     const [subscribed, setSubscribed] = useState(false);
     const [subscribing, setSubscribing] = useState(false);

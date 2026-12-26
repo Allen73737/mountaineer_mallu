@@ -94,9 +94,11 @@ export const Navbar: React.FC = () => {
         return () => { window.removeEventListener('resize', place); window.removeEventListener('keydown', onKey); };
     }, [langMenuOpen]);
 
-    const { toggleSidebar, isSidebarOpen } = useStore();
-    const { isLoggedIn, user } = useAuthStore();
-    const { settings } = useSiteSettings();
+    const toggleSidebar = useStore(s => s.toggleSidebar);
+    const isSidebarOpen = useStore(s => s.isSidebarOpen);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+    const user = useAuthStore(s => s.user);
+    const settings = useSiteSettings(s => s.settings);
     const navRef = useRef<HTMLDivElement>(null);
     const [isMobileExpanded, setIsMobileExpanded] = useState(false);
     const { lenis } = useLenis();

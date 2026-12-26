@@ -9,7 +9,7 @@ import { UnsplashSearchPicker } from '../../components/ui/UnsplashSearchPicker';
 import { Route as RouteIcon } from 'lucide-react';
 import { parseGpx, type StoryRoute } from '../../lib/gpx';
 export const UserStoryEditorTab = () => {
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [editorMode, setEditorMode] = useState<'split' | 'wysiwyg'>('wysiwyg');
     const [title, setTitle] = useState('');
     const [region, setRegion] = useState('');

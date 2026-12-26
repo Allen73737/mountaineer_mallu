@@ -13,7 +13,7 @@ type GearItem = {
 };
 
 export const UserGearVaultTab = () => {
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const [gear, setGear] = useState<GearItem[]>([]);
     const [newItemName, setNewItemName] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);

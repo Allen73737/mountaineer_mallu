@@ -76,7 +76,7 @@ const THEME_PALETTES: Record<string, SectionConfig> = {
 };
 
 export const AtmosphericBackground: React.FC = () => {
-    const { theme } = useStore();
+    const theme = useStore(s => s.theme);
     const location = useLocation();
     const [activeSectionKey, setActiveSectionKey] = useState<string>('default');
     const [isHeroVisible, setIsHeroVisible] = useState<boolean>(false);

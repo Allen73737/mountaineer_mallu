@@ -76,7 +76,7 @@ export const Merch = () => {
     const rotateY = useMotionValue(0);
     const [isHovered, setIsHovered] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
-    const { isLoggedIn } = useAuthStore();
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const [wishlist, setWishlist] = useState<string[]>([]);
 
     // Load wishlist on mount

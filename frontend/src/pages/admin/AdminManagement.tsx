@@ -23,9 +23,9 @@ export const AdminManagement = () => {
     const [createPerms, setCreatePerms] = useState<Record<string, boolean>>({ manageStories: true, manageEvents: true, manageGallery: false, manageCommunity: false, manageUsers: false });
     const [saving, setSaving] = useState(false);
     const [updatingPerms, setUpdatingPerms] = useState<string | null>(null);
-    const { user } = useAuthStore();
+    const user = useAuthStore(s => s.user);
     const { showToast, ToastComponent } = useToast();
-    const { requestAction } = useAdminAction();
+    const requestAction = useAdminAction(s => s.requestAction);
 
     useEffect(() => { fetchAdmins(); }, []);
 

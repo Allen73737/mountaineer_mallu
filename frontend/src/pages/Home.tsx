@@ -126,7 +126,7 @@ const SceneMarker = ({ sectionKey }: { sectionKey: string }) => {
 
 /** Render a section based on its visibility status. `bare` skips the reveal wrapper for sections that pin. */
 const Section = ({ sectionKey, label, children, bare = false }: { sectionKey: string; label: string; children: React.ReactNode; bare?: boolean }) => {
-    const { settings } = useSiteSettings();
+    const settings = useSiteSettings(s => s.settings);
     const config = settings.sections[sectionKey];
     const status = config?.status || 'visible';
 

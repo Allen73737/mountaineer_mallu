@@ -522,8 +522,10 @@ export const HeroSection = () => {
         offset: ["start start", "end end"]
     });
 
-    const { theme, weather } = useStore();
-    const { demoLoginAsync, isLoggedIn } = useAuthStore();
+    const theme = useStore(s => s.theme);
+    const weather = useStore(s => s.weather);
+    const demoLoginAsync = useAuthStore(s => s.demoLoginAsync);
+    const isLoggedIn = useAuthStore(s => s.isLoggedIn);
     const navigate = useNavigate();
     const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const { t } = useTranslation();
