@@ -1,4 +1,5 @@
 import SiteSettings from '../models/SiteSettings.js';
+import { clearCache } from '../middleware/cache.js';
 
 // Every page load asks for settings; keep the last answer in memory so it never waits on the database.
 // Refreshed after 60 s, and replaced immediately when an admin saves.
@@ -43,6 +44,7 @@ export const updateSettings = async (req, res, next) => {
         await settings.save();
         cached = { sections: settings.sections, maintenance: settings.maintenance };
         cachedAt = Date.now();
+        clearCache('/api/settings'); // server-rendered pages carry the settings too
 
         // Emit real-time update to all connected clients
         const io = req.app.get('io');

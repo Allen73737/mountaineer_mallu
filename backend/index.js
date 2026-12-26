@@ -52,7 +52,7 @@ import merchandiseRoutes from './routes/merchandiseRoutes.js';
 import aiRoutes from './routes/ai.js';
 import socialRoutes from './routes/social.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { renderSharePage } from './utils/sharePreview.js';
+import { renderPage } from './utils/renderPage.js';
 import { startCronJobs } from './services/cron.js';
 import { attachRealtime } from './services/notify.js';
 import notificationRoutes from './routes/notifications.js';
@@ -434,6 +434,15 @@ app.use('/', seoRoutes);
 // ─── Production Static Serving (Single-Container & Monolith Deployments) ─
 const frontendDistPath = path.resolve(__dirname, '../frontend/dist');
 if (fs.existsSync(frontendDistPath)) {
+    // Public pages arrive with their content and data already in the HTML (utils/renderPage.js)
+    app.get('*', async (req, res, next) => {
+        const siteUrl = process.env.SITE_URL || `${req.protocol}://${req.get('host')}`;
+        const html = await renderPage(frontendDistPath, req.path, siteUrl).catch(() => null);
+        if (!html) return next();
+        res.setHeader('Cache-Control', 'no-cache');
+        res.type('html').send(html);
+    });
+
     app.use(express.static(frontendDistPath, {
         maxAge: '1h',
         // /stories → stories.html: section pages pre-rendered at build time with their own title and share tags
@@ -448,16 +457,9 @@ if (fs.existsSync(frontendDistPath)) {
     }));
 
     // Client-side SPA routing fallback for all non-API GET requests
-    app.get('*', async (req, res, next) => {
+    app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api') || req.path.startsWith('/healthz') || req.path.startsWith('/livez')) {
             return next();
-        }
-        // Single event / story links get their own share card (title, summary, photo)
-        const siteUrl = process.env.SITE_URL || `${req.protocol}://${req.get('host')}`;
-        const html = await renderSharePage(path.join(frontendDistPath, 'index.html'), req.path, siteUrl);
-        if (html) {
-            res.setHeader('Cache-Control', 'no-cache');
-            return res.type('html').send(html);
         }
         res.sendFile(path.join(frontendDistPath, 'index.html'));
     });

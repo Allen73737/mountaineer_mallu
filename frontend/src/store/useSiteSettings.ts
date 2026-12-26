@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Socket } from 'socket.io-client';
-import { settingsApi } from '../lib/api';
+import { settingsApi, embeddedSettings } from '../lib/api';
 import { API_URL } from '../lib/constants';
 
 export type SectionStatus = 'visible' | 'hidden' | 'coming_soon';
@@ -51,28 +51,26 @@ const defaultSettings: SiteSettings = {
     },
 };
 
+// Handles backwards compatibility (sections used to be plain strings)
+const normalise = (data: any): SiteSettings => ({
+    ...data,
+    sections: Object.fromEntries(Object.entries(data.sections || {}).map(([key, val]) =>
+        [key, typeof val === 'string' ? { status: val as SectionStatus, bgTheme: 'white' } : val as SectionConfig])),
+});
+
 let connecting = false;
+let justEmbedded = !!embeddedSettings; // already in the page: the first fetch would only repeat it
 
 export const useSiteSettings = create<SiteSettingsStore>((set, get) => ({
-    settings: defaultSettings,
-    loaded: false,
+    settings: embeddedSettings ? normalise(embeddedSettings) : defaultSettings,
+    loaded: !!embeddedSettings,
     socket: null,
 
     fetchSettings: async () => {
+        if (justEmbedded) { justEmbedded = false; return; }
         try {
             const data = await settingsApi.get();
-            const settingsData = data.settings;
-            // Handle backwards compatibility (strings to objects)
-            const migratedSections: Record<string, SectionConfig> = {};
-            for (const [key, val] of Object.entries(settingsData.sections || {})) {
-                if (typeof val === 'string') {
-                    migratedSections[key] = { status: val as SectionStatus, bgTheme: 'white' };
-                } else {
-                    migratedSections[key] = val as SectionConfig;
-                }
-            }
-            settingsData.sections = migratedSections;
-            set({ settings: settingsData as SiteSettings, loaded: true });
+            set({ settings: normalise(data.settings), loaded: true });
         } catch (err) {
             console.warn('Failed to fetch site settings, using defaults:', err);
             set({ loaded: true });

@@ -10,6 +10,7 @@ import { BackButton } from '../components/ui/BackButton';
 import { DetailSkeleton } from '../components/ui/Skeleton';
 import { ErrorState } from '../components/ui/ErrorState';
 import { landMorph } from '../lib/morph';
+import { resized, srcSetFor } from '../lib/img';
 
 import { usePageMeta } from '../lib/usePageMeta';
 import { RouteMap } from '../components/site/RouteMap';
@@ -78,8 +79,10 @@ export const StoryDetail = () => {
             {/* Ambient Background Orbs */}
             {/* Hero Section */}
             <div className="relative h-[70vh] w-full overflow-hidden">
-                <img loading="lazy" decoding="async" 
-                    src={story.image} 
+                <img fetchPriority="high" decoding="async"
+                    src={resized(story.image, 1440)}
+                    srcSet={srcSetFor(story.image)}
+                    sizes="100vw"
                     alt={story.title}
                     onLoad={landMorph}
                     className="w-full h-full object-cover filter brightness-50"

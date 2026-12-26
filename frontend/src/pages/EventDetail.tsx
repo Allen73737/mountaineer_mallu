@@ -11,6 +11,7 @@ import { ReadingProgressBar } from '../components/ui/ReadingProgressBar';
 import { EventDetailSkeleton } from '../components/ui/Skeleton';
 import { ErrorState } from '../components/ui/ErrorState';
 import { landMorph } from '../lib/morph';
+import { resized, srcSetFor } from '../lib/img';
 
 import { usePageMeta } from '../lib/usePageMeta';
 import { parseEventStart } from '../lib/calendar';
@@ -103,8 +104,10 @@ export const EventDetail = () => {
             
             {/* Hero Section */}
             <div className="relative h-[60vh] w-full overflow-hidden">
-                <img loading="lazy" decoding="async" 
-                    src={event.image} 
+                <img fetchPriority="high" decoding="async"
+                    src={resized(event.image, 1440)}
+                    srcSet={srcSetFor(event.image)}
+                    sizes="100vw"
                     alt={event.title}
                     onLoad={landMorph}
                     className="w-full h-full object-cover filter brightness-[0.3] scale-105" 

@@ -6,6 +6,8 @@ const l1Cache = new NodeCache({ stdTTL: 60, checkperiod: 60, maxKeys: 2000 }); /
 // Identical requests already being answered: the rest wait for that one answer
 const inFlight = new Map();
 let epoch = 0; // goes up on every invalidation
+/** Changes whenever cached content was invalidated; lets other caches notice (utils/renderPage.js). */
+export const cacheEpoch = () => epoch;
 const L1_MAX_TTL = 60; // other cluster workers can't be purged directly, so their copies expire quickly
 
 // ─── L2 Distributed Redis Cache (Cluster-shared across all workers) ───────────

@@ -57,7 +57,8 @@ self.addEventListener('fetch', (event) => {
 
     // Page navigations → app shell
     if (request.mode === 'navigate') {
-        event.respondWith(networkFirst(request, SHELL, '/').catch(() => caches.match('/')));
+        // Pages carry their own content, so only the home page is kept as the shell for every offline visit
+        event.respondWith((url.pathname === '/' ? networkFirst(request, SHELL, '/') : fetch(request)).catch(() => caches.match('/')));
         return;
     }
 

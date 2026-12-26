@@ -19,13 +19,13 @@ const clip = (s = '', n = 200) => {
 
 const setMeta = (html, attr, key, value) => {
     const re = new RegExp(`(<meta\\s+${attr}="${key.replace(/[:.]/g, '\\$&')}"\\s+content=")[^"]*(")`);
-    return re.test(html) ? html.replace(re, `$1${esc(value)}$2`) : html;
+    return re.test(html) ? html.replace(re, (_, open, close) => open + esc(value) + close) : html;
 };
 
-const lookup = async (kind, id) => {
+const lookup = async (kind, id, loaded) => {
     if (mongoose.connection.readyState !== 1) return null;
     if (kind === 'events') {
-        const e = await Event.findById(id).select('title date time location description image').lean();
+        const e = loaded || await Event.findById(id).select('title date time location description image').lean();
         if (!e) return null;
         const when = [e.date, e.time].filter(Boolean).join(' · ');
         return {
@@ -34,17 +34,17 @@ const lookup = async (kind, id) => {
             image: e.image, type: 'event',
         };
     }
-    const s = await Story.findOne({ _id: id, status: 'approved' }).select('title excerpt image author').lean();
+    const s = loaded || await Story.findOne({ _id: id, status: 'approved' }).select('title excerpt image author').lean();
     if (!s) return null;
     return { title: `${s.title} — Mountaineer Mallu`, description: clip(s.excerpt || `A story by ${s.author}`), image: s.image, type: 'article' };
 };
 
-/** Returns index.html with item-specific share tags, or null to fall back to the plain file. */
-export const renderSharePage = async (indexPath, reqPath, siteUrl) => {
+/** Returns index.html with item-specific share tags, or null to fall back to the plain file. `loaded`: the item, when already fetched. */
+export const renderSharePage = async (indexPath, reqPath, siteUrl, loaded) => {
     const m = DETAIL.exec(reqPath);
     if (!m) return null;
     try {
-        const item = await lookup(m[1], m[2]);
+        const item = await lookup(m[1], m[2], loaded);
         if (!item) return null;
         if (!template || process.env.NODE_ENV !== 'production') template = await fs.readFile(indexPath, 'utf8');
         const url = `${siteUrl.replace(/\/$/, '')}${reqPath}`;
@@ -53,7 +53,7 @@ export const renderSharePage = async (indexPath, reqPath, siteUrl) => {
             ? item.image.replace('/upload/', '/upload/c_fill,w_1200,h_630,q_auto,f_jpg/')
             : item.image;
 
-        let html = template.replace(/<title>[^<]*<\/title>/, `<title>${esc(item.title)}</title>`);
+        let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(item.title)}</title>`);
         html = setMeta(html, 'name', 'description', item.description);
         for (const [k, v] of [['og:title', item.title], ['og:description', item.description], ['og:url', url], ['og:type', item.type]]) {
             html = setMeta(html, 'property', k, v);

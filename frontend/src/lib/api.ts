@@ -33,6 +33,19 @@ const CACHEABLE = /^\/(events|stories|gallery|pillars|reviews|merchandise|commun
 const CACHE_TTL_MS = 60_000;
 const responseCache = new Map<string, { at: number; promise: Promise<unknown> }>();
 export const clearResponseCache = () => responseCache.clear();
+
+// The server puts the answers this page is about to ask for into its HTML (backend/utils/renderPage.js), which
+// saves a round trip on the first load. An old copy of the page (restored tab, offline) is ignored.
+export const embeddedSettings = (() => {
+    try {
+        const { at, data } = JSON.parse(document.getElementById('mm-data')?.textContent || '');
+        if (Math.abs(Date.now() - at) > 120_000) return null;
+        for (const [key, value] of Object.entries(data)) {
+            if (key !== '/settings{}') responseCache.set(key, { at: Date.now(), promise: Promise.resolve(value) });
+        }
+        return data['/settings{}']?.settings ?? null;
+    } catch { return null; } // no data in this page (development, static hosting)
+})();
 // After a write, public lists skip the browser's own HTTP cache for a while too (the server lets it reuse them)
 const HTTP_CACHE_WINDOW_MS = 120_000;
 let lastWriteAt = -Infinity;

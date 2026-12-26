@@ -40,6 +40,8 @@ for (const [slug, [title, description]] of Object.entries(PAGES)) {
     html = setTag(html, /<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${url}" />`);
     html = setTag(html, /<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${esc(full)}" />`);
     html = setTag(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${esc(description)}" />`);
+    // The page's own heading and introduction, readable before any JavaScript runs
+    html = html.replace(/(<main class="ssr">)<h1>.*?<\/h1><p>.*?<\/p>/, (_, open) => `${open}<h1>${esc(title)}</h1><p>${esc(description)}</p>`);
     await writeFile(path.join(dist, `${slug}.html`), html);
 }
 console.log(`✓ Pre-rendered ${Object.keys(PAGES).length} section pages with their own meta tags`);
