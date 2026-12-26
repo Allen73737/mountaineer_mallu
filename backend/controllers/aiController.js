@@ -1,5 +1,6 @@
 import { streamChat, quickChat } from '../services/groq.js';
 import { parseEventStart, isUpcoming } from '../utils/eventDate.js';
+import { addJob } from '../services/jobs.js';
 import Event from '../models/Event.js';
 import GalleryItem from '../models/GalleryItem.js';
 import Review from '../models/Review.js';
@@ -237,35 +238,19 @@ export const tagGalleryItem = async (req, res) => {
     }
 };
 
-const TAG_LIMIT = 60;
-const TAG_BATCH = 5;
-
 // ─── Bulk Auto-Tag All Untagged Gallery Items ──────────────────────────────────────
 export const bulkTagGallery = async (req, res) => {
     try {
         const untagged = { $or: [{ aiTags: { $exists: false } }, { aiTags: { $size: 0 } }] };
-        // Capped so one click finishes before the browser gives up waiting; click again for the rest
-        const [untaggedItems, total] = await Promise.all([
-            GalleryItem.find(untagged).sort({ createdAt: -1 }).limit(TAG_LIMIT).select('title type createdAt').lean(),
-            GalleryItem.countDocuments(untagged),
-        ]);
-
-        let taggedCount = 0;
-        for (let i = 0; i < untaggedItems.length; i += TAG_BATCH) {
-            // A few photos at a time, then one write for the batch
-            const batch = untaggedItems.slice(i, i + TAG_BATCH);
-            const results = await Promise.all(batch.map(item => generateGalleryTags(item))); // answers [] on failure
-            const writes = batch
-                .map((item, k) => ({ updateOne: { filter: { _id: item._id }, update: { aiTags: results[k] } } }))
-                .filter((_, k) => results[k].length > 0);
-            if (writes.length) await GalleryItem.bulkWrite(writes);
-            taggedCount += writes.length;
-        }
-
-        const left = total - untaggedItems.length;
-        res.json({
-            message: `Tagged ${taggedCount} of ${untaggedItems.length} items.${left > 0 ? ` ${left} more to go: run it again.` : ''}`,
-            taggedCount
+        const total = await GalleryItem.countDocuments(untagged);
+        if (!total) return res.json({ message: 'Every photo already has tags.', queued: 0 });
+        // Several seconds per batch of photos, so it runs in the background and sends a notification when done
+        const added = await addJob('gallery-tag-all', { requestedBy: req.user._id }, { key: 'gallery-tag-all' });
+        res.status(202).json({
+            message: added
+                ? `Tagging ${total} photo${total === 1 ? '' : 's'} in the background. You'll get a notification when it's done.`
+                : "Tagging is already running. You'll get a notification when it's done.",
+            queued: total
         });
     } catch (error) {
         console.error('[AI] Bulk tagging error:', error);

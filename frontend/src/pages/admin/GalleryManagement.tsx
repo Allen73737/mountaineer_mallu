@@ -182,8 +182,7 @@ export const GalleryManagement = () => {
         setBulkTagging(true);
         try {
             const data = await aiApi.bulkTagGallery();
-            showToast(data.message, 'success');
-            fetchItems(); // Refresh to show new tags
+            showToast(data.message, 'success'); // runs in the background; a notification follows when it's done
         } catch (err: any) {
             showToast(err.message || 'Bulk tagging failed', 'error');
         } finally {

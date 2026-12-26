@@ -51,6 +51,9 @@ const campaignSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    // How far sending has got (services/jobHandlers.js): the last person reached, and the newest account at approval
+    sendCursor: { type: mongoose.Schema.Types.ObjectId },
+    sendUntil: { type: mongoose.Schema.Types.ObjectId },
     sentAt: {
         type: Date,
         default: null

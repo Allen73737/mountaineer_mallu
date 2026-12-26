@@ -7,6 +7,7 @@ import otpGenerator from 'otp-generator';
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { sendEmail, getOtpEmailTemplate } from '../services/email.js';
+import { enqueue } from '../services/jobQueue.js';
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -361,20 +362,16 @@ export const forgotPassword = async (req, res, next) => {
         user.resetPasswordAttempts = 0;
         await user.save();
 
-        try {
-            await sendEmail({
+        // Sent in the background: waiting for the mail provider here would make the answer slower for addresses that
+        // have an account, which tells a stranger who is a member. Kept in memory only, so the code is never stored.
+        enqueue('password-reset-email', async () => {
+            const sent = await sendEmail({
                 to: user.email,
                 subject: 'Mountaineer Mallu - Password Reset Verification',
                 html: getOtpEmailTemplate(otp, user.name)
             });
-        } catch (emailError) {
-            // Clear OTP if email fails to send
-            user.resetPasswordOtp = undefined;
-            user.resetPasswordExpires = undefined;
-            await user.save();
-            console.error('Email send failed:', emailError);
-            return res.status(500).json({ error: 'Failed to send verification email. Please try again.' });
-        }
+            if (sent === false) throw new Error('send failed');
+        });
 
         res.json(genericResponse);
     } catch (error) {

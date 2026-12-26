@@ -27,6 +27,8 @@ import { createClient } from 'redis';
 import RedisStore from 'rate-limit-redis';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { drainJobs, jobStats } from './services/jobQueue.js';
+import { startJobs, stopJobs, runningJobs } from './services/jobs.js';
+import './services/jobHandlers.js';
 import vitalsRoutes from './routes/vitals.js';
 import logger from './utils/logger.js';
 import { verifyCsrf } from './middleware/csrf.js';
@@ -394,7 +396,7 @@ const handleHealthCheck = (req, res) => {
             heapUsedMB: (mem.heapUsed / 1024 / 1024).toFixed(1)
         },
         sockets: io ? io.engine.clientsCount : 0,
-        jobs: jobStats()
+        jobs: { ...jobStats(), stored: runningJobs() }
     };
 
     const httpCode = isDbConnected ? 200 : 503;
@@ -527,6 +529,7 @@ export const startServer = async () => {
     mongoose.connection.on('reconnected', () => logger.info('[MongoDB] Reconnected successfully.'));
 
     await connectMongo();
+    startJobs();
 
     // Keep the pool warm: a tiny ping every 30 s stops idle connections going stale (Atlas, laptop sleep),
     // which is what made the first admin / settings request after a pause take 3-8 s
@@ -544,7 +547,7 @@ const gracefulShutdown = async (signal) => {
         console.log(`  ✓ HTTP server stopped accepting connections.`);
         try {
             // Let queued emails finish before the process goes away (bounded so shutdown stays under the hard kill)
-            await drainJobs(6000);
+            await Promise.all([drainJobs(6000), stopJobs(6000)]);
             console.log(`  ✓ Background jobs drained.`);
             if (io) {
                 io.close();

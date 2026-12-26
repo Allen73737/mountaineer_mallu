@@ -1,9 +1,8 @@
 import Event from '../models/Event.js';
 import User from '../models/User.js';
 import { uploadToCloudinary, uploadUrlToCloudinary } from '../services/cloudinary.js';
-import { sendEventRegistrationEmail, sendEmail } from '../services/email.js';
 import { notify } from '../services/notify.js';
-import { enqueue } from '../services/jobQueue.js';
+import { addJob, addJobs } from '../services/jobs.js';
 import { paginate } from '../utils/paginate.js';
 
 // GET /api/events
@@ -156,8 +155,8 @@ export const registerForEvent = async (req, res, next) => {
         });
 
         // Confirmation email goes out in the background; the response doesn't wait on the mail provider
-        const { email, name } = req.user;
-        enqueue(`registration-email:${event._id}`, () => sendEventRegistrationEmail(email, name, event.title, event.date, event.location));
+        addJob('registration-email', { userId: req.user._id, eventId: event._id })
+            .catch(err => console.error('Could not queue the registration email:', err.message));
 
         res.json({ message: 'Registered successfully.', event });
     } catch (error) {
@@ -239,21 +238,10 @@ export const messageParticipants = async (req, res, next) => {
 
         let emailed = 0;
         if (channels.email !== false) {
-            const escapeHtml = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-            // One background job per recipient: the admin gets an answer at once, and a failed address is retried on its own
-            for (const p of event.participants) {
-                if (!p.email) continue;
-                enqueue(`event-message:${event._id}`, async () => {
-                    const ok = await sendEmail(
-                        p.email,
-                        `${event.title} — ${subject.trim()}`,
-                        `Hi ${p.name},\n\n${message.trim()}\n\n— Mountaineer Mallu`,
-                        `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#08284C"><p>Hi ${escapeHtml(p.name)},</p><p style="white-space:pre-wrap;line-height:1.6">${escapeHtml(message.trim())}</p><p style="color:#4A6A8C">— Mountaineer Mallu · ${escapeHtml(event.title)}</p></div>`
-                    );
-                    if (ok === false) throw new Error('send failed');
-                });
-                emailed++;
-            }
+            // One stored job per recipient: the admin gets an answer at once, and a failed address is retried on its own
+            const people = event.participants.filter(p => p.email);
+            await addJobs('event-message', people.map(p => ({ userId: p._id, eventTitle: event.title, subject: subject.trim(), message: message.trim() })));
+            emailed = people.length;
         }
 
         res.json({ message: `Sent to ${event.participants.length} participant${event.participants.length === 1 ? '' : 's'}.`, recipients: event.participants.length, emailed });

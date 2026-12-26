@@ -8,8 +8,7 @@ import logger from '../utils/logger.js';
  * 500 sockets to the mail provider at once, and a failed job is retried with exponential backoff.
  *
  * Jobs live in memory: a restart drops anything still queued. Graceful shutdown waits for the queue to
- * drain (see drainJobs), which covers deploys; move to a Redis-backed queue (BullMQ) if jobs must
- * survive a crash.
+ * drain (see drainJobs), which covers deploys. Work that must survive a crash goes to services/jobs.js.
  */
 const CONCURRENCY = Math.max(1, parseInt(process.env.JOB_CONCURRENCY || '4', 10));
 

@@ -663,7 +663,7 @@ export const aiApi = {
             body: JSON.stringify({ itemId }),
         }),
     bulkTagGallery: () =>
-        request<{ message: string; taggedCount: number }>('/ai/gallery-tag-all', {
+        request<{ message: string; queued: number }>('/ai/gallery-tag-all', {
             method: 'POST',
         }),
     getReviewSummary: () =>
