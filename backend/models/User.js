@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import encrypt from 'mongoose-encryption';
 
 const userSchema = new mongoose.Schema({
@@ -203,6 +203,9 @@ if (process.env.ENCRYPTION_KEY) {
 // Admin list (role filter), newest-first user listing / signup trend, expedition reminder lookups
 userSchema.index({ role: 1 });
 userSchema.index({ createdAt: -1 });
+// Username checks ("is this name free?") ignore case; queries must pass the same collation to use the index
+export const NAME_COLLATION = { locale: 'en', strength: 2 };
+userSchema.index({ name: 1 }, { collation: NAME_COLLATION });
 userSchema.index({ 'expeditionReminders.eventId': 1 });
 
 const User = mongoose.model('User', userSchema);

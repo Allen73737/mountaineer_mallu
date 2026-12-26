@@ -1,10 +1,10 @@
-import User from '../models/User.js';
+import User, { NAME_COLLATION } from '../models/User.js';
 import { withTimeout } from '../utils/http.js';
 import SecurityLog from '../models/SecurityLog.js';
 import { generateToken, setTokenCookie, clearTokenCookie } from '../middleware/auth.js';
 import { OAuth2Client } from 'google-auth-library';
 import otpGenerator from 'otp-generator';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { sendEmail, getOtpEmailTemplate } from '../services/email.js';
 
@@ -69,7 +69,7 @@ export const signup = async (req, res, next) => {
         }
 
         // Check if user already exists by name (case-insensitive)
-        const existingName = await User.findOne({ name: { $regex: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') } });
+        const existingName = await nameTaken(name);
         if (existingName) {
             return res.status(409).json({ error: 'This username is already taken. Please choose another one.' });
         }
@@ -101,6 +101,9 @@ export const signup = async (req, res, next) => {
         next(error);
     }
 };
+
+// Case-insensitive name lookup served by the { name } index in User.js; a regular expression has to read every user
+const nameTaken = (name) => User.exists({ name: String(name).trim() }).collation(NAME_COLLATION);
 
 // POST /api/auth/login
 export const login = async (req, res, next) => {
@@ -257,9 +260,8 @@ export const checkUsername = async (req, res) => {
             return res.json({ available: false, message: 'Username too short' });
         }
         
-        const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const exists = await User.findOne({ name: { $regex: new RegExp(`^${escapedName}$`, 'i') } });
-        
+        const exists = await nameTaken(name);
+
         res.json({ 
             available: !exists,
             message: exists ? 'Username is already taken' : 'Username is available'
@@ -288,12 +290,13 @@ export const googleSignIn = async (req, res, next) => {
         let user = await User.findOne({ email: normalizedEmail });
 
         if (!user) {
-            // Check if name exists, if so append something to make it unique
-            let uniqueName = name;
-            let counter = 1;
-            while (await User.findOne({ name: uniqueName })) {
-                 uniqueName = `${name} ${counter}`;
-                 counter++;
+            // "Anu", "Anu 1", "Anu 2"…: check a batch of candidates with one query rather than one query each
+            let uniqueName;
+            for (let from = 0; !uniqueName; from += 50) {
+                const candidates = Array.from({ length: 50 }, (_, i) => (from + i ? `${name} ${from + i}` : name));
+                const taken = await User.find({ name: { $in: candidates } }).collation(NAME_COLLATION).select('name').lean();
+                const used = new Set(taken.map(u => u.name.toLowerCase()));
+                uniqueName = candidates.find(c => !used.has(c.toLowerCase()));
             }
 
             user = await User.create({

@@ -262,7 +262,7 @@ test('group posts and member emails stay private from people outside the group',
 });
 
 test('a reset code stops working after five wrong guesses', async () => {
-    const { default: bcrypt } = await import('bcryptjs');
+    const { default: bcrypt } = await import('bcrypt');
     await User.updateOne({ email: 'second@example.test' }, {
         resetPasswordOtp: await bcrypt.hash('123456', 4), resetPasswordExpires: Date.now() + 600000, resetPasswordAttempts: 0,
     });
