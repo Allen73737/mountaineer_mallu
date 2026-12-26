@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, Plus, Edit2, Trash2, Save, X, Image as ImageIcon, Quote, UploadCloud } from 'lucide-react';
@@ -144,7 +145,7 @@ export const PillarsManagement = () => {
                                     className="premium-card rounded-2xl p-4 flex gap-4 group"
                                 >
                                     <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 relative">
-                                        <img loading="lazy" decoding="async" src={pillar.image} alt={pillar.name} className="w-full h-full object-cover" />
+                                        <img loading="lazy" decoding="async" src={resized(pillar.image, 768)} alt={pillar.name} className="w-full h-full object-cover" />
                                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                                             <button onClick={() => { setCurrentPillar(pillar); setImageFile(null); setIsEditing(true); }} className="p-1.5 bg-white/20 rounded hover:bg-white/40 text-white transition-colors">
                                                 <Edit2 size={12} />
@@ -197,7 +198,7 @@ export const PillarsManagement = () => {
                                                 transition={{ type: 'spring', stiffness: 100, damping: 14 }}
                                                 className="absolute inset-0 rounded-2xl overflow-hidden border border-white/10 shadow-2xl"
                                             >
-                                                <img loading="lazy" decoding="async" src={leader.image} alt={leader.name} className="w-full h-full object-cover" />
+                                                <img loading="lazy" decoding="async" src={resized(leader.image, 768)} alt={leader.name} className="w-full h-full object-cover" />
                                                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-90" />
                                                 <div className="absolute inset-0 p-4 flex flex-col justify-end">
                                                     <Quote size={12} className="text-white/30 mb-2" />

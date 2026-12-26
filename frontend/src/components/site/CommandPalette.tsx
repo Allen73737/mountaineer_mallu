@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -145,7 +146,7 @@ export const CommandPalette = () => {
                 className={`w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-left transition-colors ${isActive ? 'bg-white/[0.07]' : ''}`}
             >
                 {item.image ? (
-                    <img decoding="async" src={item.image} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover shrink-0 ring-1 ring-white/10" />
+                    <img decoding="async" src={resized(item.image, 96)} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover shrink-0 ring-1 ring-white/10" />
                 ) : (
                     <span className={`w-10 h-10 rounded-lg grid place-items-center shrink-0 border ${isActive ? 'border-alpine-glacier/40 text-alpine-glacier' : 'border-white/10 text-white/50'}`}>
                         <Icon size={16} strokeWidth={1.75} />

@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -125,7 +126,7 @@ export const NotificationBell: React.FC<{ className?: string; align?: 'left' | '
                                                 >
                                                     <span className="relative shrink-0">
                                                         {n.actor?.avatar
-                                                            ? <img loading="lazy" decoding="async" src={n.actor.avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
+                                                            ? <img loading="lazy" decoding="async" src={resized(n.actor.avatar, 96)} alt="" className="w-9 h-9 rounded-full object-cover" />
                                                             : <span className="w-9 h-9 rounded-full grid place-items-center bg-alpine-glacier/10 text-alpine-glacier"><Icon size={15} /></span>}
                                                         {n.actor?.avatar && <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full grid place-items-center bg-[#0A111C] text-alpine-glacier"><Icon size={11} /></span>}
                                                     </span>

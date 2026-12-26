@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -186,7 +187,7 @@ export const UserDashboard = () => {
                         <Link to="/" className="inline-block mb-6" aria-label="Back to the main site"><DynamicLogo className="h-8" showText={true} /></Link>
                         <div className="flex items-center gap-3.5">
                             {user?.avatar ? (
-                                <img loading="lazy" decoding="async" src={user.avatar} alt="" className="w-12 h-12 rounded-full object-cover ring-1 ring-[var(--mm-line-strong)]" />
+                                <img loading="lazy" decoding="async" src={resized(user.avatar, 128)} alt="" className="w-12 h-12 rounded-full object-cover ring-1 ring-[var(--mm-line-strong)]" />
                             ) : (
                                 <div className="w-12 h-12 rounded-full grid place-items-center bg-gradient-to-br from-alpine-blue to-alpine-navy text-white font-serif text-xl ring-1 ring-[var(--mm-line-strong)]">
                                     {user?.name?.charAt(0)}

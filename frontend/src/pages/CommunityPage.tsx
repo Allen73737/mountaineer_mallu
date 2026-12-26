@@ -1,3 +1,4 @@
+import { resized } from '../lib/img';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Users, ShieldCheck, ArrowRight, MapPin, Calendar, LogOut, Clock, Pin, LogIn } from 'lucide-react';
@@ -176,7 +177,7 @@ export const CommunityPage = () => {
                                         <div className="flex -space-x-2">
                                             {(selectedGroup.members || []).filter((m: any) => typeof m === 'object').slice(0, 6).map((m: any) => (
                                                 m.avatar
-                                                    ? <img loading="lazy" decoding="async" key={m._id} src={m.avatar} alt={m.name} title={m.name} className="w-8 h-8 rounded-full object-cover ring-2 ring-[#0B0C10]" />
+                                                    ? <img loading="lazy" decoding="async" key={m._id} src={resized(m.avatar, 96)} alt={m.name} title={m.name} className="w-8 h-8 rounded-full object-cover ring-2 ring-[#0B0C10]" />
                                                     : <span key={m._id} title={m.name} className="w-8 h-8 rounded-full grid place-items-center bg-alpine-blue ring-2 ring-[#0B0C10] text-[11px] font-semibold">{m.name?.charAt(0)}</span>
                                             ))}
                                         </div>

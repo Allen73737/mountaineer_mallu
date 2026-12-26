@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -291,7 +292,7 @@ export const AdminDashboard = () => {
             <div className="p-3 shrink-0 border-t border-[var(--mm-line)]">
                 <div className={`flex items-center gap-3 rounded-2xl p-2 ${rail ? 'justify-center' : ''}`}>
                     {user.avatar ? (
-                        <img loading="lazy" decoding="async" src={user.avatar} alt="" className="w-9 h-9 rounded-full object-cover ring-1 ring-[var(--mm-line-strong)] shrink-0" />
+                        <img loading="lazy" decoding="async" src={resized(user.avatar, 96)} alt="" className="w-9 h-9 rounded-full object-cover ring-1 ring-[var(--mm-line-strong)] shrink-0" />
                     ) : (
                         <div className="w-9 h-9 rounded-full grid place-items-center shrink-0 bg-gradient-to-br from-alpine-blue to-alpine-navy ring-1 ring-[var(--mm-line-strong)] font-serif text-lg text-white">
                             {user.name.charAt(0)}

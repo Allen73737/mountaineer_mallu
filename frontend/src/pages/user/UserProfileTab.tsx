@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -159,7 +160,7 @@ export const UserProfileTab = () => {
                                 <div className="absolute inset-[-20px] rounded-full border border-alpine-glacier/10 border-solid animate-[spin_30s_linear_infinite_reverse]" />
                                 
                                 {profile?.avatar ? (
-                                    <img loading="lazy" decoding="async" src={profile.avatar} alt="Avatar" className="relative z-10 w-32 h-32 rounded-full object-cover shadow-[0_0_40px_rgba(163,201,226,0.3)] border-4 border-white dark:border-[#0A0D14]" />
+                                    <img loading="lazy" decoding="async" src={resized(profile.avatar, 256)} alt="Avatar" className="relative z-10 w-32 h-32 rounded-full object-cover shadow-[0_0_40px_rgba(163,201,226,0.3)] border-4 border-white dark:border-[#0A0D14]" />
                                 ) : (
                                     <div className="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-alpine-navy to-black flex items-center justify-center text-5xl font-black font-serif text-white shadow-[0_0_40px_rgba(163,201,226,0.3)] border-4 border-white dark:border-[#0A0D14]">
                                         {profile?.name.charAt(0)}

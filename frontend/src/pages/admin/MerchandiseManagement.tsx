@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Plus, Edit2, Trash2, Save, X, Tag, IndianRupee, UploadCloud } from 'lucide-react';
@@ -153,7 +154,7 @@ export const MerchandiseManagement = () => {
                                         </div>
                                     )}
                                     <div className="w-24 h-24 rounded-xl overflow-hidden shrink-0 relative bg-black/40">
-                                        <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-full h-full object-cover mix-blend-screen" />
+                                        <img loading="lazy" decoding="async" src={resized(item.image, 768)} alt={item.name} className="w-full h-full object-cover mix-blend-screen" />
                                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 backdrop-blur-sm">
                                             <button onClick={() => { setCurrentItem(item); setImageFile(null); setIsEditing(true); }} className="p-1.5 bg-white/20 rounded hover:bg-white/40 text-white transition-colors">
                                                 <Edit2 size={12} />

@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Backpack, Shield, Plus, Sparkles, Check, Trash2, Layers, Compass, Wind } from 'lucide-react';
@@ -151,7 +152,7 @@ export const UserGearVaultTab = () => {
                     {upcomingExpedition ? (
                         <div className="flex flex-col md:flex-row gap-6 relative z-10">
                             <div className="w-24 h-24 rounded-2xl overflow-hidden shrink-0 shadow-lg border border-white/10">
-                                <img loading="lazy" decoding="async" src={upcomingExpedition.image} alt="Expedition" className="w-full h-full object-cover" />
+                                <img loading="lazy" decoding="async" src={resized(upcomingExpedition.image, 1080)} alt="Expedition" className="w-full h-full object-cover" />
                             </div>
                             <div className="flex flex-col justify-center">
                                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alpine-navy/50 dark:text-white/50 mb-1 flex items-center gap-1">

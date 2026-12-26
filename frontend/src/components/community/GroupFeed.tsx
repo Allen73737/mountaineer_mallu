@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +45,7 @@ const RichText: React.FC<{ text: string; mentions?: any[] }> = ({ text, mentions
 };
 
 const Avatar: React.FC<{ person?: any; size?: number }> = ({ person, size = 40 }) => person?.avatar
-    ? <img loading="lazy" decoding="async" src={person.avatar} alt="" className="rounded-full object-cover shrink-0 ring-1 ring-[var(--mm-line)]" style={{ width: size, height: size }} />
+    ? <img loading="lazy" decoding="async" src={resized(person.avatar, 128)} alt="" className="rounded-full object-cover shrink-0 ring-1 ring-[var(--mm-line)]" style={{ width: size, height: size }} />
     : <span className="rounded-full shrink-0 grid place-items-center bg-gradient-to-br from-alpine-blue to-alpine-navy text-white font-serif" style={{ width: size, height: size, fontSize: size * 0.42 }}>{(person?.name || '?').charAt(0)}</span>;
 
 /**
@@ -419,7 +420,7 @@ export const GroupFeed: React.FC<{ group: any; posts: Post[]; setPosts: React.Di
                                 </header>
 
                                 {post.content && <p className="text-[15px] leading-relaxed text-[var(--mm-ink)]/90 whitespace-pre-wrap break-words"><RichText text={post.content} mentions={post.mentions} /></p>}
-                                {post.image && <img src={post.image} alt="" loading="lazy" decoding="async" className="mt-4 w-full max-h-[420px] object-cover rounded-2xl" />}
+                                {post.image && <img src={resized(post.image, 1080)} alt="" loading="lazy" decoding="async" className="mt-4 w-full max-h-[420px] object-cover rounded-2xl" />}
 
                                 <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
                                     <ReactionBar post={post} canReact={isMember} onReact={k => react(post._id, k)} />

@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, Save, Key, User, Mail, Camera, Phone, MapPin, Loader, Lock } from 'lucide-react';
@@ -130,7 +131,7 @@ export const AdminProfile = () => {
                         <div className="relative z-10 flex flex-col items-center text-center">
                             <div className="relative group mb-6">
                                 {profile?.avatar ? (
-                                    <img loading="lazy" decoding="async" src={profile.avatar} alt="Avatar" className="w-32 h-32 rounded-full object-cover shadow-2xl border-4 border-alpine-glacier/20" />
+                                    <img loading="lazy" decoding="async" src={resized(profile.avatar, 256)} alt="Avatar" className="w-32 h-32 rounded-full object-cover shadow-2xl border-4 border-alpine-glacier/20" />
                                 ) : (
                                     <div className="w-32 h-32 rounded-full bg-gradient-to-br from-alpine-navy to-[#0A0D14] flex items-center justify-center text-4xl font-bold text-white shadow-2xl border-4 border-alpine-glacier/20">
                                         {profile?.name.charAt(0)}

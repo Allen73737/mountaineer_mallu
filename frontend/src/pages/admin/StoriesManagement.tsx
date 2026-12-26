@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Plus, Edit2, Trash2, Save, X, Image as ImageIcon, Maximize2, Minimize2, Eye, EyeOff, MapPin, Calendar, User, ArrowLeft, UploadCloud, Wand2 } from 'lucide-react';
@@ -347,7 +348,7 @@ export const StoriesManagement = () => {
                                 <td className="p-5">
                                     <div className="flex items-center gap-4">
                                         <div className="relative shrink-0 group cursor-pointer" onClick={() => setSelectedImage(story.image)}>
-                                            <img loading="lazy" decoding="async" alt={story.title} src={story.image} className="w-12 h-12 rounded-lg object-cover" />
+                                            <img loading="lazy" decoding="async" alt={story.title} src={resized(story.image, 128)} className="w-12 h-12 rounded-lg object-cover" />
                                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
                                                 <Maximize2 size={12} className="text-white" />
                                             </div>

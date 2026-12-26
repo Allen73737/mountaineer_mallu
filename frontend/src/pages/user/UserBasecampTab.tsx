@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PenTool, Upload, Compass, Mountain, Award, MapPin, CalendarDays, ArrowUpRight, BookOpen, Image as ImageIcon, MessageCircle, TrendingUp, Route as RouteIcon, type LucideIcon } from 'lucide-react';
@@ -171,7 +172,7 @@ export const UserBasecampTab: React.FC = () => {
                             {stories.slice(0, 4).map((s: any) => (
                                 <li key={s._id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
                                     {s.coverImage || s.image
-                                        ? <img decoding="async" src={s.coverImage || s.image} alt="" loading="lazy" className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                                        ? <img decoding="async" src={resized(s.coverImage || s.image, 128)} alt="" loading="lazy" className="w-14 h-14 rounded-xl object-cover shrink-0" />
                                         : <span className="w-14 h-14 rounded-xl grid place-items-center bg-alpine-glacier/10 text-[var(--mm-glacier)] shrink-0"><BookOpen size={18} /></span>}
                                     <span className="min-w-0 flex-1">
                                         <span className="block font-medium truncate">{s.title}</span>

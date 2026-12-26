@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
@@ -185,7 +186,7 @@ export const Reviews = () => {
                                     <div className="flex items-center gap-3 mt-2">
                                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-alpine-glacier to-alpine-blue flex items-center justify-center text-white font-bold text-xs uppercase overflow-hidden border border-white/10">
                                             {current.author?.avatar ? (
-                                                <img loading="lazy" decoding="async" src={current.author.avatar} alt="avatar" className="w-full h-full object-cover" />
+                                                <img loading="lazy" decoding="async" src={resized(current.author.avatar, 256)} alt="avatar" className="w-full h-full object-cover" />
                                             ) : (
                                                 current.author?.name?.slice(0, 2)
                                             )}

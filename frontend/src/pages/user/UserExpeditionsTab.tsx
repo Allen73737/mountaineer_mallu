@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar as CalendarIcon, MapPin, Clock, Info, CheckCircle2, Bell, BellOff, Mountain, ArrowRight, Sparkles, Route, CloudSun, Backpack, Quote, Award, Medal, Crown } from 'lucide-react';
@@ -459,7 +460,7 @@ export const UserExpeditionsTab = () => {
                                     <div className="absolute inset-0 bg-gradient-to-r from-alpine-glacier/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                                     
                                     <div className="w-full md:w-32 h-48 md:h-32 rounded-2xl overflow-hidden shrink-0 shadow-[0_10px_30px_rgba(0,0,0,0.2)] relative">
-                                        <img loading="lazy" decoding="async" src={exp.eventId.image} alt={exp.eventId.title} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                                        <img loading="lazy" decoding="async" src={resized(exp.eventId.image, 1080)} alt={exp.eventId.title} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
                                         <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500" />
                                     </div>
                                     <div className="flex-1 w-full text-center md:text-left relative z-10">

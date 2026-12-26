@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -295,7 +296,7 @@ export const AdminOverview = () => {
                                 {data.recentUsers.map(u => (
                                     <li key={u.id} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
                                         {u.avatar
-                                            ? <img decoding="async" src={u.avatar} alt="" loading="lazy" className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--mm-line)]" />
+                                            ? <img decoding="async" src={resized(u.avatar, 96)} alt="" loading="lazy" className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--mm-line)]" />
                                             : <span className="w-10 h-10 rounded-full grid place-items-center bg-alpine-glacier/10 text-alpine-glacier font-serif text-lg">{u.name?.charAt(0)}</span>}
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-medium text-[var(--mm-ink)] truncate">{u.name}</p>

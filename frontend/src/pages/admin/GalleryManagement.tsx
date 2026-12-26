@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Image as ImageIcon, Check, X, Play, Trash2, UploadCloud, Maximize2, Minimize2, Eye, EyeOff, Edit2, Sparkles, Tag, Wand2, CheckCircle } from 'lucide-react';
@@ -211,7 +212,7 @@ export const GalleryManagement = () => {
                     {allItems.map(item => (
                         <div key={item._id} className="relative rounded-2xl overflow-hidden group premium-card">
                             <div className="aspect-square relative">
-                                {item.type === 'video' ? <video src={item.url} className="w-full h-full object-cover" muted /> : <img loading="lazy" decoding="async" alt={item.title || ""} src={item.url} className="w-full h-full object-cover" />}
+                                {item.type === 'video' ? <video src={item.url} className="w-full h-full object-cover" muted /> : <img loading="lazy" decoding="async" alt={item.title || ""} src={resized(item.url, 768)} className="w-full h-full object-cover" />}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/80 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3 backdrop-blur-[2px] lg:backdrop-blur-sm">
                                     <div className="flex items-center gap-2">
                                         <button onClick={() => handleAiTag(item._id)} disabled={taggingId === item._id} className="p-2.5 bg-purple-500/80 rounded-xl hover:bg-purple-500 text-white transition-colors shadow-lg disabled:opacity-40" title="AI Auto-Tag">

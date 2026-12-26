@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Users, Search, Trash2, Shield } from 'lucide-react';
@@ -121,7 +122,7 @@ export const UsersManagement = () => {
                                     <td className="p-5">
                                         <div className="flex items-center gap-4">
                                             <div className="w-10 h-10 rounded-full bg-alpine-navy flex items-center justify-center font-bold text-alpine-glacier border border-white/10 shrink-0">
-                                                {user.avatar ? <img loading="lazy" decoding="async" alt="" src={user.avatar} className="w-full h-full rounded-full object-cover" /> : user.name?.charAt(0)}
+                                                {user.avatar ? <img loading="lazy" decoding="async" alt="" src={resized(user.avatar, 128)} className="w-full h-full rounded-full object-cover" /> : user.name?.charAt(0)}
                                             </div>
                                             <div>
                                                 <p className="font-bold text-white">{user.name}</p>

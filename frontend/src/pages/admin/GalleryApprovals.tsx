@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Play, Maximize2 } from 'lucide-react';
@@ -100,7 +101,7 @@ export const GalleryApprovals = () => {
                                 {item.type === 'video' ? (
                                     <video src={item.url} className="w-full h-full object-cover" muted />
                                 ) : (
-                                    <img loading="lazy" decoding="async" alt={item.title || ""} src={item.url} className="w-full h-full object-cover" />
+                                    <img loading="lazy" decoding="async" alt={item.title || ""} src={resized(item.url, 768)} className="w-full h-full object-cover" />
                                 )}
                                 {item.type === 'video' && (
                                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><div className="bg-black/50 backdrop-blur-md p-3 rounded-full"><Play fill="white" size={20} /></div></div>

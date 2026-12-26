@@ -1,3 +1,4 @@
+import { resized } from '../../lib/img';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useAnimation, useInView, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Quote, ArrowRight } from 'lucide-react';
@@ -176,7 +177,7 @@ export const Pillars = () => {
                                 }}
                                 className="absolute w-64 md:w-80 h-[340px] md:h-[420px] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl border border-white/15 transform-gpu select-none"
                             >
-                                <img src={leader.image} alt={leader.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                                <img src={resized(leader.image, 768)} alt={leader.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent opacity-90" />
 
                                 <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-end text-white">
