@@ -13,7 +13,7 @@ const EASE_IN = [0.4, 0, 1, 1] as const;
 const EASE_IN_OUT_QUART = [0.76, 0, 0.24, 1] as const;
 // Whole scene change: cover, a short beat on the destination name, lift. Kept under a second so
 // navigation feels immediate while the veil still reads as a deliberate cut.
-const VEIL_S = 0.95;
+const VEIL_S = 0.5;
 
 // Destination name shown on the veil while the scene changes
 const ROUTE_TITLES: Record<string, [string, string]> = {
@@ -175,7 +175,7 @@ export const RouteTransition: React.FC<{ routeKey: string; children: React.React
                     initial={{ scaleX: 0, opacity: 1 }}
                     animate={{ scaleX: 1, opacity: 0 }}
                     exit={{ opacity: 0 }}
-                    transition={{ scaleX: { duration: 0.9, ease: EASE_OUT_EXPO }, opacity: { duration: 0.35, delay: 0.8 } }}
+                    transition={{ scaleX: { duration: 0.45, ease: EASE_OUT_EXPO }, opacity: { duration: 0.25, delay: 0.4 } }}
                     aria-hidden="true"
                 />
             </AnimatePresence>
@@ -246,9 +246,9 @@ export const RouteTransition: React.FC<{ routeKey: string; children: React.React
                     id="page-content"
                     tabIndex={-1}
                     className="outline-none"
-                    initial={{ opacity: 0, y: 40, scale: 0.985 }}
-                    animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.8, delay: 0.4, ease: EASE_OUT_EXPO } }}
-                    exit={{ opacity: 0, y: -16, scale: 0.99, transition: { duration: 0.3, ease: EASE_IN } }}
+                    initial={{ opacity: 0, y: 24, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.42, delay: 0.14, ease: EASE_OUT_EXPO } }}
+                    exit={{ opacity: 0, y: -10, scale: 0.995, transition: { duration: 0.18, ease: EASE_IN } }}
                 >
                     {children}
                 </motion.div>
