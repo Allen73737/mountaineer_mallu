@@ -9,7 +9,7 @@
 //    server sends the .br file when there is one.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
-import { brotliCompress, constants } from 'node:zlib';
+import { brotliCompress, gzip, constants } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -52,15 +52,22 @@ console.log(`✓ Pre-rendered ${Object.keys(PAGES).length} section pages with th
 
 const assets = path.join(dist, 'assets');
 const brotli = promisify(brotliCompress);
-let before = 0, after = 0;
+const gzipAsync = promisify(gzip);
+let before = 0, afterBr = 0, afterGz = 0;
 for (const name of (await readdir(assets)).filter(n => /\.(js|css|svg)$/.test(n))) {
     const source = await readFile(path.join(assets, name));
     if (source.length < 1024) continue;
-    const packed = await brotli(source, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: source.length } });
-    await writeFile(path.join(assets, `${name}.br`), packed);
-    before += source.length; after += packed.length;
+    const [packedBr, packedGz] = await Promise.all([
+        brotli(source, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: source.length } }),
+        gzipAsync(source, { level: constants.Z_BEST_COMPRESSION }),
+    ]);
+    await Promise.all([
+        writeFile(path.join(assets, `${name}.br`), packedBr),
+        writeFile(path.join(assets, `${name}.gz`), packedGz),
+    ]);
+    before += source.length; afterBr += packedBr.length; afterGz += packedGz.length;
 }
-console.log(`✓ Compressed scripts and styles: ${Math.round(before / 1024)} KB → ${Math.round(after / 1024)} KB`);
+console.log(`✓ Compressed scripts and styles: ${Math.round(before / 1024)} KB → ${Math.round(afterBr / 1024)} KB (br) / ${Math.round(afterGz / 1024)} KB (gz)`);
 
 const api = (process.env.SITEMAP_API_URL || process.env.VITE_API_URL || '').replace(/\/$/, '');
 if (api) {

@@ -82,6 +82,18 @@ const heroPreload = (image) => {
 const ROUTE = /^\/(?:([a-z]+)(?:\/([a-f0-9]{24}))?\/?)?$/;
 // Same key as lib/api.ts: endpoint + JSON of its params
 const dataKey = (endpoint, query) => endpoint + JSON.stringify(query || {});
+const isSectionOpen = (settings, key) => {
+    const status = settings.settings.sections?.[key];
+    return (status?.status ?? status ?? 'visible') === 'visible';
+};
+// Exact queries requested by the home page sections (keeps initial client round trips to zero)
+const HOME_PRELOADS = [
+    { section: 'stories', key: dataKey('/stories', { page: 1, limit: 10 }), load: () => call(listStories, { query: { page: 1, limit: 10 } }) },
+    { section: 'events', key: dataKey('/events', { page: 1, limit: 4 }), load: () => call(listEvents, { query: { page: 1, limit: 4 } }) },
+    { section: 'gallery', key: dataKey('/gallery', { page: 1, limit: 6 }), load: () => call(listApproved, { query: { page: 1, limit: 6 } }) },
+    { section: 'team', key: dataKey('/pillars'), load: () => call(getPillars) },
+    { section: 'reviews', key: dataKey('/reviews'), load: () => call(getApprovedReviews) },
+];
 
 const build = async (dist, reqPath, siteUrl, section, id) => {
     const source = id ? DETAILS[section] : LISTS[section];
@@ -93,10 +105,10 @@ const build = async (dist, reqPath, siteUrl, section, id) => {
 
     const template = path.join(dist, section && !id ? `${section}.html` : 'index.html');
     const preload = { '/settings{}': settings };
+    const maintenanceOn = !!settings.settings.maintenance?.enabled;
     // A section the admins have hidden (or not opened yet) must not show its content here either
-    const status = settings.settings.sections?.[section];
-    const open = !section || (status?.status ?? status ?? 'visible') === 'visible';
-    const show = !!data && open && !settings.settings.maintenance?.enabled;
+    const open = !section || isSectionOpen(settings, section);
+    const show = !!data && open && !maintenanceOn;
     let html = (id && show && await renderSharePage(template, reqPath, siteUrl, source.item(data)))
         || await fs.readFile(template, 'utf8');
     if (show) {
@@ -106,6 +118,10 @@ const build = async (dist, reqPath, siteUrl, section, id) => {
         html = id
             ? html.replace(/<!--ssr-->[\s\S]*?<!--\/ssr-->/, () => `<main class="ssr">${body}</main>`)
             : html.replace('<!--ssr-list-->', () => body);
+    } else if (!section && !id && !maintenanceOn) {
+        const visible = HOME_PRELOADS.filter(p => isSectionOpen(settings, p.section));
+        const rows = await Promise.all(visible.map(p => p.load()));
+        visible.forEach((p, idx) => { if (rows[idx] != null) preload[p.key] = rows[idx]; });
     }
     // "<" escaped so text inside the data can never close the script tag
     const json = JSON.stringify({ at: Date.now(), data: preload }).replace(/</g, '\\u003c');

@@ -50,6 +50,7 @@ const merchandiseSchema = new mongoose.Schema({
 });
 
 merchandiseSchema.index({ order: 1, createdAt: -1 });
+merchandiseSchema.index({ name: 'text' }, { name: 'merchandise_text_search' });
 
 const Merchandise = mongoose.model('Merchandise', merchandiseSchema);
 export default Merchandise;

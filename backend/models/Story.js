@@ -63,6 +63,7 @@ const storySchema = new mongoose.Schema({
 storySchema.index({ status: 1, createdAt: -1 });
 storySchema.index({ createdBy: 1, createdAt: -1 });
 storySchema.index({ createdAt: -1 });
+storySchema.index({ title: 'text', excerpt: 'text', region: 'text', author: 'text' }, { weights: { title: 10, region: 4, author: 3, excerpt: 2 }, name: 'story_text_search' });
 
 const Story = mongoose.model('Story', storySchema);
 export default Story;

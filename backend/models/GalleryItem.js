@@ -51,6 +51,7 @@ galleryItemSchema.index({ status: 1, createdAt: -1 });
 galleryItemSchema.index({ createdAt: -1 });
 // "My uploads" and passport counts
 galleryItemSchema.index({ uploadedBy: 1, createdAt: -1 });
+galleryItemSchema.index({ title: 'text' }, { name: 'gallery_text_search' });
 
 const GalleryItem = mongoose.model('GalleryItem', galleryItemSchema);
 export default GalleryItem;

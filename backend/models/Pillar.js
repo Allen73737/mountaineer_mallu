@@ -30,6 +30,7 @@ const pillarSchema = new mongoose.Schema({
 });
 
 pillarSchema.index({ order: 1, createdAt: 1 });
+pillarSchema.index({ name: 'text', role: 'text' }, { weights: { name: 10, role: 4 }, name: 'pillar_text_search' });
 
 const Pillar = mongoose.model('Pillar', pillarSchema);
 export default Pillar;

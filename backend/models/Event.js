@@ -85,6 +85,7 @@ eventSchema.index({ date: 1, createdAt: -1 });
 // Default listing order, and "my expeditions" (events a user is registered on)
 eventSchema.index({ createdAt: -1 });
 eventSchema.index({ participants: 1 });
+eventSchema.index({ title: 'text', location: 'text', type: 'text', description: 'text' }, { weights: { title: 10, location: 5, type: 3, description: 1 }, name: 'event_text_search' });
 
 const Event = mongoose.model('Event', eventSchema);
 export default Event;

@@ -139,7 +139,9 @@ export const invalidateOnWrite = (req, res, next) => {
     const json = res.json.bind(res);
     res.json = (body) => {
         if (res.statusCode >= 400) return json(body);
-        clearCache(`/api/${resource}`).finally(() => json(body));
+        const jobs = [clearCache(`/api/${resource}`)];
+        if (resource !== 'reviews') jobs.push(clearCache('/api/search'));
+        Promise.all(jobs).finally(() => json(body));
         return res;
     };
     next();

@@ -447,17 +447,28 @@ if (fs.existsSync(frontendDistPath)) {
     });
 
     // Scripts and styles were compressed at build time (frontend/scripts/postbuild.mjs): smaller than compressing
-    // per request, and no work for the server
+    // per request, and zero CPU work for the server. Prefers Brotli, falls back to pre-built Gzip.
     const assetsDir = path.join(frontendDistPath, 'assets');
-    const packed = new Set(fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir).filter(n => n.endsWith('.br')) : []);
+    const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
+    const packedBr = new Set(assetFiles.filter(n => n.endsWith('.br')));
+    const packedGz = new Set(assetFiles.filter(n => n.endsWith('.gz')));
     app.get('/assets/:file', (req, res, next) => {
         const { file } = req.params;
-        if (!packed.has(`${file}.br`)) return next();
+        const hasBr = packedBr.has(`${file}.br`);
+        const hasGz = packedGz.has(`${file}.gz`);
+        if (!hasBr && !hasGz) return next();
         res.vary('Accept-Encoding');
-        if (req.acceptsEncodings('br') !== 'br') return next();
-        res.type(path.extname(file));
-        res.setHeader('Content-Encoding', 'br');
-        res.sendFile(`${file}.br`, { root: assetsDir, maxAge: '1y', immutable: true });
+        if (hasBr && req.acceptsEncodings('br') === 'br') {
+            res.type(path.extname(file));
+            res.setHeader('Content-Encoding', 'br');
+            return res.sendFile(`${file}.br`, { root: assetsDir, maxAge: '1y', immutable: true });
+        }
+        if (hasGz && req.acceptsEncodings('gzip') === 'gzip') {
+            res.type(path.extname(file));
+            res.setHeader('Content-Encoding', 'gzip');
+            return res.sendFile(`${file}.gz`, { root: assetsDir, maxAge: '1y', immutable: true });
+        }
+        return next();
     });
 
     app.use(express.static(frontendDistPath, {
