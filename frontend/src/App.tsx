@@ -85,7 +85,7 @@ const AuditLog = lazy(() => import('./pages/admin/AuditLog').then(m => ({ defaul
 const SectionRoute = ({ sectionKey, label, children }: { sectionKey: string; label: string; children: React.ReactNode }) => {
     const settings = useSiteSettings(s => s.settings);
     const loaded = useSiteSettings(s => s.loaded);
-    if (!loaded) return null;
+    if (!loaded) return <RouteSuspenseSkeleton />;
     const sectionConfig = settings.sections[sectionKey];
     if (sectionConfig && sectionConfig.status === 'hidden') return <Navigate to="/" replace />;
     if (sectionConfig && sectionConfig.status === 'coming_soon') return <ComingSoon sectionName={label} />;

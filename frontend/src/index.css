@@ -527,16 +527,13 @@ html[lang="ml"] :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[10\
 .film-grain::after {
   content: '';
   position: fixed;
-  /* Slightly oversized so the stepped jitter (max ±4%) never exposes an edge */
-  inset: -10%;
+  inset: 0;
   z-index: 9998;
   pointer-events: none;
   opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 220px 220px;
-  /* Compositor-only: a stepped translate makes the grain "boil" like real film stock */
-  animation: grain-boil 0.9s steps(6) infinite;
-  will-change: transform;
+  /* Static grain avoids recompositing the entire viewport ~7x/s while keeping the Kodak texture */
 }
 
 .dark .film-grain::after,

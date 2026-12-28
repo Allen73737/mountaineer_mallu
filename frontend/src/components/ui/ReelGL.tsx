@@ -162,10 +162,15 @@ export const useReelGL = (
 
             // Pointer for hover ripples
             let mouse = { x: -1, y: -1 };
-            const onMove = (e: PointerEvent) => { mouse = { x: e.clientX, y: e.clientY }; };
-            const onLeave = () => { mouse = { x: -1, y: -1 }; };
+            let dirty = true;
+            let anyHovering = false;
+            const markDirty = () => { dirty = true; };
+            const onMove = (e: PointerEvent) => { mouse = { x: e.clientX, y: e.clientY }; dirty = true; };
+            const onLeave = () => { mouse = { x: -1, y: -1 }; dirty = true; };
             stageEl.addEventListener('pointermove', onMove);
             stageEl.addEventListener('pointerleave', onLeave);
+            window.addEventListener('scroll', markDirty, { passive: true });
+            window.addEventListener('resize', markDirty, { passive: true });
 
             let velocity = 0;
             let visible = false;
@@ -175,13 +180,17 @@ export const useReelGL = (
             const loop = () => {
                 if (!visible) return;
                 const readyCount = items.reduce((n, it) => n + (it.ready ? 1 : 0), 0);
-                const hostRect = host.getBoundingClientRect();
                 const target = Math.max(-1, Math.min(1, ((lenis?.velocity ?? 0) / 45) + dragVelocity.current / 40));
+                // Avoid reading getBoundingClientRect() on every frame when the reel is completely at rest
+                if (!dirty && !anyHovering && Math.abs(target) < 0.001 && Math.abs(velocity) < 0.001 && readyCount === drawnReady) return;
+                dirty = false;
+                const hostRect = host.getBoundingClientRect();
                 velocity += (target - velocity) * 0.12;
                 dragVelocity.current *= 0.9;
                 const t = (performance.now() - start) / 1000;
 
                 let anyShown = false;
+                let stillHovering = false;
                 // Skip the draw when nothing moved: frame positions, speed and hover all at rest
                 let animating = Math.abs(velocity) > 0.001;
                 let layout = `${W}x${H}`;
@@ -198,7 +207,7 @@ export const useReelGL = (
                     const inside = mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom;
                     it.hover += ((inside ? 1 : 0) - it.hover) * 0.08;
                     // The hover ripple is time-based, so a hovered frame keeps drawing
-                    if (inside || it.hover > 0.002) animating = true;
+                    if (inside || it.hover > 0.002) { animating = true; stillHovering = true; }
                     const u = it.program.uniforms;
                     u.uPlane.value = [r.width, r.height];
                     u.uVelocity.value = velocity;
@@ -207,6 +216,7 @@ export const useReelGL = (
                     if (inside) u.uMouse.value = [(mouse.x - r.left) / r.width, 1 - (mouse.y - r.top) / r.height];
                     it.img.dataset.glHidden = '';
                 }
+                anyHovering = stillHovering;
                 if (!animating && layout === lastLayout && readyCount === drawnReady) return;
                 lastLayout = layout;
                 drawnReady = readyCount;
@@ -223,7 +233,7 @@ export const useReelGL = (
             // below then cost one layout that the browser needed anyway, and the planes match the DOM exactly
             frameloop.postRender(loop, true);
 
-            const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '10% 0px' });
+            const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) dirty = true; }, { rootMargin: '10% 0px' });
             io.observe(stageEl);
 
             return () => {
@@ -231,6 +241,8 @@ export const useReelGL = (
                 cancelFrame(loop);
                 io.disconnect();
                 window.removeEventListener('resize', resize);
+                window.removeEventListener('resize', markDirty);
+                window.removeEventListener('scroll', markDirty);
                 stageEl.removeEventListener('pointermove', onMove);
                 stageEl.removeEventListener('pointerleave', onLeave);
                 items.forEach(it => { delete it.img.dataset.glHidden; });

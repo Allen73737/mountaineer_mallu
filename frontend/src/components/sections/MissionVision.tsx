@@ -2,6 +2,8 @@ import { useMemo, useRef } from 'react';
 import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { sceneImages, getHeroImageUrl } from '../../data/peaks';
+import { useDeviceOptimization } from '../../lib/deviceOptimization';
+import { useQuality } from '../../lib/quality';
 
 const BACKDROP = sceneImages.missionDay;
 // Dark mode swaps in a night range; the hidden one never loads because both are lazy
@@ -48,13 +50,16 @@ const Chapter = ({ index, title, accent, rule }: { index: string; title: string;
 export const MissionVision = () => {
     const { t } = useTranslation();
     const reduce = useReducedMotion();
+    const { isMobile, isTouch } = useDeviceOptimization();
+    const noIris = useQuality(s => s.tier) !== 'high' || isMobile || isTouch;
     const ref = useRef<HTMLElement>(null);
     const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
     const imageScale = useTransform(p, [0, 1], [1.06, 1.34]);
     const imageY = useTransform(p, [0, 1], ['0%', '-5%']);
     const frame = useTransform(p, [0, 0.1, 0.9, 1], [1, 0, 0, 1]);
-    const clipPath = useTransform(frame, f => (f <= 0 ? 'none' : `inset(${(f * 7).toFixed(2)}% ${(f * 4).toFixed(2)}% round ${(f * 36).toFixed(1)}px)`));
+    // Full-screen clip-path repaints the sticky viewport every scroll tick; keep it for high-tier desktop only
+    const clipPath = useTransform(frame, f => (noIris || f <= 0 ? 'none' : `inset(${(f * 7).toFixed(2)}% ${(f * 4).toFixed(2)}% round ${(f * 36).toFixed(1)}px)`));
 
     const missionOpacity = useTransform(p, [0, 0.44, 0.52], [1, 1, 0]);
     const missionY = useTransform(p, [0.44, 0.52], [0, -48]);
@@ -88,8 +93,8 @@ export const MissionVision = () => {
     return (
         <section ref={ref} id="mission" className="relative h-[260vh] md:h-[320vh]">
             <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-                {/* Backdrop: slow push-in inside an irising frame */}
-                <motion.div style={{ clipPath }} className="absolute inset-0 bg-[#061A31]">
+                {/* Backdrop: slow push-in inside an irising frame (high-tier desktop) */}
+                <motion.div style={noIris ? undefined : { clipPath }} className="absolute inset-0 bg-[#061A31]">
                     {([[BACKDROP, 'dark:hidden'], [NIGHT_BACKDROP, 'hidden dark:block']] as const).map(([slide, visibility]) => (
                         <motion.img
                             key={slide.src}

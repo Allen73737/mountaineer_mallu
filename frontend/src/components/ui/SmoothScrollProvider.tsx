@@ -109,11 +109,16 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
         window.addEventListener('resize', handleResize, { passive: true });
         window.addEventListener('orientationchange', handleResize, { passive: true });
 
-        // Observe DOM mutations / dynamic height expansions (accordion expansions, image loads, skeletal resolves)
+        // Observe DOM mutations / dynamic height expansions (coalesced to once per animation frame)
         let resizeObserver: ResizeObserver | null = null;
+        let resizeRaf = 0;
         if (typeof ResizeObserver !== 'undefined' && document.documentElement) {
             resizeObserver = new ResizeObserver(() => {
-                lenis.resize();
+                if (resizeRaf) return;
+                resizeRaf = requestAnimationFrame(() => {
+                    resizeRaf = 0;
+                    lenis.resize();
+                });
             });
             resizeObserver.observe(document.documentElement);
         }
@@ -126,6 +131,7 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
         return () => {
             cancelFrame(raf);
+            if (resizeRaf) cancelAnimationFrame(resizeRaf);
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
             if (resizeTimeout) clearTimeout(resizeTimeout);
             window.removeEventListener('resize', handleResize);
