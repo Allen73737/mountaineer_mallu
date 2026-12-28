@@ -8,6 +8,7 @@ import { reviewsApi } from '../../lib/api';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useToast } from '../ui/Toast';
 import { LanguageInput } from '../ui/LanguageInput';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 
 const FALLBACK_REVIEWS = [
@@ -109,7 +110,7 @@ export const Reviews = () => {
     const current = reviews[index];
 
     return (
-        <section ref={sectionRef} className="py-24 md:py-36 px-6 md:px-12 bg-transparent dark:bg-transparent text-alpine-navy dark:text-alpine-snow overflow-hidden relative min-h-[500px] contain-layout">
+        <section ref={sectionRef} className="py-16 md:py-36 px-6 md:px-12 bg-transparent dark:bg-transparent text-alpine-navy dark:text-alpine-snow overflow-hidden relative min-h-[500px] contain-layout">
             {ToastComponent}
 
             {/* Background massive typography */}
@@ -121,7 +122,7 @@ export const Reviews = () => {
             <div className="absolute top-1/3 left-1/4 w-[30vw] h-[30vw] rounded-full opacity-[0.03] pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(163,201,226,0.8) 0%, transparent 60%)' }} />
 
             <div className="w-full max-w-5xl mx-auto relative z-10 text-center">
-                <div className="mb-12 md:mb-16">
+                <Reveal className="mb-12 md:mb-16">
                     <p className="text-alpine-blue dark:text-alpine-glacier text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3 md:mb-4">Testimonials</p>
                     <h2 className="cine-title has-lines text-4xl md:text-6xl lg:text-[5rem] font-serif font-normal tracking-tight mb-4 md:mb-6 text-alpine-navy dark:text-alpine-snow [text-shadow:0_1px_2px_rgba(0,0,0,0.12)] leading-none m-0"><LineReveal>Words from the Summit</LineReveal></h2>
                     <div className="w-16 md:w-24 h-[2px] bg-gradient-to-r from-alpine-blue to-alpine-glacier dark:from-alpine-sunrise dark:to-alpine-gold mx-auto mb-6 md:mb-8" />
@@ -138,9 +139,9 @@ export const Reviews = () => {
                         <Plus size={16} className="group-hover:rotate-90 transition-transform duration-300" />
                         Write a Review
                     </button>
-                </div>
+                </Reveal>
 
-                <div className="relative h-72 md:h-80 flex items-center justify-center">
+                <Reveal from="zoom" className="relative h-72 md:h-80 flex items-center justify-center">
                     {loading ? (
                         <Loader2 className="animate-spin text-alpine-glacier" size={32} />
                     ) : reviews.length === 0 ? (
@@ -200,17 +201,17 @@ export const Reviews = () => {
                             </motion.div>
                         </AnimatePresence>
                     )}
-                </div>
+                </Reveal>
 
                 {/* Pagination Dots */}
                 {reviews.length > 1 && (
-                    <div className="flex justify-center items-center gap-2 md:gap-3 mt-12 md:mt-16">
+                    <Reveal className="flex justify-center items-center gap-2 md:gap-3 mt-12 md:mt-16">
                         {reviews.map((_, i) => (
                             <button
                                 key={i}
                                 onClick={() => setIndex(i)}
                                 aria-label={`Show review ${i + 1}`}
-                                className="tap-dot relative p-1.5"
+                                className="tap-dot relative p-2.5 md:p-1.5"
                             >
                                 <div className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full transition duration-500 ${i === index ? 'bg-alpine-blue dark:bg-alpine-sunrise scale-125' : 'bg-black/15 dark:bg-white/15'}`} />
                                 {i === index && (
@@ -222,7 +223,7 @@ export const Reviews = () => {
                                 )}
                             </button>
                         ))}
-                    </div>
+                    </Reveal>
                 )}
             </div>
 

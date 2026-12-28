@@ -42,7 +42,7 @@ export const DynamicLogo: React.FC<DynamicLogoProps> = ({
 
             {/* 2. Text Logo (Right) — Instant Native HTML Paint */}
             {showText && (
-                <div className="h-[110%] z-0 -ml-2 flex items-center aspect-[140/48] flex-shrink-0">
+                <div className="h-[110%] z-0 -ml-2 flex items-center aspect-[140/48] shrink min-w-0">
                     <img
                         src="/logos/text-logo.webp"
                         alt="Mountaineer Mallu Text"

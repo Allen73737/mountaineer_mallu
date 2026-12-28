@@ -240,6 +240,9 @@ const Scene = ({ progress, camps, segments, detail, active, dark }: { progress: 
         const cam = camera as THREE.PerspectiveCamera;
         if (size.width >= 1024) cam.setViewOffset(size.width, size.height, -size.width * 0.16, 0, size.width, size.height);
         else cam.clearViewOffset();
+        // Tall phone screens would only see a sliver of the mountain: widen the view to keep about 30° across
+        const aspect = size.width / Math.max(1, size.height);
+        cam.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(15)) / aspect)), 38, 60);
         cam.updateProjectionMatrix();
     }, [camera, size.width, size.height]);
 
@@ -271,7 +274,8 @@ const Scene = ({ progress, camps, segments, detail, active, dark }: { progress: 
         const height = THREE.MathUtils.lerp(3.8, 6, p);
         const desired = new THREE.Vector3(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
         camera.position.lerp(desired, 1 - Math.exp(-3 * delta));
-        look.current.lerp(new THREE.Vector3(head.x * 0.35, THREE.MathUtils.lerp(2.2, head.y, 0.55), head.z * 0.35), 1 - Math.exp(-3 * delta));
+        const follow = size.width < size.height ? 0.7 : 0.35; // narrow screens track the climber more closely
+        look.current.lerp(new THREE.Vector3(head.x * follow, THREE.MathUtils.lerp(2.2, head.y, 0.55), head.z * follow), 1 - Math.exp(-3 * delta));
         camera.lookAt(look.current);
 
         // Keep drawing until the climb, camera and camp lights have come to rest

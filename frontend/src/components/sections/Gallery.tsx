@@ -9,6 +9,7 @@ import { useQuality, atLeast } from '../../lib/quality';
 import { useTranslation } from 'react-i18next';
 import { PremiumVideoPlayer } from '../ui/PremiumVideoPlayer';
 import { Magnetic } from '../ui/Magnetic';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 import { useLiveContent } from '../../lib/useLiveContent';
 import { galleryApi } from '../../lib/api';
@@ -57,14 +58,14 @@ const Frame = ({ item, index, count, progress, onOpen }: { item: Media; index: n
 
     return (
         <motion.div style={{ scale }} className="relative shrink-0 w-[78vw] sm:w-[60vw] md:w-[46vw] lg:w-[38vw] max-w-[640px] flex flex-col">
-            <div className="flex justify-between font-mono text-[10px] tracking-[0.3em] text-white/45 px-1 mb-2">
+            <div className="flex justify-between font-mono text-[11px] tracking-[0.2em] md:tracking-[0.3em] text-white/45 px-1 mb-2">
                 <span>FR {pad(item.id)}</span>
                 <span>{item.type === 'video' ? 'REEL' : 'STILL'} · 35MM</span>
             </div>
             <Link
                 to="/gallery"
                 data-cursor={item.type === 'video' ? 'play' : 'view'}
-                className={`relative block aspect-[4/3] rounded-md overflow-hidden ring-1 ring-white/10 ${item.type === 'video' ? 'bg-black' : ''}`}
+                className={`relative block aspect-[4/5] max-h-[min(50svh,calc(100svh-26rem))] sm:max-h-[calc(100svh-27.5rem)] sm:aspect-[4/3] w-full rounded-md overflow-hidden ring-1 ring-white/10 ${item.type === 'video' ? 'bg-black' : ''}`}
                 aria-label={`${item.title} — view full screen`}
                 onClick={e => {
                     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -226,7 +227,7 @@ export const Gallery = () => {
 
     const header = (
         <div className="w-full max-w-[1600px] mx-auto px-4 md:px-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-5 md:gap-8">
-            <div>
+            <Reveal>
                 <p className="text-alpine-glacier dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3">
                     {t('gallery.captured_moments', 'Captured Moments')}
                 </p>
@@ -236,8 +237,8 @@ export const Gallery = () => {
                 <p className="text-white/70 font-light max-w-xl text-base md:text-lg">
                     {t('gallery.subtitle', 'Glimpses into the raw beauty of our climbs. Real moments, unstaged and breathtaking.')}
                 </p>
-            </div>
-            <div className="flex items-center gap-6">
+            </Reveal>
+            <Reveal from="right" delay={120} className="flex items-center gap-6">
                 <span className="hidden md:block font-mono text-xs tracking-[0.3em] text-white/50">
                     <span className="text-white">{frameLabel}</span> / {pad(media.length)}
                 </span>
@@ -250,7 +251,7 @@ export const Gallery = () => {
                         <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
                     </Link>
                 </Magnetic>
-            </div>
+            </Reveal>
         </div>
     );
 
@@ -280,12 +281,14 @@ export const Gallery = () => {
             className="relative z-10 text-white"
             style={{ height: `calc(100svh + ${travel}px)` }}
         >
-            <div ref={stageRef} className={`${sectionClass} sticky top-0 h-[100svh] overflow-hidden flex flex-col justify-center gap-8 md:gap-10 py-20`}>
-                <div ref={glHostRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />
+            <div ref={stageRef} className={`${sectionClass} sticky top-0 h-[100svh] overflow-hidden flex flex-col justify-center gap-6 md:gap-10 pt-20 pb-8 md:py-20`}>
+                <div ref={glHostRef} aria-hidden="true" className="reel-gl absolute inset-0 pointer-events-none" />
                 {header}
 
                 {/* The reel */}
-                <div
+                <Reveal
+                    from="zoom"
+                    data-reel=""
                     className="relative select-none cursor-grab active:cursor-grabbing"
                     onPointerDown={onPointerDown}
                     onPointerMove={onPointerMove}
@@ -309,15 +312,15 @@ export const Gallery = () => {
                         <div className="shrink-0 w-[calc(11vw-1.25rem)] sm:w-[calc(20vw-1.25rem)] md:w-[calc(27vw-2rem)] lg:w-[calc(50vw-min(19vw,320px)-2rem)]" aria-hidden="true" />
                     </motion.div>
                     <div className="film-sprockets mt-3" aria-hidden="true" />
-                </div>
+                </Reveal>
 
-                {/* Reel progress */}
-                <div className="w-full max-w-[1600px] mx-auto px-4 md:px-12">
+                {/* Reel progress. It fades in place: moved down it would sit outside the clipped stage and never count as visible */}
+                <Reveal from="fade" enter={0} className="w-full max-w-[1600px] mx-auto px-4 md:px-12">
                     <div className="relative h-px bg-white/15 overflow-hidden">
                         <motion.div style={{ scaleX: scrollYProgress }} className="absolute inset-0 origin-left bg-gradient-to-r from-alpine-glacier via-alpine-sunrise to-alpine-gold" />
                     </div>
                     <p className="hidden md:block mt-3 font-mono text-[10px] uppercase tracking-[0.3em] text-white/40">Drag the reel · click a frame</p>
-                </div>
+                </Reveal>
             </div>
             <AnimatePresence>
                 {open && <ReelLightbox key={open.item.id} item={open.item} from={open.el} onClose={() => setOpen(null)} />}

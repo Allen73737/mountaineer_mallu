@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { Odometer } from './Odometer';
 import { peaksData } from '../../data/peaks';
 import { useAuthStore } from '../../store/useAuthStore';
+import { Reveal } from './Reveal';
 
 const FOUNDED = 2022;
 const elevations = peaksData.map(p => parseInt(p.elevation.replace(/[^0-9]/g, ''), 10) || 0);
@@ -41,25 +42,26 @@ export const SummitFinale = () => {
     ];
 
     return (
-        <div className="relative w-full pt-16 md:pt-24">
+        <div className="relative w-full pt-4 md:pt-24">
             {/* Stats band */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-y-10 border-y border-white/10 py-10 md:py-12">
                 {stats.map((s, i) => (
-                    <div key={s.label} className={`flex flex-col items-center text-center gap-2 ${i > 0 ? 'md:border-l md:border-white/10' : ''}`}>
+                    <Reveal key={s.label} delay={i * 70} className={`flex flex-col items-center text-center gap-2 ${i > 0 ? 'md:border-l md:border-white/10' : ''}`}>
                         <Odometer value={s.value} suffix={s.suffix} className="font-serif text-5xl md:text-7xl text-white" />
-                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/50">{s.label}</span>
-                    </div>
+                        <span className="font-mono text-[11px] uppercase tracking-[0.2em] md:tracking-[0.3em] text-white/50 px-2">{s.label}</span>
+                    </Reveal>
                 ))}
             </div>
 
             {/* Summit readout + flag */}
-            <div className="mt-16 md:mt-24 flex flex-col md:flex-row items-center md:items-end justify-between gap-10">
-                <div className="text-center md:text-left">
+            <div className="mt-12 md:mt-24 flex flex-col md:flex-row items-center md:items-end justify-between gap-10">
+                <Reveal from="left" className="text-center md:text-left">
                     <p className="font-mono text-[10px] md:text-xs uppercase tracking-[0.4em] text-alpine-sunrise mb-3">Summit reached</p>
                     <Odometer value={HIGHEST} suffix={' m'} className="font-mono text-5xl md:text-7xl text-white tracking-tight" duration={2.4} />
                     <p className="mt-3 font-serif italic text-xl md:text-2xl text-white/65">You made it to the bottom. That's the top.</p>
-                </div>
+                </Reveal>
 
+                <Reveal from="right" delay={100}>
                 <div ref={flagRef} className="flex items-end gap-4">
                     <div className={`summit-flag ${flagIn ? 'is-planted' : ''}`} aria-hidden="true">
                         <svg viewBox="0 0 60 90" className="w-12 h-[72px] overflow-visible">
@@ -78,6 +80,7 @@ export const SummitFinale = () => {
                         </span>
                     </Link>
                 </div>
+                </Reveal>
             </div>
 
             {/* Wordmark rising from behind the ridge */}

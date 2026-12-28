@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useInView, useAnimation, Variants } from 'framer-motion';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Users, MapPin, ArrowRight, ShieldCheck, Compass, Mountain, Map, Snowflake } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ImageWithSkeleton } from '../ui/Skeleton';
 import { Magnetic } from '../ui/Magnetic';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 
 const GROUPS = [
@@ -63,15 +64,6 @@ export const CommunityPreview = () => {
     const total = GROUPS.length;
     const sectionRef = useRef(null);
     const isInView = useInView(sectionRef, { margin: "-10%" });
-    const controls = useAnimation();
-
-    useEffect(() => {
-        if (isInView) {
-            controls.start('visible');
-        } else {
-            controls.start('hidden');
-        }
-    }, [isInView, controls]);
 
     // Auto-cycle logic
     useEffect(() => {
@@ -87,22 +79,6 @@ export const CommunityPreview = () => {
     const activeGroup = GROUPS[activeIndex];
     const ActiveIcon = activeGroup.icon;
 
-    // Animation Variants
-    const fadeUp: Variants = {
-        hidden: { opacity: 0, y: 30, transition: { duration: 0.5 } },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } }
-    };
-    
-    const fadeUpDelayed: Variants = {
-        hidden: { opacity: 0, y: 30, transition: { duration: 0.5 } },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.2, ease: "easeOut" } }
-    };
-
-    const scaleIn: Variants = {
-        hidden: { opacity: 0, scale: 0.95, transition: { duration: 0.5 } },
-        visible: { opacity: 1, scale: 1, transition: { duration: 1, delay: 0.3, ease: "easeOut" } }
-    };
-
     return (
         <section 
             id="community" 
@@ -114,18 +90,13 @@ export const CommunityPreview = () => {
             onTouchEnd={() => setIsHovered(false)}
         >
             {/* Ambient Lighting behind the monolith */}
-            <div className="absolute top-1/2 left-1/4 w-[40vw] h-[40vw] rounded-full bg-alpine-glacier/10 blur-[120px] -translate-y-1/2 -translate-x-1/2 pointer-events-none" />
+            <div className="absolute top-1/2 left-1/4 w-[40vw] h-[40vw] rounded-full bg-alpine-glacier/10 blur-[60px] md:blur-[120px] -translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
             <div className="w-full max-w-[1600px] mx-auto">
                 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 md:mb-12 relative z-20">
-                    <motion.div 
-                        variants={fadeUp}
-                        initial="hidden"
-                        animate={controls}
-                        className="max-w-2xl"
-                    >
+                    <Reveal className="max-w-2xl">
                         <p className="text-alpine-glacier dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3">
                             {t('community.join_brotherhood', 'Join the community')}
                         </p>
@@ -135,36 +106,28 @@ export const CommunityPreview = () => {
                         <p className="text-white/60 font-light text-lg md:text-2xl leading-relaxed">
                             {t('community.subtitle', 'Join specialized factions. Coordinate expeditions, share intelligence, and find your ropemates.')}
                         </p>
-                    </motion.div>
+                    </Reveal>
                     
-                    <motion.div
-                        variants={fadeUpDelayed}
-                        initial="hidden"
-                        animate={controls}
-                    >
-                        <Magnetic className="hidden md:block" glow="rgba(163,201,226,0.5)">
+                    <Reveal from="right" delay={120}>
+                        <Magnetic className="inline-block" glow="rgba(163,201,226,0.5)">
                         <Link
                             to="/community"
-                            className="flex items-center gap-4 group text-white hover:text-black bg-white/5 hover:bg-white transition duration-500 border border-white/20 hover:border-white px-8 py-4 rounded-full"
+                            className="flex items-center gap-4 group text-white hover:text-black bg-white/5 hover:bg-white transition duration-500 border border-white/20 hover:border-white px-6 py-3 md:px-8 md:py-4 rounded-full"
                         >
                             <span className="font-bold tracking-wide uppercase text-xs tracking-[0.2em]">Enter Hub</span>
                             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                         </Link>
                         </Magnetic>
-                    </motion.div>
+                    </Reveal>
                 </div>
 
                 {/* 3D Typography Wheel Layout */}
-                <motion.div 
-                    variants={scaleIn}
-                    initial="hidden"
-                    animate={controls}
-                    className="w-full flex flex-col lg:flex-row items-center gap-10 lg:gap-8 min-h-[660px] lg:min-h-0 lg:h-[550px] relative"
-                >
+                <div className="w-full flex flex-col lg:flex-row items-center gap-6 lg:gap-8 lg:min-h-0 lg:h-[550px] relative">
                     
                     {/* Left: 3D Text Cylinder */}
-                    <div 
-                        className="w-full lg:w-3/5 h-[260px] sm:h-[300px] lg:h-full relative flex items-center justify-start overflow-hidden lg:overflow-visible mask-vertical-fade z-20"
+                    <Reveal
+                        from="left"
+                        className="w-full lg:w-3/5 h-[230px] sm:h-[300px] lg:h-full relative flex items-center justify-start overflow-hidden lg:overflow-visible mask-vertical-fade z-20"
                         style={{ perspective: '1200px' }}
                     >
                         <div className="relative w-full h-[300px] flex items-center" style={{ transformStyle: 'preserve-3d' }}>
@@ -212,11 +175,11 @@ export const CommunityPreview = () => {
                                 );
                             })}
                         </div>
-                    </div>
+                    </Reveal>
 
                     {/* Right: The Cinematic Glassmorphic Portal */}
-                    <div className="w-full lg:w-2/5 h-[340px] sm:h-[380px] lg:h-full relative flex items-center justify-center pointer-events-none z-10">
-                        <div className="w-full max-w-[450px] aspect-[4/5] lg:h-[90%] relative rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl border border-white/10 group pointer-events-auto">
+                    <Reveal from="zoom" delay={120} className="w-full lg:w-2/5 lg:h-full relative flex items-center justify-center pointer-events-none z-10">
+                        <div className="w-full max-w-[450px] aspect-[4/5] max-lg:max-h-[62svh] lg:h-[90%] relative rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl border border-white/10 group pointer-events-auto">
                             
                             <AnimatePresence mode="wait">
                                 <motion.div
@@ -238,7 +201,7 @@ export const CommunityPreview = () => {
                             </AnimatePresence>
 
                             {/* Portal Content Overlay */}
-                            <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-between z-10 pointer-events-none">
+                            <div className="absolute inset-0 p-6 md:p-10 flex flex-col justify-between z-10 pointer-events-none">
                                 <div className="flex justify-between items-start">
                                     <div className="bg-black/40 backdrop-blur-md p-3 rounded-2xl border border-white/20">
                                         <ActiveIcon size={24} className="text-white" />
@@ -266,8 +229,8 @@ export const CommunityPreview = () => {
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </motion.div>
+                    </Reveal>
+                </div>
 
             </div>
 

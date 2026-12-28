@@ -4,6 +4,7 @@ import { ShoppingBag, ArrowRight, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
 import { usersApi } from '../../lib/api';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 import { srcSetFor } from '../../lib/img';
 
@@ -155,42 +156,32 @@ export const Merch = () => {
 
             <div className="w-full max-w-[1600px] mx-auto relative z-10 mb-16 md:mb-0">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-24 gap-6 md:gap-8">
-                    <div>
-                        <motion.p
-                            initial={{ opacity: 0, y: 10 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.6 }}
-                            className="text-alpine-blue dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3"
-                        >
+                    <Reveal from="left">
+                        <p className="text-alpine-blue dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3">
                             Summit Gear
-                        </motion.p>
-                        <motion.h2
-                            initial={{ opacity: 0, x: -50 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1 }}
-                            className="cine-title has-lines text-4xl md:text-6xl lg:text-7xl font-serif text-alpine-navy dark:text-alpine-snow"
-                        >
+                        </p>
+                        <h2 className="cine-title has-lines text-4xl md:text-6xl lg:text-7xl font-serif text-alpine-navy dark:text-alpine-snow">
                             <LineReveal>The Equipment</LineReveal>
-                        </motion.h2>
+                        </h2>
                         <p className="text-alpine-navy/60 dark:text-alpine-snow/60 mt-3 md:mt-4 text-base md:text-xl max-w-md">Engineered for the extremes. Worn by the best.</p>
-                    </div>
+                    </Reveal>
 
+                    <Reveal from="right" delay={120}>
                     <Link to="/shop" className="group flex items-center gap-3">
                         <span className="text-sm md:text-base font-medium text-alpine-navy dark:text-alpine-snow group-hover:text-alpine-blue dark:group-hover:text-alpine-sunrise transition-colors">Browse All</span>
                         <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-alpine-blue dark:bg-alpine-sunrise text-white flex items-center justify-center hover:scale-110 transition shadow-[0_0_30px_rgba(74,106,140,0.3)] dark:shadow-[0_0_30px_rgba(226,160,113,0.3)] group-hover:shadow-[0_0_40px_rgba(74,106,140,0.5)] dark:group-hover:shadow-[0_0_40px_rgba(226,160,113,0.5)]">
                             <ShoppingBag size={20} />
                         </div>
                     </Link>
+                    </Reveal>
                 </div>
             </div>
 
             {/* Mobile: Horizontal scrollable product cards */}
-            <div className="md:hidden w-full relative z-20">
+            <Reveal from="group" className="md:hidden w-full relative z-20">
                 <div ref={scrollRef} className="flex gap-4 overflow-x-auto hide-scrollbar snap-x snap-mandatory pb-6 px-2">
-                    {PRODUCTS.map((product) => (
-                        <div key={product.id} className="min-w-[240px] snap-start flex-shrink-0">
+                    {PRODUCTS.map((product, i) => (
+                        <div key={product.id} data-rv="right" style={{ ['--rv-delay' as string]: `${Math.min(i, 2) * 90}ms` }} className="min-w-[240px] snap-start flex-shrink-0">
                             <TiltCard className="premium-card-light dark:premium-card rounded-2xl overflow-hidden border border-black/5 dark:border-white/[0.06] h-full shadow-lg group-hover:shadow-2xl">
                                 <div className="reveal-img relative h-52 overflow-hidden">
                                     <img loading="lazy" decoding="async" src={product.img} srcSet={srcSetFor(product.img)} sizes="(max-width: 768px) 240px, 320px" alt={product.title} className="w-full h-full object-cover" />
@@ -229,10 +220,10 @@ export const Merch = () => {
                         <div key={i} className="w-1.5 h-1.5 rounded-full bg-black/10 dark:bg-white/10" />
                     ))}
                 </div>
-            </div>
+            </Reveal>
 
             {/* Desktop: 3D Cylinder / Ferris Wheel */}
-            <div className="hidden md:flex relative w-full h-[550px] lg:h-[600px] perspective-[1500px] items-center justify-center z-20">
+            <Reveal from="zoom" className="hidden md:flex relative w-full h-[550px] lg:h-[600px] perspective-[1500px] items-center justify-center z-20">
                 <motion.div
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
@@ -276,7 +267,7 @@ export const Merch = () => {
                         );
                     })}
                 </motion.div>
-            </div>
+            </Reveal>
         </section>
     );
 };

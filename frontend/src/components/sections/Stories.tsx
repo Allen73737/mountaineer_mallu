@@ -4,6 +4,7 @@ import { MapPin, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 import { MorphLink } from '../ui/MorphLink';
 import { isPageScrolling } from '../../lib/isScrolling';
@@ -104,34 +105,17 @@ export const Stories = () => {
             
             {/* Header (Outside the accordion) */}
             <div className="w-full max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-6 relative z-20">
-                <div>
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.6 }}
-                        className="text-[#9A5E43] dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3"
-                    >
+                <Reveal>
+                    <p className="text-[#9A5E43] dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3">
                         {t('stories.title', 'Expedition Logs')}
-                    </motion.p>
-                    <motion.h2
-                        initial={{ x: -40, opacity: 0 }}
-                        whileInView={{ x: 0, opacity: 1 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.8, delay: 0.1, type: "spring", bounce: 0.4 }}
-                        className="cine-title has-lines text-alpine-navy dark:text-white text-4xl md:text-5xl lg:text-6xl font-serif font-normal tracking-tight transition-colors duration-500"
-                    >
+                    </p>
+                    <h2 className="cine-title has-lines text-alpine-navy dark:text-white text-4xl md:text-5xl lg:text-6xl font-serif font-normal tracking-tight transition-colors duration-500">
                         <LineReveal>{t('stories.subtitle', 'Raw Field Notes')}</LineReveal>
-                    </motion.h2>
-                </div>
+                    </h2>
+                </Reveal>
 
                 {/* View All Button */}
-                <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ type: "spring", stiffness: 100, damping: 10, delay: 0.2 }}
-                >
+                <Reveal from="right" delay={120}>
                     <Link
                         to="/stories"
                         className="flex items-center gap-2 whitespace-nowrap shrink-0 group text-black/50 dark:text-white/50 hover:text-black dark:hover:text-white transition-colors duration-300 border border-black/20 dark:border-white/20 hover:border-black dark:hover:border-white px-6 py-3 rounded-full"
@@ -139,16 +123,11 @@ export const Stories = () => {
                         <span className="font-medium tracking-wide uppercase text-xs tracking-[0.2em]">{t('stories.view_all', 'All stories')}</span>
                         <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </Link>
-                </motion.div>
+                </Reveal>
             </div>
 
             {/* Accordion Container */}
-            <motion.div 
-                initial={{ opacity: 0, y: 60, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full max-w-[1600px] mx-auto flex-1 flex flex-col md:flex-row rounded-3xl overflow-hidden shadow-2xl border border-white/10 min-h-[60vh] md:min-h-[70vh]">
+            <Reveal from="zoom" className="w-full max-w-[1600px] mx-auto flex-1 flex flex-col md:flex-row rounded-3xl overflow-hidden shadow-2xl border border-white/10 min-h-[60vh] md:min-h-[70vh]">
                 <AnimatePresence mode="popLayout">
                     {currentStories.map((story, index) => {
                         const isActive = index === activeIndex;
@@ -276,15 +255,10 @@ export const Stories = () => {
                         );
                     })}
                 </AnimatePresence>
-            </motion.div>
+            </Reveal>
 
             {/* Pagination Controls */}
-            <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="w-full max-w-[1600px] mx-auto flex items-center justify-between mt-6 md:mt-8 relative z-20">
+            <Reveal className="w-full max-w-[1600px] mx-auto flex items-center justify-between mt-6 md:mt-8 relative z-20">
                 <div className="flex items-center gap-2">
                     {Array.from({ length: totalPages }).map((_, i) => (
                         <div 
@@ -310,7 +284,7 @@ export const Stories = () => {
                         <ChevronRight size={20} />
                     </button>
                 </div>
-            </motion.div>
+            </Reveal>
 
         </section>
     );

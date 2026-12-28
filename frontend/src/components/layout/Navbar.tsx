@@ -217,13 +217,13 @@ export const Navbar: React.FC = () => {
                     />
 
                     {/* Main row */}
-                    <div className="w-full flex items-center justify-between relative z-50 gap-2 sm:gap-4 pl-4 md:pl-6 pr-1.5 md:pr-2 py-1.5 md:py-2">
+                    <div className="w-full flex items-center justify-between relative z-50 gap-2 sm:gap-4 pl-2.5 sm:pl-4 md:pl-6 pr-1.5 md:pr-2 py-1.5 md:py-2">
                         {/* Wordmark */}
                         <motion.button
                             type="button"
                             aria-label="Mountaineer Mallu home"
                             whileTap={{ scale: 0.97 }}
-                            className="flex items-center shrink-0 relative z-50 cursor-pointer py-1"
+                            className="flex items-center min-w-0 lg:shrink-0 relative z-50 cursor-pointer py-1"
                             onClick={() => {
                                 if (location.pathname !== '/') {
                                     navigate('/');
@@ -234,7 +234,7 @@ export const Navbar: React.FC = () => {
                                 }
                             }}
                         >
-                            <DynamicLogo className="h-7 md:h-8" showText={true} forceWhiteText={true} />
+                            <DynamicLogo className="min-w-0 h-7 md:h-8" showText={true} forceWhiteText={true} />
                         </motion.button>
 
                         {/* Sections: numbered serif links, like the menu */}
@@ -290,7 +290,7 @@ export const Navbar: React.FC = () => {
                         </nav>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-1.5 sm:gap-2 relative z-50">
+                        <div className="flex items-center shrink-0 gap-1 min-[400px]:gap-1.5 sm:gap-2 relative z-50">
                             {/* Search (⌘K) and the notification inbox */}
                             <SearchTrigger className={`tap-dot ${pillClass} hidden sm:flex h-9 md:h-10 w-9 md:w-auto md:px-3.5 items-center justify-center gap-2 cursor-pointer`} />
                             <NotificationBell className={`tap-dot ${pillClass} h-9 w-9 md:h-10 md:w-10 grid place-items-center cursor-pointer`} />

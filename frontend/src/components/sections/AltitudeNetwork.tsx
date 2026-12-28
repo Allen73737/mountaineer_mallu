@@ -3,6 +3,7 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Instagram, Youtube, Heart, MessageCircle, Play, ArrowUpRight } from 'lucide-react';
 import { API_URL } from '../../lib/constants';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 
 interface InstagramPost {
@@ -158,7 +159,7 @@ export const AltitudeNetwork = () => {
         <section 
             id="altitude-network"
             ref={sectionRef} 
-            className="relative w-full min-h-[120vh] bg-transparent dark:bg-transparent overflow-hidden transition-colors duration-500 py-20 flex flex-col"
+            className="relative w-full lg:min-h-[120vh] bg-transparent dark:bg-transparent overflow-hidden transition-colors duration-500 py-16 md:py-20 flex flex-col"
         >
             {/* Ambient Background Blur */}
             <div className="absolute inset-0 z-0 pointer-events-none">
@@ -168,14 +169,8 @@ export const AltitudeNetwork = () => {
             <div className="relative z-10 w-full max-w-[1800px] mx-auto px-6 md:px-12 lg:px-16 flex-grow flex flex-col">
                 
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-                    <motion.div 
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-10%" }}
-                        transition={{ duration: 0.8 }}
-                        className="max-w-2xl"
-                    >
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-16">
+                    <Reveal className="max-w-2xl">
                         <div className="flex items-center gap-3 mb-3">
                             <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.8)]" />
                             <p className="text-alpine-glacier dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase">
@@ -188,39 +183,33 @@ export const AltitudeNetwork = () => {
                         <p className="text-alpine-navy/60 dark:text-white/60 font-light text-lg md:text-xl">
                             Photos, films and notes from our members, straight from the mountains.
                         </p>
-                    </motion.div>
+                    </Reveal>
                 </div>
 
                 {/* ══ DUAL SPLIT-SCREEN LAYOUT ══ */}
-                <div className="flex flex-col lg:flex-row gap-16 lg:gap-16 flex-grow h-auto lg:h-[800px] pb-12 lg:pb-0">
+                <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 flex-grow h-auto lg:h-[800px] pb-12 lg:pb-0">
                     
                     {/* ── LEFT: INSTAGRAM (THE KINETIC DECK) ── */}
-                    <motion.div 
-                        initial={{ opacity: 0, x: -50 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-10%" }}
-                        transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                        className="w-full lg:w-1/2 h-full flex flex-col group"
-                    >
+                    <div className="w-full lg:w-1/2 h-full flex flex-col group">
                         {/* Instagram Header */}
-                        <div className="flex justify-between items-end mb-8 pb-4 border-b border-alpine-navy/10 dark:border-white/10">
+                        <Reveal from="left" className="flex justify-between items-end mb-8 pb-4 border-b border-alpine-navy/10 dark:border-white/10">
                             <div>
                                 <h3 className="text-2xl md:text-3xl font-light text-alpine-navy dark:text-white flex items-center gap-3 mb-2">
                                     <Instagram className="w-6 h-6 text-pink-600 dark:text-pink-500" /> 
                                     Field Notes
                                 </h3>
-                                <a href="https://www.instagram.com/mountaineermallu/" target="_blank" rel="noreferrer" className="text-sm font-bold tracking-widest uppercase text-alpine-navy/50 dark:text-white/50 hover:text-pink-600 dark:hover:text-pink-500 transition-colors">
+                                <a href="https://www.instagram.com/mountaineermallu/" target="_blank" rel="noreferrer" className="inline-block py-2 text-xs md:text-sm font-bold tracking-widest uppercase text-alpine-navy/50 dark:text-white/50 hover:text-pink-600 dark:hover:text-pink-500 transition-colors">
                                     @mountaineermallu
                                 </a>
                             </div>
                             <div className="text-[4rem] font-serif font-normal text-alpine-navy/5 dark:text-white/5 leading-none">IG</div>
-                        </div>
+                        </Reveal>
 
                         {/* ── EFFORTLESS EDITORIAL HOVER LIST ── */}
                         <div className="w-full flex-grow flex flex-col h-full mt-2">
                             
                             {/* MASSIVE HIGHLIGHTED HERO IMAGE */}
-                            <div className="relative w-full h-[55%] md:h-[60%] rounded-t-[2rem] rounded-b-xl overflow-hidden bg-black shadow-2xl mb-4 group border border-white/5">
+                            <Reveal from="zoom" className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[60%] shrink-0 rounded-t-[2rem] rounded-b-xl overflow-hidden bg-black shadow-2xl mb-4 group border border-white/5">
                                 {igPosts.map((post, idx) => {
                                     // Determine what to display based on hover or auto-cycle
                                     const isDisplay = isHoveringList && igHoveredIdx !== null ? igHoveredIdx === idx : autoIgIndex === idx;
@@ -248,17 +237,17 @@ export const AltitudeNetwork = () => {
                                             )}
 
                                             {/* Hover HUD Data */}
-                                            <div className="absolute bottom-6 left-6 flex items-center gap-4 text-white/80 text-xs font-bold tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                            <div className="absolute bottom-6 left-6 flex items-center gap-4 text-white/80 text-xs font-bold tracking-widest uppercase lg:opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                                                 <span className="flex items-center gap-1.5"><Heart className="w-4 h-4 text-pink-500" /> {post.likes}</span>
                                                 <span className="flex items-center gap-1.5"><MessageCircle className="w-4 h-4" /> {post.comments}</span>
                                             </div>
                                         </div>
                                     );
                                 })}
-                            </div>
+                            </Reveal>
 
                             {/* ELEGANT TYPOGRAPHY LIST (The effortless hover area) */}
-                            <div 
+                            <Reveal
                                 className="flex flex-col flex-grow w-full justify-between pb-4"
                                 onMouseEnter={() => setIsHoveringList(true)}
                                 onMouseLeave={() => { setIsHoveringList(false); setIgHoveredIdx(null); }}
@@ -298,37 +287,31 @@ export const AltitudeNetwork = () => {
                                         </a>
                                     );
                                 })}
-                            </div>
+                            </Reveal>
                         </div>
-                    </motion.div>
+                    </div>
 
                     {/* Divider Line on Desktop */}
                     <div className="hidden lg:block w-[1px] h-full bg-gradient-to-b from-transparent via-alpine-navy/20 dark:via-white/20 to-transparent" />
 
                     {/* ── RIGHT: YOUTUBE (THE CINEMATIC ACCORDION) ── */}
-                    <motion.div 
-                        initial={{ opacity: 0, x: 50 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-10%" }}
-                        transition={{ duration: 1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                        className="w-full lg:w-1/2 h-full flex flex-col"
-                    >
+                    <div className="w-full lg:w-1/2 h-full flex flex-col">
                         {/* YouTube Header */}
-                        <div className="flex justify-between items-end mb-8 pb-4 border-b border-alpine-navy/10 dark:border-white/10">
+                        <Reveal from="right" className="flex justify-between items-end mb-8 pb-4 border-b border-alpine-navy/10 dark:border-white/10">
                             <div>
                                 <h3 className="text-2xl md:text-3xl font-light text-alpine-navy dark:text-white flex items-center gap-3 mb-2">
                                     <Youtube className="w-7 h-7 text-[#FF0000]" /> 
                                     Expedition Films
                                 </h3>
-                                <a href="https://www.youtube.com/@MountaineerMallu" target="_blank" rel="noreferrer" className="text-sm font-bold tracking-widest uppercase text-alpine-navy/50 dark:text-white/50 hover:text-[#FF0000] transition-colors">
+                                <a href="https://www.youtube.com/@MountaineerMallu" target="_blank" rel="noreferrer" className="inline-block py-2 text-xs md:text-sm font-bold tracking-widest uppercase text-alpine-navy/50 dark:text-white/50 hover:text-[#FF0000] transition-colors">
                                     Mountaineer Mallu
                                 </a>
                             </div>
                             <div className="text-[4rem] font-serif font-normal text-alpine-navy/5 dark:text-white/5 leading-none">YT</div>
-                        </div>
+                        </Reveal>
 
                         {/* Interactive Accordion */}
-                        <div className="w-full flex-grow flex flex-col gap-4 h-full min-h-[500px]">
+                        <Reveal from="tilt" className="w-full flex-grow flex flex-col gap-3 md:gap-4 h-full min-h-[540px]">
                             {ytVideos.map((video, idx) => {
                                 const isActive = activeVideoIndex === idx;
                                 
@@ -362,7 +345,7 @@ export const AltitudeNetwork = () => {
                                                 animate={{ opacity: isActive ? 0 : 1 }}
                                                 transition={{ duration: 0.3 }}
                                             >
-                                                <h4 className="text-white font-medium text-lg truncate pr-10">{video.title}</h4>
+                                                <h4 className="text-white font-medium text-base md:text-lg truncate pr-6">{video.title}</h4>
                                                 <Play className="w-6 h-6 text-white/50" />
                                             </motion.div>
 
@@ -375,12 +358,12 @@ export const AltitudeNetwork = () => {
                                                 }}
                                                 transition={{ duration: 0.5, delay: isActive ? 0.3 : 0 }}
                                             >
-                                                <div className="mb-4">
+                                                <div className="mb-3 md:mb-4">
                                                     <span className="px-4 py-1.5 rounded-full border border-white/20 backdrop-blur-md bg-white/10 text-white text-xs font-bold tracking-widest">
                                                         {video.duration}
                                                     </span>
                                                 </div>
-                                                <h4 className="text-white text-2xl md:text-3xl font-light mb-4 leading-tight">
+                                                <h4 className="text-white text-xl md:text-3xl font-light mb-3 md:mb-4 leading-tight">
                                                     {video.title}
                                                 </h4>
                                                 <div className="flex items-center gap-6 text-white/70 text-xs font-bold tracking-widest uppercase">
@@ -392,7 +375,7 @@ export const AltitudeNetwork = () => {
                                                     href={video.url} 
                                                     target="_blank" 
                                                     rel="noreferrer" 
-                                                    className="mt-8 inline-flex items-center gap-3 px-6 py-3 bg-white text-black rounded-full font-bold uppercase tracking-widest text-xs hover:scale-105 transition-transform pointer-events-auto"
+                                                    className="mt-5 md:mt-8 inline-flex items-center gap-3 px-6 py-3 bg-white text-black rounded-full font-bold uppercase tracking-widest text-xs hover:scale-105 transition-transform pointer-events-auto"
                                                 >
                                                     <Play className="w-4 h-4" /> Watch Film
                                                 </a>
@@ -402,8 +385,8 @@ export const AltitudeNetwork = () => {
                                     </motion.div>
                                 );
                             })}
-                        </div>
-                    </motion.div>
+                        </Reveal>
+                    </div>
                 </div>
             </div>
         </section>

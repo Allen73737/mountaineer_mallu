@@ -14,6 +14,7 @@ import { Magnetic } from '../ui/Magnetic';
 import { EndCredits } from '../ui/EndCredits';
 import { SummitFinale } from '../ui/SummitFinale';
 import { todaysPeak, windLabel } from '../../lib/weather';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 
 export const Contact = () => {
@@ -90,27 +91,6 @@ export const Contact = () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         });
-    };
-
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.12,
-                delayChildren: 0.1
-            }
-        }
-    };
-
-    const itemVariants = {
-        hidden: { opacity: 0, y: 35, scale: 0.96 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            transition: { type: "spring" as const, stiffness: 280, damping: 24 }
-        }
     };
 
     return (
@@ -224,19 +204,13 @@ export const Contact = () => {
             </div>
 
             {/* MAIN CONTENT WRAPPER */}
-            <motion.div 
-                variants={containerVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.1 }}
-                className="w-full max-w-[1600px] mx-auto flex flex-col gap-20 relative z-10"
-            >
+            <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-12 md:gap-20 relative z-10">
 
                 {/* ══ SECTION 1: BASE CAMP HQ TOP BANNER & CTA ══ */}
-                <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start lg:items-center justify-between pb-16 border-b border-white/10">
+                <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start lg:items-center justify-between pb-12 md:pb-16 border-b border-white/10">
 
                     {/* Left: Headline */}
-                    <motion.div variants={itemVariants} className="lg:w-1/2 flex flex-col">
+                    <Reveal from="left" className="lg:w-1/2 flex flex-col">
                         <p className="text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3 md:mb-4 flex items-center gap-3">
                             <span className="w-8 h-[1px] bg-alpine-sunrise" />
                             {t('contact.get_in_touch', 'ESTABLISH COMMUNICATIONS')}
@@ -252,7 +226,7 @@ export const Contact = () => {
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full">
                             <Link
                                 to="/contact"
-                                className="group flex items-center justify-between px-8 py-5 premium-card rounded-2xl border border-white/15 hover:border-alpine-glacier/60 transition duration-500 shadow-2xl cursor-pointer transform-gpu"
+                                className="group flex items-center justify-between px-6 md:px-8 py-5 premium-card rounded-2xl border border-white/15 hover:border-alpine-glacier/60 transition duration-500 shadow-2xl cursor-pointer transform-gpu"
                             >
                                 <div className="text-base md:text-lg font-serif text-white group-hover:text-alpine-sunrise transition-colors font-medium">
                                     {t('contact.open_communications', 'Get in touch')}
@@ -261,10 +235,11 @@ export const Contact = () => {
                             </Link>
                         </motion.div>
                         </Magnetic>
-                    </motion.div>
+                    </Reveal>
 
                     {/* Right: HQ Quick Info Cards */}
-                    <motion.div variants={itemVariants} className="lg:w-1/2 w-full flex flex-col sm:flex-row gap-6">
+                    <div className="lg:w-1/2 w-full flex flex-col sm:flex-row gap-4 md:gap-6">
+                        <Reveal from="zoom" delay={0} className="flex-1 flex">
                         <motion.div
                             onMouseMove={handleMouseMoveCard}
                             whileHover={{ y: -6, scale: 1.01 }}
@@ -272,10 +247,10 @@ export const Contact = () => {
                             style={{
                                 background: `radial-gradient(350px circle at var(--x, 50%) var(--y, 50%), rgba(163,201,226,0.14), transparent 80%)`
                             }}
-                            className="flex-1 premium-card p-8 rounded-2xl md:rounded-3xl border border-white/10 hover:border-alpine-glacier/40 group flex flex-col justify-between min-h-[220px] transform-gpu transition-[color,background-color,border-color,box-shadow] duration-300 relative overflow-hidden"
+                            className="flex-1 premium-card p-6 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 hover:border-alpine-glacier/40 group flex flex-col justify-between sm:min-h-[220px] transform-gpu transition-[color,background-color,border-color,box-shadow] duration-300 relative overflow-hidden"
                         >
                             <div>
-                                <MapPin size={32} className="text-alpine-glacier mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300" />
+                                <MapPin size={32} className="text-alpine-glacier mb-4 md:mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300" />
                                 <h3 className="font-serif text-2xl font-medium mb-3 text-white">{t('contact.hq', 'Base Camp HQ')}</h3>
                                 <p className="text-white/65 font-light text-sm md:text-base leading-relaxed">
                                     Alpenstrasse 42<br />
@@ -285,7 +260,9 @@ export const Contact = () => {
                             </div>
                             <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-alpine-glacier/80 mt-6 block">47.4917° N, 11.0954° E</span>
                         </motion.div>
+                        </Reveal>
 
+                        <Reveal from="zoom" delay={110} className="flex-1 flex">
                         <motion.div
                             onMouseMove={handleMouseMoveCard}
                             whileHover={{ y: -6, scale: 1.01 }}
@@ -293,107 +270,108 @@ export const Contact = () => {
                             style={{
                                 background: `radial-gradient(350px circle at var(--x, 50%) var(--y, 50%), rgba(226,160,113,0.14), transparent 80%)`
                             }}
-                            className="flex-1 premium-card p-8 rounded-2xl md:rounded-3xl border border-white/10 hover:border-alpine-sunrise/40 group flex flex-col justify-between min-h-[220px] transform-gpu transition-[color,background-color,border-color,box-shadow] duration-300 relative overflow-hidden"
+                            className="flex-1 premium-card p-6 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 hover:border-alpine-sunrise/40 group flex flex-col justify-between sm:min-h-[220px] transform-gpu transition-[color,background-color,border-color,box-shadow] duration-300 relative overflow-hidden"
                         >
                             <div>
-                                <Phone size={32} className="text-alpine-glacier mb-6 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300" />
+                                <Phone size={32} className="text-alpine-glacier mb-4 md:mb-6 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300" />
                                 <h3 className="font-serif text-2xl font-medium mb-3 text-white">{t('contact.dispatch', 'Call us')}</h3>
                                 <p className="text-white/65 font-light text-sm md:text-base leading-relaxed mb-4">
-                                    <a href="tel:+4915201234567" className="hover:text-white transition-colors">+49 (0) 1520 1234567</a><br />
+                                    <a href="tel:+4915201234567" className="inline-block py-2 -my-2 hover:text-white transition-colors">+49 (0) 1520 1234567</a><br />
                                     Mon-Fri, 09:00 - 18:00 CET
                                 </p>
                             </div>
-                            <a href="tel:+4915201234567" className="self-start text-alpine-sunrise font-medium underline underline-offset-4 hover:text-white transition-colors text-xs md:text-sm">{t('contact.emergency_direct', 'Call now →')}</a>
+                            <a href="tel:+4915201234567" className="self-start py-3 -mb-3 text-alpine-sunrise font-medium underline underline-offset-4 hover:text-white transition-colors text-xs md:text-sm">{t('contact.emergency_direct', 'Call now →')}</a>
                         </motion.div>
-                    </motion.div>
+                        </Reveal>
+                    </div>
 
                 </div>
 
                 {/* ══ SECTION 2: 4-COLUMN MAIN FOOTER STRUCTURE ══ */}
-                <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-10 pb-16 border-b border-white/10">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 md:gap-12 lg:gap-10 pb-12 md:pb-16 border-b border-white/10">
 
                     {/* Column 1: Operations & Expeditions */}
-                    <div className="flex flex-col gap-5">
+                    <Reveal className="flex flex-col gap-5">
                         <h4 className="text-xs font-semibold tracking-[0.3em] uppercase text-alpine-sunrise flex items-center gap-2 mb-2">
                             <Compass size={14} className="text-alpine-sunrise" />
                             {t('footer.col1_title', 'Explore')}
                         </h4>
-                        <ul className="flex flex-col gap-3 text-sm text-white/70">
+                        <ul className="flex flex-col gap-0.5 md:gap-3 text-sm text-white/70">
                             <li>
-                                <a href="/#mission" onClick={e => goToSection('mission', e)} className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <a href="/#mission" onClick={e => goToSection('mission', e)} className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.mission', 'Alpine Mission')}
                                 </a>
                             </li>
                             <li>
-                                <Link to="/stories" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/stories" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.stories', 'Expedition Logs')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/events" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/events" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.events', 'Upcoming Operations')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/gallery" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/gallery" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.gallery', 'Visual Archive')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/community" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/community" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.community', 'Global Factions')}
                                 </Link>
                             </li>
                         </ul>
-                    </div>
+                    </Reveal>
 
                     {/* Column 2: Resources & Portal Access */}
-                    <div className="flex flex-col gap-5">
+                    <Reveal delay={70} className="flex flex-col gap-5">
                         <h4 className="text-xs font-semibold tracking-[0.3em] uppercase text-alpine-sunrise flex items-center gap-2 mb-2">
                             <ShieldCheck size={14} className="text-alpine-sunrise" />
                             {t('footer.col2_title', 'Community')}
                         </h4>
-                        <ul className="flex flex-col gap-3 text-sm text-white/70">
+                        <ul className="flex flex-col gap-0.5 md:gap-3 text-sm text-white/70">
                             <li>
-                                <Link to="/team" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/team" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.team', 'Core Summit Team')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/reviews" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/reviews" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.reviews', 'Member Debriefs')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/shop" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/shop" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('nav.shop', 'Technical Gear Shop')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/contact" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/contact" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('contact.hq', 'Base Camp HQ')}
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/login" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 transform-gpu">
+                                <Link to="/login" className="group hover:text-white hover:translate-x-2 transition duration-300 inline-flex items-center gap-2 max-md:min-h-10 transform-gpu">
                                     <span className="w-1.5 h-1.5 rounded-full bg-alpine-glacier/40 group-hover:bg-alpine-sunrise group-hover:scale-125 transition" />
                                     {t('footer.access_portal', 'Member login')}
                                 </Link>
                             </li>
                         </ul>
-                    </div>
+                    </Reveal>
 
                     {/* Column 3: Live Peak Telemetry Status */}
-                    <div className="flex flex-col gap-5">
+                    <Reveal delay={140} className="col-span-2 md:col-span-1 flex flex-col gap-5">
                         <h4 className="text-xs font-semibold tracking-[0.3em] uppercase text-alpine-sunrise flex items-center gap-2 mb-2">
                             <MountainSnow size={14} className="text-alpine-sunrise" />
                             {t('footer.col3_title', 'Conditions today')}
@@ -423,10 +401,10 @@ export const Contact = () => {
                             </div>
                             
                         </motion.div>
-                    </div>
+                    </Reveal>
 
                     {/* Column 4: Expedition Dispatch Newsletter & Social */}
-                    <div className="flex flex-col gap-5">
+                    <Reveal delay={210} className="col-span-2 md:col-span-1 flex flex-col gap-5">
                         <h4 className="text-xs font-semibold tracking-[0.3em] uppercase text-alpine-sunrise flex items-center gap-2 mb-2">
                             <Mail size={14} className="text-alpine-sunrise" />
                             {t('footer.col4_title', 'Newsletter')}
@@ -445,14 +423,14 @@ export const Contact = () => {
                                     value={newsletterEmail}
                                     onChange={(e) => setNewsletterEmail(e.target.value)}
                                     placeholder={t('footer.email_placeholder', 'Enter climber email...')}
-                                    className="w-full bg-white/5 border border-white/15 focus:border-alpine-glacier rounded-xl px-4 py-3 text-xs text-white placeholder-white/40 focus:outline-none transition shadow-inner"
+                                    className="w-full bg-white/5 border border-white/15 focus:border-alpine-glacier rounded-xl pl-4 pr-14 py-3 text-base md:text-xs text-white placeholder-white/40 focus:outline-none transition shadow-inner"
                                 />
                                 <motion.button
                                     whileHover={{ scale: 1.1 }}
                                     whileTap={{ scale: 0.9 }}
                                     type="submit"
                                     disabled={subscribing}
-                                    className="absolute right-2 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer disabled:opacity-60"
+                                    className="absolute right-1 grid place-items-center w-10 h-10 md:w-8 md:h-8 md:right-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer disabled:opacity-60"
                                     aria-label="Subscribe"
                                 >
                                     {subscribing ? <Loader2 size={14} className="animate-spin" /> : subscribed ? <Check size={14} className="text-emerald-400" /> : <Send size={14} />}
@@ -472,9 +450,9 @@ export const Contact = () => {
                                 <Mail size={18} />
                             </motion.a>
                         </div>
-                    </div>
+                    </Reveal>
 
-                </motion.div>
+                </div>
 
                 {/* ══ END CREDITS ══ */}
                 <EndCredits />
@@ -483,7 +461,7 @@ export const Contact = () => {
                 <SummitFinale />
 
                 {/* ══ SECTION 3: BOTTOM FOOTER BAR & MAGNETIC BACK-TO-TOP ══ */}
-                <motion.div variants={itemVariants} className="flex flex-col md:flex-row justify-between items-center gap-6 pt-4">
+                <Reveal enter={0} exit={0} className="flex flex-col md:flex-row justify-between items-center gap-6 pt-4">
 
                     {/* Copyright Notice */}
                     <div className="flex flex-col sm:flex-row items-center gap-4 text-center md:text-left">
@@ -496,14 +474,14 @@ export const Contact = () => {
                     <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/50">
                         <button 
                             onClick={() => setShowTermsModal('privacy')} 
-                            className="hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                            className="px-2 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                         >
                             Privacy
                         </button>
                         <span className="w-1 h-1 rounded-full bg-white/20" />
                         <button 
                             onClick={() => setShowTermsModal('terms')} 
-                            className="hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                            className="px-2 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                         >
                             Terms
                         </button>
@@ -526,9 +504,9 @@ export const Contact = () => {
                         <ChevronUp size={16} className="text-alpine-glacier group-hover:-translate-y-1 transition-transform duration-300" />
                     </motion.button>
 
-                </motion.div>
+                </Reveal>
 
-            </motion.div>
+            </div>
 
             {/* Legal Protocol Modal Overlay — portalled so section scroll transforms can't offset it */}
             {createPortal(<AnimatePresence>

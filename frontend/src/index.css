@@ -2507,3 +2507,43 @@ html:not(.dark) .mm-console:not(.dark) { --mm-ink-3: rgba(8, 40, 76, 0.6); }
   transition: transform 0.2s ease;
 }
 .skip-link:focus-visible { transform: none; outline: 2px solid #8EC5E8; outline-offset: 2px; }
+
+/* Scroll-triggered entry and exit (components/ui/Reveal.tsx). `below` = not reached yet, `above` = already passed.
+   Entries are slow and may be staggered; exits are quicker and go together. */
+[data-reveal]:not([data-from="group"]), [data-from="group"] [data-rv] {
+  --rv-x: 0px; --rv-y: 0px; --rv-s: 1; --rv-r: 0deg;
+  opacity: 0;
+  transform: perspective(1100px) translate3d(var(--rv-x), var(--rv-y), 0) rotateX(var(--rv-r)) scale(var(--rv-s));
+  transition: opacity .45s ease-out, transform .6s cubic-bezier(.33, 0, .3, 1);
+}
+[data-reveal="in"]:not([data-from="group"]), [data-from="group"][data-reveal="in"] [data-rv] {
+  opacity: 1;
+  transform: none;
+  transition: opacity .7s ease-out var(--rv-delay, 0ms), transform 1s cubic-bezier(.16, 1, .3, 1) var(--rv-delay, 0ms);
+}
+[data-reveal="below"][data-from="up"], [data-reveal="below"] [data-rv="up"] { --rv-y: 72px; }
+[data-reveal="below"][data-from="left"], [data-reveal="below"] [data-rv="left"] { --rv-x: -72px; }
+[data-reveal="below"][data-from="right"], [data-reveal="below"] [data-rv="right"] { --rv-x: 72px; }
+[data-reveal="below"][data-from="zoom"], [data-reveal="below"] [data-rv="zoom"] { --rv-y: 48px; --rv-s: .88; }
+[data-reveal="below"][data-from="tilt"], [data-reveal="below"] [data-rv="tilt"] { --rv-y: 80px; --rv-r: -14deg; --rv-s: .95; }
+/* Out the same way it came: sideways things go back sideways, the rest lifts off the top */
+[data-reveal="above"][data-from="up"], [data-reveal="above"] [data-rv="up"] { --rv-y: -56px; }
+[data-reveal="above"][data-from="left"], [data-reveal="above"] [data-rv="left"] { --rv-x: -72px; }
+[data-reveal="above"][data-from="right"], [data-reveal="above"] [data-rv="right"] { --rv-x: 72px; }
+[data-reveal="above"][data-from="zoom"], [data-reveal="above"] [data-rv="zoom"] { --rv-y: -32px; --rv-s: .9; }
+[data-reveal="above"][data-from="tilt"], [data-reveal="above"] [data-rv="tilt"] { --rv-y: -56px; --rv-r: 12deg; --rv-s: .95; }
+/* Not reachable by a stray tap while it is invisible */
+[data-reveal="above"]:not([data-from="group"]) { pointer-events: none; }
+@media (max-width: 767px) {
+  [data-reveal="below"][data-from="left"], [data-reveal="below"] [data-rv="left"],
+  [data-reveal="above"][data-from="left"], [data-reveal="above"] [data-rv="left"] { --rv-x: -40px; }
+  [data-reveal="below"][data-from="right"], [data-reveal="below"] [data-rv="right"],
+  [data-reveal="above"][data-from="right"], [data-reveal="above"] [data-rv="right"] { --rv-x: 40px; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  [data-reveal]:not([data-from="group"]), [data-from="group"] [data-rv] { opacity: 1 !important; transform: none !important; transition: none !important; pointer-events: auto; }
+}
+
+/* The gallery's WebGL copies of the photos sit in their own layer, so that layer fades with the reel */
+.reel-gl { transition: opacity .45s ease-out; }
+.reel-gl:has(~ [data-reel]:not([data-reveal="in"])) { opacity: 0; }

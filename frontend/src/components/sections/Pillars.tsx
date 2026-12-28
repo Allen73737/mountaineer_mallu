@@ -1,11 +1,12 @@
 import { resized } from '../../lib/img';
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useAnimation, useInView, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion, useInView, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Quote, ArrowRight } from 'lucide-react';
 import { Loader2 } from '../ui/BrandLoader';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { pillarsApi } from '../../lib/api';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 
 const DEFAULT_LEADERS = [
@@ -38,8 +39,7 @@ export const Pillars = () => {
     const [topIndex, setTopIndex] = useState(0);
     const [isHovered, setIsHovered] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
-    const isInView = useInView(containerRef, { once: true, amount: 0.3 });
-    const controls = useAnimation();
+    const isInView = useInView(containerRef, { amount: 0.3 });
 
     useEffect(() => {
         const fetchLeaders = async () => {
@@ -64,12 +64,6 @@ export const Pillars = () => {
         return () => clearInterval(interval);
     }, [isInView, isHovered, leaders.length]);
 
-    useEffect(() => {
-        if (isInView && leaders.length > 0) {
-            controls.start('visible');
-        }
-    }, [isInView, controls, leaders.length]);
-
     if (leaders.length === 0) return null;
 
     const handleNext = () => {
@@ -77,58 +71,29 @@ export const Pillars = () => {
     };
 
     return (
-        <section id="team" className="relative py-20 md:py-32 bg-transparent dark:bg-transparent text-alpine-navy dark:text-alpine-snow overflow-hidden">
+        <section id="team" className="relative py-16 md:py-32 bg-transparent dark:bg-transparent text-alpine-navy dark:text-alpine-snow overflow-hidden">
             <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 flex flex-col md:flex-row gap-10 md:gap-12 items-center" ref={containerRef}>
 
                 {/* Left Side Info */}
-                <div className="md:w-1/2 min-w-min z-20 text-left">
-                    <motion.p
-                        initial="hidden"
-                        animate={controls}
-                        variants={{
-                            hidden: { opacity: 0, y: 10 },
-                            visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
-                        }}
-                        className="text-alpine-blue dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3"
-                    >
+                <div className="md:w-1/2 z-20 text-left">
+                    <Reveal from="left">
+                    <p className="text-alpine-blue dark:text-alpine-sunrise text-xs md:text-sm font-semibold tracking-[0.3em] uppercase mb-3">
                         {t('pillars.leadership_subtitle', 'Leadership')}
-                    </motion.p>
-                    <motion.h2
-                        initial="hidden"
-                        animate={controls}
-                        variants={{
-                            hidden: { opacity: 0, x: -30 },
-                            visible: { opacity: 1, x: 0, transition: { type: "spring", damping: 18 } }
-                        }}
-                        className="cine-title has-lines text-4xl md:text-6xl lg:text-7xl font-serif mb-4 md:mb-6 leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.12)]"
-                    >
+                    </p>
+                    <h2 className="cine-title has-lines text-4xl md:text-6xl lg:text-7xl font-serif mb-4 md:mb-6 leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.12)]">
                         <LineReveal>{t('pillars.title', 'Pillars of the Community')}</LineReveal>
-                    </motion.h2>
-                    <motion.p
-                        initial="hidden"
-                        animate={controls}
-                        variants={{
-                            hidden: { opacity: 0, y: 15 },
-                            visible: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.1 } }
-                        }}
-                        className="text-alpine-navy/70 dark:text-alpine-snow/70 font-light mb-8 md:mb-10 text-base md:text-xl lg:text-2xl max-w-lg mx-auto md:mx-0"
-                    >
+                    </h2>
+                    </Reveal>
+                    <Reveal delay={80}><p className="text-alpine-navy/70 dark:text-alpine-snow/70 font-light mb-8 md:mb-10 text-base md:text-xl lg:text-2xl max-w-lg mx-auto md:mx-0">
                         {t('pillars.subtitle', 'The heartbeat of Mountaineer Mallu. Our seasoned team leads ensure every expedition is safe, thrilling, and unforgettable.')}
-                    </motion.p>
+                    </p></Reveal>
 
-                    <motion.div
-                        initial="hidden"
-                        animate={controls}
-                        variants={{
-                            hidden: { opacity: 0, y: 20 },
-                            visible: { opacity: 1, y: 0, transition: { delay: 0.2 } }
-                        }}
-                        className="flex items-center gap-6"
-                    >
-                        <Link to="/team" className="group inline-flex items-center gap-3 md:gap-4 text-alpine-blue dark:text-alpine-sunrise font-medium text-base md:text-lg w-max">
+                    <Reveal delay={140}>
+                    <div className="flex items-center gap-6">
+                        <Link to="/team" className="group inline-flex items-center gap-3 md:gap-4 text-alpine-blue dark:text-alpine-sunrise py-2 font-medium text-base md:text-lg w-max">
                             {t('pillars.meet_team', 'Meet the Full Core')} <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
                         </Link>
-                    </motion.div>
+                    </div>
 
                     {/* Interactive dots navigation */}
                     <div className="flex items-center gap-3 mt-8">
@@ -144,10 +109,12 @@ export const Pillars = () => {
                             0{topIndex + 1} / 0{leaders.length}
                         </span>
                     </div>
+                    </Reveal>
                 </div>
 
                 {/* Right Side Stacked Spring Cards */}
-                <div 
+                <Reveal
+                    from="tilt"
                     className="md:w-1/2 w-full h-[380px] md:h-[480px] relative perspective-[1000px] flex justify-center items-center cursor-pointer"
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
@@ -175,7 +142,7 @@ export const Pillars = () => {
                                     damping: 26,
                                     mass: 0.4,
                                 }}
-                                className="absolute w-64 md:w-80 h-[340px] md:h-[420px] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl border border-white/15 transform-gpu select-none"
+                                className="absolute w-64 md:w-80 h-[340px] md:h-[420px] rounded-2xl md:rounded-3xl overflow-hidden bg-alpine-navy shadow-2xl border border-white/15 transform-gpu select-none"
                             >
                                 <img src={resized(leader.image, 768)} alt={leader.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent opacity-90" />
@@ -194,7 +161,7 @@ export const Pillars = () => {
                             </motion.div>
                         );
                     })}
-                </div>
+                </Reveal>
 
             </div>
         </section>

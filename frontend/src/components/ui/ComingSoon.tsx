@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
 import { sceneImages, getHeroImageUrl } from '../../data/peaks';
 import { splitGraphemes } from '../../lib/intro';
+import { Reveal } from './Reveal';
 
 interface ComingSoonProps {
     sectionName: string;
@@ -49,7 +50,8 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ sectionName, sectionId }
 
     const once = (initial: TargetAndTransition, animate: TargetAndTransition, transition: Transition) =>
         reduce ? {} : { initial, whileInView: animate, viewport: { once: true, margin: '-10% 0px' }, transition };
-    const reveal = (delay: number) => once({ opacity: 0, y: 28 }, { opacity: 1, y: 0 }, { duration: 1, delay, ease: EASE });
+    // As a full page its last block can sit at the very bottom, where it could never pass the usual entry line
+    const enter = sectionId ? undefined : 0;
 
     const Heading = sectionId ? 'h2' : 'h1';
     const words = sectionName.toUpperCase().split(/\s+/);
@@ -83,16 +85,17 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ sectionName, sectionId }
 
             <div className="relative w-full max-w-7xl mx-auto px-5 md:px-12">
                 {/* Eyebrow */}
-                <motion.div {...reveal(0)} className="flex items-center gap-4 mb-6 md:mb-10">
+                <Reveal enter={enter} className="flex items-center gap-4 mb-6 md:mb-10">
                     <span className="relative flex w-2.5 h-2.5">
                         <span className="absolute inset-0 rounded-full bg-alpine-sunrise animate-ping opacity-70" />
                         <span className="relative w-2.5 h-2.5 rounded-full bg-alpine-sunrise" />
                     </span>
                     <span className="text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-alpine-navy/70 dark:text-white/70">In development</span>
                     <span className="hidden sm:block h-px flex-1 max-w-xs bg-gradient-to-r from-alpine-navy/25 dark:from-white/25 to-transparent" />
-                </motion.div>
+                </Reveal>
 
                 {/* The name, huge */}
+                <Reveal enter={enter}>
                 <Heading aria-label={`${sectionName} — coming soon`} className="m-0">
                     <span
                         aria-hidden="true"
@@ -122,9 +125,11 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ sectionName, sectionId }
                         </motion.span>
                     </span>
                 </Heading>
+                </Reveal>
 
                 <div className="mt-12 md:mt-20 grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-16 items-center">
                     {/* Photo card */}
+                    <Reveal from="tilt" enter={enter}>
                     <div className="[perspective:1400px]">
                         <motion.div
                             ref={cardRef}
@@ -148,14 +153,18 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ sectionName, sectionId }
                             </div>
                         </motion.div>
                     </div>
+                    </Reveal>
 
                     {/* Details */}
                     <div>
-                        <motion.p {...reveal(0.35)} className="text-lg md:text-2xl font-light leading-relaxed text-alpine-navy/80 dark:text-white/75 max-w-xl">
+                        <Reveal enter={enter}>
+                        <p className="text-lg md:text-2xl font-light leading-relaxed text-alpine-navy/80 dark:text-white/75 max-w-xl">
                             We're building something worth the climb. <span className="text-alpine-navy dark:text-white font-normal">{sectionName}</span> opens here soon, crafted with the same care as every expedition.
-                        </motion.p>
+                        </p>
+                        </Reveal>
 
-                        <motion.ul {...reveal(0.5)} className="mt-10 grid grid-cols-2 gap-3">
+                        <Reveal delay={60} enter={enter}>
+                        <ul className="mt-10 grid grid-cols-2 gap-3">
                             {MILESTONES.map((m, i) => {
                                 const current = !m.done && MILESTONES[i - 1]?.done;
                                 return (
@@ -171,9 +180,10 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ sectionName, sectionId }
                                     </li>
                                 );
                             })}
-                        </motion.ul>
+                        </ul>
+                        </Reveal>
 
-                        <motion.div {...reveal(0.65)} className="mt-10 flex flex-wrap gap-3">
+                        <Reveal delay={80} enter={enter} className="mt-10 flex flex-wrap gap-3">
                             {!sectionId && (
                                 <Link to="/" className="group inline-flex items-center gap-2.5 rounded-full bg-alpine-navy text-white dark:bg-white dark:text-black px-6 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity">
                                     <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
@@ -184,7 +194,7 @@ export const ComingSoon: React.FC<ComingSoonProps> = ({ sectionName, sectionId }
                                 Ask the crew
                                 <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                             </Link>
-                        </motion.div>
+                        </Reveal>
                     </div>
                 </div>
             </div>

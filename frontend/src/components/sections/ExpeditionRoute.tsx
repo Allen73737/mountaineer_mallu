@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 import { useQuality } from '../../lib/quality';
 import type { RouteCamp } from '../ui/RouteTerrain';
@@ -89,7 +90,7 @@ export const ExpeditionRoute = () => {
         <section ref={ref} id="route" className={`relative ${reduce ? '' : 'h-[320vh]'}`}>
             <div className={`${reduce ? '' : 'sticky top-0 h-[100svh]'} overflow-hidden bg-gradient-to-b from-[#0B1E36] via-[#0a1628] to-[#060D18] dark:from-[#07080B] dark:via-[#040506] dark:to-black text-white`}>
                 {/* Scene */}
-                <div className="absolute inset-0">
+                <Reveal from="fade" className="absolute inset-0">
                     {use3D ? (
                         (near || warmed) && (
                             // No WebGL (old GPU, disabled acceleration) or a scene error: show the 2D map instead
@@ -101,29 +102,34 @@ export const ExpeditionRoute = () => {
                         )
                     ) : flatMap}
                     <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_55%,transparent_45%,rgba(4,10,20,0.75)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_55%,transparent_45%,rgba(0,0,0,0.8)_100%)]" />
-                </div>
+                    {/* Keeps the title and the camp list readable over sunlit snow */}
+                    <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/75 via-black/10 via-45% to-black/80 md:opacity-70" />
+                </Reveal>
 
                 {/* Copy */}
-                <div className="relative z-10 h-full max-w-[1600px] mx-auto px-5 md:px-12 pt-24 md:pt-28 pb-10 flex flex-col justify-between pointer-events-none">
-                    <div className="max-w-xl">
-                        <p className="font-mono text-[10px] md:text-xs uppercase tracking-[0.4em] text-alpine-sunrise mb-4">{t('route.kicker', 'The route · Mont Blanc')}</p>
+                <div className="relative z-10 h-full max-w-[1600px] mx-auto px-5 md:px-12 pt-24 md:pt-28 pb-24 flex flex-col justify-between pointer-events-none">
+                    <Reveal className="max-w-xl">
+                        <p className="font-mono text-[11px] md:text-xs uppercase tracking-[0.3em] md:tracking-[0.4em] text-alpine-sunrise mb-4">{t('route.kicker', 'The route · Mont Blanc')}</p>
                         <h2 className="cine-title has-lines font-serif text-white"><LineReveal>{t('route.title', 'The Goûter line, camp by camp')}</LineReveal></h2>
-                    </div>
+                    </Reveal>
 
                     <div className="flex items-end justify-between gap-6">
-                        <ol className="flex flex-col gap-2.5 md:gap-3">
+                        {/* Pinned near the bottom edge, so these enter right at the edge */}
+                        <Reveal from="left" enter={0}>
+                        <ol className="flex flex-col gap-2.5 md:gap-3 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
                             {CAMPS.map((c, i) => (
                                 <li key={c.name} className={`flex items-center gap-3 transition duration-700 ${i <= reached ? 'opacity-100 translate-x-0' : 'opacity-35 -translate-x-1'}`}>
                                     <span className={`w-2 h-2 rounded-full transition-colors duration-700 ${i <= reached ? 'bg-alpine-sunrise shadow-[0_0_10px_rgba(226,160,113,0.9)]' : 'bg-white/30'}`} />
                                     <span className="font-serif text-lg md:text-2xl">{c.name}</span>
-                                    <span className="font-mono text-[10px] md:text-xs text-white/55 tabular-nums">{c.elevation.toLocaleString('en-US')} m</span>
+                                    <span className="font-mono text-[11px] md:text-xs text-white/55 tabular-nums">{c.elevation.toLocaleString('en-US')} m</span>
                                 </li>
                             ))}
                         </ol>
-                        <div className="text-right">
-                            <p className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.4em] text-white/50 mb-1">{t('route.altitude', 'Altitude')}</p>
+                        </Reveal>
+                        <Reveal from="right" enter={0} className="text-right md:pr-10">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.3em] md:tracking-[0.4em] text-white/50 mb-1">{t('route.altitude', 'Altitude')}</p>
                             <p className="font-mono text-3xl md:text-6xl tabular-nums tracking-tight"><motion.span>{altitude}</motion.span><span className="text-sm md:text-lg text-white/50 ml-1">m</span></p>
-                        </div>
+                        </Reveal>
                     </div>
                 </div>
             </div>
