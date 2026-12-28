@@ -1,6 +1,6 @@
 import { useTargetProgress } from '../lib/useTargetProgress';
 import { usePauseOffscreen } from '../lib/usePauseOffscreen';
-import React, { lazy, Suspense, useEffect, useId, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { motion, MotionValue, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { HeroSection } from '../components/sections/HeroSection';
 import { MissionVision } from '../components/sections/MissionVision';
@@ -36,10 +36,52 @@ const CommunityPreview = lazy(sectionLoaders.CommunityPreview);
 const AltitudeNetwork = lazy(sectionLoaders.AltitudeNetwork);
 const ExpeditionRoute = lazy(sectionLoaders.ExpeditionRoute);
 
-/** Holds a section's place (and its #anchor, for the ones that set their own id) until its code arrives. */
-const Deferred = ({ id, children }: { id?: string; children: React.ReactNode }) => (
-    <Suspense fallback={<div id={id} className="min-h-svh" aria-hidden="true" />}>{children}</Suspense>
-);
+/**
+ * Holds a section's place (and its #anchor, when the wrapper doesn't set one) until the visitor approaches it,
+ * clicks a nav link targeting it, or arrives via a hash URL. Keeps below-the-fold bundles off initial load.
+ */
+const Deferred = ({ id, sectionKey, children }: { id?: string; sectionKey?: string; children: React.ReactNode }) => {
+    const anchorRef = useRef<HTMLDivElement>(null);
+    const watchKey = sectionKey ?? id;
+    const [active, setActive] = useState(() => {
+        if (typeof window === 'undefined' || !watchKey) return false;
+        return decodeURIComponent(window.location.hash.slice(1)) === watchKey;
+    });
+
+    useEffect(() => {
+        if (active) return;
+        const el = anchorRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setActive(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '900px 0px' },
+        );
+        observer.observe(el);
+
+        const onLoadRequest = (e: Event) => {
+            const targetId = (e as CustomEvent<{ id?: string }>).detail?.id;
+            if (targetId && watchKey && targetId === watchKey) {
+                setActive(true);
+                observer.disconnect();
+            }
+        };
+        window.addEventListener('mm:load-section', onLoadRequest);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('mm:load-section', onLoadRequest);
+        };
+    }, [active, watchKey]);
+
+    if (!active) {
+        return <div ref={anchorRef} id={id} className="min-h-svh" aria-hidden="true" />;
+    }
+    return <Suspense fallback={<div id={id} className="min-h-svh" aria-hidden="true" />}>{children}</Suspense>;
+};
 const RIDGE_PATH = 'M0 70 L110 62 L190 44 L250 54 L330 26 L410 50 L470 38 L550 58 L630 32 L700 8 L770 36 L850 24 L910 50 L990 36 L1070 56 L1140 48 L1200 66';
 const SUMMIT = { x: 700, y: 8 }; // highest point of RIDGE_PATH in its 1200 × 80 box
 
@@ -133,7 +175,7 @@ const Section = ({ sectionKey, label, children, bare = false }: { sectionKey: st
     if (status === 'hidden') return null;
     if (status === 'coming_soon') return <ComingSoon sectionName={label} sectionId={sectionKey} />;
     // Its own error boundary: a section that crashes drops out instead of blanking the whole home page
-    const content = <SafeBoundary name={`Section:${sectionKey}`}><div className="relative"><SceneMarker sectionKey={sectionKey} /><Deferred id={bare ? sectionKey : undefined}>{children}</Deferred></div></SafeBoundary>;
+    const content = <SafeBoundary name={`Section:${sectionKey}`}><div className="relative"><SceneMarker sectionKey={sectionKey} /><Deferred id={bare ? sectionKey : undefined} sectionKey={sectionKey}>{children}</Deferred></div></SafeBoundary>;
     if (bare) return content;
     return <DirectionalScrollReveal id={sectionKey}>{content}</DirectionalScrollReveal>;
 };
@@ -380,7 +422,6 @@ const SummitPushIn = () => {
 
 export const Home = () => {
     usePageMeta({ path: '/' });
-    useEffect(() => { Object.values(sectionLoaders).forEach(load => { load().catch(() => {}); }); }, []);
     const mainRef = usePauseOffscreen<HTMLElement>();
     return (
         <main ref={mainRef} className="relative w-full overflow-clip">

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Reveal } from '../ui/Reveal';
 import { LineReveal } from '../ui/LineReveal';
 import { useQuality } from '../../lib/quality';
+import { useDeviceOptimization } from '../../lib/deviceOptimization';
 import type { RouteCamp } from '../ui/RouteTerrain';
 import { useStore } from '../../store/useStore';
 import { SafeBoundary } from '../ui/SafeBoundary';
@@ -42,9 +43,10 @@ export const ExpeditionRoute = () => {
     const { t } = useTranslation();
     const reduce = useReducedMotion();
     const tier = useQuality(s => s.tier);
+    const { isMobile } = useDeviceOptimization();
     const ref = useRef<HTMLElement>(null);
-    const near = useInView(ref, { margin: '60% 0px' });
-    const [warmed, setWarmed] = useState(false);
+    const near = useInView(ref, { margin: '90% 0px' });
+    const [shouldMount3D, setShouldMount3D] = useState(false);
     const onScreen = useInView(ref, { margin: '0px' });
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
     const progress = useTransform(scrollYProgress, [0.05, 0.92], [0, 1], { clamp: true });
@@ -54,26 +56,16 @@ export const ExpeditionRoute = () => {
         const idx = CAMPS.reduce((acc, c, i) => (p >= c.at - 0.005 ? i : acc), 0);
         setReached(prev => (prev === idx ? prev : idx));
     });
-    // The scene renders only while scrolling (on demand) and drops resolution on lower tiers, so even the
-    // low tier keeps it; the 2D sketch is for reduced motion and machines without WebGL
-    const use3D = !reduce;
+    // The scene renders on demand and lowers resolution on weaker tiers; low-tier mobile and reduced-motion
+    // devices keep the crisp 2D contour sketch so they never download the 866 KB three.js bundle.
+    const use3D = !reduce && !(isMobile && tier === 'low');
     const theme = useStore(s => s.theme);
     const isDark = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-    // Fetch the three.js chunk while the browser is idle so the scene is ready before the visitor arrives
+    // Only download and mount three.js once the visitor nears #route (and keep it mounted once loaded)
     useEffect(() => {
-        if (!use3D) return;
-        // Then mount it (off screen, not rendering) so the terrain is built and its shaders compiled during
-        // idle time instead of as a hitch while the visitor scrolls toward the section
-        const warm = () => { loadTerrain().then(() => setWarmed(true)).catch(() => {}); };
-        // Safari has no requestIdleCallback
-        if ('requestIdleCallback' in window) {
-            const id = window.requestIdleCallback(warm, { timeout: 6000 });
-            return () => window.cancelIdleCallback(id);
-        }
-        const t = setTimeout(warm, 4000);
-        return () => clearTimeout(t);
-    }, [use3D]);
+        if (use3D && near && !shouldMount3D) setShouldMount3D(true);
+    }, [use3D, near, shouldMount3D]);
 
     // The same climb as a drawn line over a contour sketch: low tier, reduced motion, or if the 3D scene fails
     const flatMap = (
@@ -92,7 +84,7 @@ export const ExpeditionRoute = () => {
                 {/* Scene */}
                 <Reveal from="fade" className="absolute inset-0">
                     {use3D ? (
-                        (near || warmed) && (
+                        (near || shouldMount3D) && (
                             // No WebGL (old GPU, disabled acceleration) or a scene error: show the 2D map instead
                             <SafeBoundary name="RouteTerrain" fallback={flatMap}>
                                 <Suspense fallback={null}>

@@ -12,6 +12,8 @@ export const SECTION_SCROLL_OFFSET = -88;
  * target moved while we were travelling.
  */
 export const scrollToSectionId = (id: string, lenis: Lenis | null, immediate = false) => {
+    // Tell any viewport-gated lazy section matching this id to start loading before we arrive
+    window.dispatchEvent(new CustomEvent('mm:load-section', { detail: { id } }));
     const el = document.getElementById(id);
     if (!el) return false;
 
