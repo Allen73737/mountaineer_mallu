@@ -127,7 +127,7 @@ export const Stories = () => {
             </div>
 
             {/* Accordion Container */}
-            <Reveal from="zoom" className="w-full max-w-[1600px] mx-auto flex-1 flex flex-col md:flex-row rounded-3xl overflow-hidden shadow-2xl border border-white/10 min-h-[60vh] md:min-h-[70vh]">
+            <Reveal from="zoom" className="w-full max-w-[1600px] mx-auto flex-1 flex flex-col md:flex-row rounded-3xl overflow-hidden shadow-2xl border border-white/10 min-h-[max(37rem,60svh)] md:min-h-[70vh]">
                 <AnimatePresence mode="popLayout">
                     {currentStories.map((story, index) => {
                         const isActive = index === activeIndex;
@@ -147,7 +147,8 @@ export const Stories = () => {
                                 animate={{ 
                                     opacity: 1, 
                                     scale: 1,
-                                    flex: isActive ? 5 : 1,
+                                    // A phone needs a bigger share for the open story, or its title is pushed out of the top
+                                    flex: isActive ? (window.innerWidth < 768 ? 7 : 5) : 1,
                                 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 transition={{ duration: 0.5, flex: { type: "spring", stiffness: 260, damping: 30, mass: 0.8 } }}
@@ -189,7 +190,7 @@ export const Stories = () => {
                                 <div className="absolute inset-0 border-r md:border-r-[1px] border-b md:border-b-0 border-white/10" />
 
                                 {/* Content */}
-                                <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-12">
+                                <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-12">
                                     
                                     {/* Collapsed State */}
                                     <AnimatePresence mode="wait">
@@ -223,17 +224,17 @@ export const Stories = () => {
                                                     <span className="text-xs md:text-sm font-bold tracking-[0.2em] uppercase">{displayRegion}</span>
                                                 </div>
                                                 
-                                                <h3 className="font-serif text-3xl md:text-5xl lg:text-6xl font-medium text-white mb-4 leading-[1.1] tracking-tight">
+                                                <h3 className="font-serif text-3xl md:text-5xl lg:text-6xl font-medium text-white mb-3 md:mb-4 leading-[1.1] tracking-tight max-md:line-clamp-3">
                                                     {displayTitle}
                                                 </h3>
                                                 
-                                                <p className="text-white/70 text-sm md:text-lg leading-relaxed mb-6 md:mb-8 max-w-xl font-light">
+                                                <p className="text-white/70 text-sm md:text-lg leading-relaxed mb-5 md:mb-8 max-w-xl font-light max-md:line-clamp-4">
                                                     "{story.excerpt}"
                                                 </p>
                                                 
-                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-auto w-full max-w-xl gap-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="h-[1px] w-8 md:w-12 bg-white/30" />
+                                                <div className="flex items-center justify-between mt-auto w-full max-w-xl gap-4">
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <div className="h-[1px] w-5 md:w-12 shrink-0 bg-white/30" />
                                                         <p className="text-white/90 font-medium tracking-wide uppercase text-xs md:text-sm">By <span className="font-bold">{story.author}</span></p>
                                                     </div>
 
