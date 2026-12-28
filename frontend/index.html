@@ -97,15 +97,19 @@
             document.documentElement.classList.add('light');
             document.documentElement.classList.remove('dark');
           }
+          var logoLink = document.createElement('link');
+          logoLink.rel = 'preload';
+          logoLink.as = 'image';
+          logoLink.type = 'image/webp';
+          logoLink.href = isDark ? '/logos/logo-dark.webp' : '/logos/logo-light.webp';
+          document.head.appendChild(logoLink);
         } catch (e) {
           document.documentElement.classList.add('dark');
         }
       })();
     </script>
 
-    <!-- Preload Critical Header Brand Logo Assets for Instant LCP -->
-    <link rel="preload" as="image" type="image/webp" href="/logos/logo-dark.webp" />
-    <link rel="preload" as="image" type="image/webp" href="/logos/logo-light.webp" />
+    <!-- Preload Critical Header Wordmark Asset (theme logo is preloaded dynamically above) -->
     <link rel="preload" as="image" type="image/webp" href="/logos/text-logo.webp" />
 
     <style>

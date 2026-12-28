@@ -9,14 +9,15 @@ export const hashPeakName = (str: string) => {
 };
 
 /**
- * Device-sized hero image URL. Used by both the <link rel=preload> in App and the hero <img>,
- * so the preload is actually consumed. Width snaps to 400px steps (cache-friendly), capped at 2400.
+ * Device-sized hero image URL. Used by the <link rel=preload> in App, the hero <img>, and the
+ * ridge-cutout SVG <image> so the browser fetches a single matching image. Width snaps to 200px steps
+ * (down to 480px on phones, capped at 2400px) so mobile devices never pull desktop-sized hero plates.
  */
 export const getHeroImageUrl = (raw: string) => {
     if (!raw.includes('unsplash')) return raw;
     const dpr = typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
-    const width = Math.min(2400, Math.max(800, Math.ceil((vw * dpr) / 400) * 400));
+    const width = Math.min(2400, Math.max(480, Math.ceil((vw * dpr) / 200) * 200));
     try {
         const url = new URL(raw);
         url.searchParams.set('auto', 'format,compress');

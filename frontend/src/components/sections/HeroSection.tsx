@@ -1,5 +1,5 @@
 import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { useStore } from '../../store/useStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useNavigate } from 'react-router-dom';
@@ -12,9 +12,9 @@ import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { PeakInfoSkeleton } from '../ui/Skeleton';
 import { useIntro, splitGraphemes } from '../../lib/intro';
 import { Magnetic } from '../ui/Magnetic';
-import { loadAlpineWeather, windLabel } from '../../lib/weather';
+import { windLabel } from '../../lib/weather';
 import { AscentFilm } from '../ui/AscentFilm';
-import { ambientFrameInterval } from '../../lib/quality';
+import { ambientFrameInterval, useQuality } from '../../lib/quality';
 
 // ─── Live Wallpaper: Starfield Canvas (Ultra Premium) ──────────────────
 const StarfieldCanvas: React.FC = () => {
@@ -22,11 +22,13 @@ const StarfieldCanvas: React.FC = () => {
     const animRef = useRef<number>(0);
 
     useEffect(() => {
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
+        const isCompact = window.innerWidth < 768 || useQuality.getState().tier === 'low';
         let w = canvas.width = window.innerWidth;
         let h = canvas.height = window.innerHeight;
 
@@ -164,10 +166,12 @@ const StarfieldCanvas: React.FC = () => {
                 if (s.y > h + 5) s.y = -5;
             }
 
-            // Spawn shooting stars more frequently
-            if (tick % 90 === 0) spawnShootingStar();
-            if (tick % 60 === 30 && Math.random() > 0.4) spawnShootingStar();
-            if (tick === 30) { spawnShootingStar(); spawnShootingStar(); }
+            // Spawn shooting stars less often on compact/low-tier screens (skips per-frame gradients)
+            if (!isCompact) {
+                if (tick % 90 === 0) spawnShootingStar();
+                if (tick % 60 === 30 && Math.random() > 0.4) spawnShootingStar();
+                if (tick === 30) { spawnShootingStar(); spawnShootingStar(); }
+            }
 
             // Draw shooting stars
             for (let i = 0; i < shootingStars.length; i++) {
@@ -292,6 +296,7 @@ const LightModeAtmosphere: React.FC = () => {
     const animRef = useRef<number>(0);
 
     useEffect(() => {
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -657,7 +662,7 @@ export const HeroSection = () => {
     };
     // ────────────────────────────────────────────────────────────────────────
 
-    useEffect(() => { loadAlpineWeather(); }, []);
+    // Weather is fetched once at app boot in App.tsx (no duplicate request on hero mount)
 
     const getActiveImage = () => {
         const isFreezing = weather.isSnowing || (weather.temp !== null && weather.temp <= 0);
@@ -715,6 +720,11 @@ export const HeroSection = () => {
     const altitudeLabel = useTransform(p, [0, 0.95], [BASE_M, summitM], { clamp: true });
     const altitudeText = useTransform(altitudeLabel, v => Math.round(v).toLocaleString('en-US'));
     const summitPlate = (isDark ? nightSlides[3] : daySlides[3]) ?? daySlides[0];
+    // Defer downloading the summit plate until the visitor actually starts scrolling into the ascent
+    const [showSummit, setShowSummit] = useState(false);
+    useMotionValueEvent(p, 'change', v => {
+        if (v > 0.12 && !showSummit) setShowSummit(true);
+    });
 
     // Frame elements (kicker, line, actions, meta) arrive once the title has risen
     const enter = (delay: number, from: Record<string, number | string> = { opacity: 0, y: 24 }) => ({
@@ -958,18 +968,20 @@ export const HeroSection = () => {
                         <motion.div aria-hidden="true" style={bankB} className="hero-bank hero-bank--b absolute -inset-x-[35%] top-0 h-[110vh] z-[9] pointer-events-none" />
 
                         {/* Above the clouds: the summit plate, revealed through the white-out */}
-                        <motion.div aria-hidden="true" style={{ opacity: summitOpacity }} className="absolute inset-0 z-[10] overflow-hidden pointer-events-none">
-                            <motion.img
-                                src={getHeroImageUrl(summitPlate.src)}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                style={{ scale: summitScale, y: summitY }}
-                                className="absolute inset-0 w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_42%,rgba(4,16,31,0.38),transparent_75%)]" />
-                            <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-black/45 to-transparent" />
-                        </motion.div>
+                        {showSummit && (
+                            <motion.div aria-hidden="true" style={{ opacity: summitOpacity }} className="absolute inset-0 z-[10] overflow-hidden pointer-events-none">
+                                <motion.img
+                                    src={getHeroImageUrl(summitPlate.src)}
+                                    alt=""
+                                    loading="eager"
+                                    decoding="async"
+                                    style={{ scale: summitScale, y: summitY }}
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_42%,rgba(4,16,31,0.38),transparent_75%)]" />
+                                <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-black/45 to-transparent" />
+                            </motion.div>
+                        )}
                         <motion.div aria-hidden="true" style={{ opacity: whiteout }} className="absolute inset-0 z-[11] pointer-events-none bg-[radial-gradient(ellipse_at_50%_50%,#FFFFFF,#EEF2F6_60%,#DCE4EC)] dark:bg-[radial-gradient(ellipse_at_50%_50%,#3A4A63,#1E2A3D_60%,#101827)]" />
                     </>
                 )}
